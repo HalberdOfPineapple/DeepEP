@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepEP Copy Epilogue, Line by Line</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky table of contents on the left, one reading column on the right; diagrams scroll sideways inside their own frames on phones. Same system as the dispatch page. */
+:root {
+  --bg: #f3f5f6;
+  --surface: #ffffff;
+  --ink: #15212b;
+  --muted: #586773;
+  --line: #d3dbe0;
+  --code-bg: #eaeef1;
+  --accent: #1d5bb8;
+  --nvl: #0d8564;
+  --rdma: #b8650f;
+  --jit: #7246b8;
+  --host: #4b5d6e;
+  --nvl-soft: rgba(13,133,100,.12);
+  --rdma-soft: rgba(184,101,15,.12);
+  --jit-soft: rgba(114,70,184,.12);
+  --accent-soft: rgba(29,91,184,.10);
+  --host-soft: rgba(75,93,110,.10);
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e141a; --surface: #141c24; --ink: #e2e8ed; --muted: #94a2ae; --line: #2a3641; --code-bg: #1a242e;
+    --accent: #78a9ff; --nvl: #3fcf9e; --rdma: #f0a24f; --jit: #b694f2; --host: #a3b3c2;
+    --nvl-soft: rgba(63,207,158,.14); --rdma-soft: rgba(240,162,79,.14); --jit-soft: rgba(182,148,242,.14); --accent-soft: rgba(120,169,255,.12); --host-soft: rgba(163,179,194,.10);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e141a; --surface: #141c24; --ink: #e2e8ed; --muted: #94a2ae; --line: #2a3641; --code-bg: #1a242e;
+  --accent: #78a9ff; --nvl: #3fcf9e; --rdma: #f0a24f; --jit: #b694f2; --host: #a3b3c2;
+  --nvl-soft: rgba(63,207,158,.14); --rdma-soft: rgba(240,162,79,.14); --jit-soft: rgba(182,148,242,.14); --accent-soft: rgba(120,169,255,.12); --host-soft: rgba(163,179,194,.10);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15.5px; line-height: 1.6; margin: 0; }
+.shell { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 48px; max-width: 1180px; margin: 0 auto; padding-inline: 24px; padding-block: 40px 80px; }
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; font-size: 13.5px; max-height: calc(100vh - 48px); overflow-y: auto; }
+nav.toc .k { font-family: var(--f-display); text-transform: uppercase; letter-spacing: .08em; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+nav.toc a { display: block; color: var(--muted); text-decoration: none; padding: 4px 10px; border-left: 2px solid var(--line); }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--ink); border-left-color: var(--accent); }
+nav.toc a.active { color: var(--ink); border-left-color: var(--accent); font-weight: 500; }
+main { min-width: 0; max-width: 860px; }
+header.top { padding-bottom: 28px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.eyebrow { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); }
+h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(34px, 5vw, 48px); line-height: 1.05; margin: 10px 0 14px; text-wrap: balance; letter-spacing: -.01em; }
+h2 { font-family: var(--f-display); font-weight: 600; font-size: 28px; line-height: 1.15; margin: 0 0 6px; text-wrap: balance; }
+h3 { font-family: var(--f-display); font-weight: 600; font-size: 19.5px; margin: 30px 0 8px; text-wrap: balance; }
+h4 { font-family: var(--f-body); font-weight: 600; font-size: 15px; margin: 18px 0 6px; }
+p { margin: 0 0 12px; max-width: 68ch; }
+.lede { font-size: 17px; color: var(--muted); max-width: 64ch; }
+section { padding-top: 44px; scroll-margin-top: 16px; }
+.sec-num { font-family: var(--f-mono); font-size: 12.5px; color: var(--accent); }
+.sub { color: var(--muted); margin-bottom: 18px; }
+code, .mono { font-family: var(--f-mono); font-size: .86em; }
+code, pre, .mono, a.ref, .hop .fn, .bytes, table.lanes td { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+p code, li code, td code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: break-word; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ul, ol { padding-left: 22px; margin: 0 0 12px; }
+li { margin-bottom: 4px; max-width: 68ch; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+.fig { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; margin: 18px 0 22px; }
+.fig .scroll { overflow-x: auto; padding: 14px 14px 6px; }
+.fig svg { display: block; width: 100%; min-width: 640px; height: auto; }
+.fig figcaption { font-size: 13px; color: var(--muted); padding: 8px 16px 12px; border-top: 1px solid var(--line); }
+svg text { font-family: var(--f-body); fill: var(--ink); }
+svg .mono { font-family: var(--f-mono); }
+svg .mut { fill: var(--muted); }
+svg .t-sm { font-size: 11.5px; }
+svg .t-md { font-size: 13px; }
+svg .t-lg { font-size: 15px; font-weight: 600; }
+
+/* call chain */
+.chain { list-style: none; padding: 0; margin: 14px 0 20px; position: relative; }
+.chain::before { content: ""; position: absolute; left: 21px; top: 10px; bottom: 10px; width: 2px; background: var(--line); }
+.chain li { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; margin: 0 0 12px; max-width: none; }
+.tag { position: relative; z-index: 1; font-family: var(--f-mono); font-size: 10.5px; font-weight: 500; letter-spacing: .04em; text-align: center; border-radius: 4px; padding: 3px 0; height: fit-content; margin-top: 2px; border: 1px solid currentColor; background: var(--surface); }
+.tag.py { color: var(--accent); } .tag.cpp { color: var(--host); } .tag.jit { color: var(--jit); } .tag.gpu { color: var(--nvl); } .tag.net { color: var(--rdma); }
+.hop { min-width: 0; }
+.hop .fn { font-family: var(--f-mono); font-size: 13.5px; font-weight: 500; overflow-wrap: break-word; }
+.hop .d { color: var(--muted); font-size: 14px; margin-top: 2px; }
+a.ref { font-family: var(--f-mono); font-size: 12px; color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--line); overflow-wrap: break-word; }
+a.ref:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.hop a.ref { margin-left: 8px; }
+
+pre { background: var(--code-bg); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-family: var(--f-mono); font-size: 12.8px; line-height: 1.55; margin: 12px 0 18px; }
+pre .c { color: var(--muted); font-style: italic; }
+pre .k { color: var(--jit); }
+pre .s { color: var(--nvl); }
+.code-h { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin-top: 16px; margin-bottom: -6px; }
+
+.tbl { overflow-x: auto; margin: 12px 0 20px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-display); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+td:first-child { min-width: 9.5em; }
+
+.note { border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; margin: 14px 0 18px; background: var(--surface); font-size: 14.5px; }
+.note b { font-family: var(--f-display); font-weight: 600; letter-spacing: .02em; }
+
+.bytes { display: flex; width: 100%; min-width: 600px; height: 46px; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); font-family: var(--f-mono); font-size: 11.5px; }
+.bytes div { display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 4px; border-right: 1px solid var(--line); line-height: 1.2; }
+.bytes div:last-child { border-right: none; }
+
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 14px 0 18px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; font-size: 14px; min-width: 0; }
+.card h4 { margin-top: 0; }
+.card p { margin-bottom: 6px; }
+
+footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+
+@media (max-width: 900px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 0; padding-inline: 16px; padding-block: 24px 56px; }
+  nav.toc { position: static; max-height: none; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 6px; padding: 12px; background: var(--surface); }
+  nav.toc ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid2 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) { nav.toc ol { grid-template-columns: minmax(0, 1fr); } td:first-child { white-space: normal; } }
+td.num { font-variant-numeric: tabular-nums; }
+.mk { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--accent); color: var(--surface); font-family: var(--f-mono); font-size: 11px; font-style: normal; line-height: 1; vertical-align: 1px; }
+ol.anno { list-style: none; counter-reset: a; padding: 0; margin: 4px 0 22px; display: grid; gap: 8px; }
+ol.anno > li { counter-increment: a; position: relative; padding-left: 30px; max-width: none; font-size: 14.5px; }
+ol.anno > li::before { content: counter(a); display: grid; place-items: center; width: 18px; height: 18px; border-radius: 9px; background: var(--accent); color: var(--surface); font-family: var(--f-mono); font-size: 11px; position: absolute; left: 0; top: 3px; }
+table.lanes td, table.lanes th { text-align: center; font-family: var(--f-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.lanes td:first-child, table.lanes th:first-child { text-align: left; font-family: var(--f-body); font-size: 13.5px; }
+table.lanes td.on { background: var(--nvl-soft); color: var(--ink); font-weight: 600; }
+table.lanes td.off { color: var(--muted); }
+.math { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px; margin: 14px 0 18px; font-size: 15.5px; line-height: 1.9; overflow-x: auto; }
+.math .f { font-family: "Times New Roman", Times, serif; font-size: 17px; white-space: nowrap; }
+.math .f i { font-style: italic; }
+.math .f sub, .math .f sup { font-size: 70%; }
+.math .why { color: var(--muted); font-size: 13.5px; }
+.steps4 { list-style: none; padding: 0; margin: 14px 0 18px; display: grid; gap: 10px; counter-reset: st; }
+.steps4 li { counter-increment: st; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; max-width: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font-size: 14.5px; }
+.steps4 li::before { content: counter(st); font-family: var(--f-mono); font-size: 13px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--surface); margin-top: 2px; }
+.steps4 b { font-family: var(--f-display); font-size: 15px; }
+.words { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; font-size: 14px; }
+.words dt { font-family: var(--f-mono); font-size: 12.5px; color: var(--accent); margin: 0; }
+.words dd { margin: 0; max-width: 60ch; }
+</style>
+</head>
+<body>
+
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <div class="k">Contents</div>
+  <ol>
+    <li><a href="#example">0 · Setup and running example</a></li>
+    <li><a href="#words">0b · Words used on this page</a></li>
+    <li><a href="#overview">0c · What the copy epilogue computes</a></li>
+    <li><a href="#map">1 · The path at a glance</a></li>
+    <li><a href="#memory">1b · Memory map</a></li>
+    <li><a href="#host">2 · Host: sizes, allocations, cursors</a></li>
+    <li><a href="#launch">3 · Launcher and template</a></li>
+    <li><a href="#kernel">4 · Kernel prologue and PDL wait</a></li>
+    <li><a href="#split">5 · Work split across warps</a></li>
+    <li><a href="#token">6 · Per token: slot to expert rows</a></li>
+    <li><a href="#claim">6.4 · Claiming rows with atomicAdd</a></li>
+    <li><a href="#pad">7 · Zero padding</a></li>
+    <li><a href="#after">8 · After the kernel</a></li>
+    <li><a href="#result">9 · What you get back</a></li>
+    <li><a href="#variants">10 · Variants</a></li>
+    <li><a href="#combine">11 · What combine reads from here</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="top">
+  <div class="eyebrow">deepseek-ai/DeepEP · main @ 93eb6eb · dispatch copy epilogue on 8 × H100</div>
+  <h1>DeepEP Copy Epilogue, Line by Line</h1>
+  <p class="lede">This page traces the second kernel of dispatch, <code>dispatch_copy_epilogue_impl</code>. The main dispatch kernel leaves every received token in a fixed-size slot of the communication buffer. This kernel turns those slots into the tensors the expert kernels and combine need: one row per (token, local expert) pair, grouped by expert, plus the metadata that tells combine where each row came from. It sits between the dispatch page (§9 and §10 there give the short version) and the combine page.</p>
+  <div class="legend" aria-label="Colour legend">
+    <span><i class="sw" style="background:var(--accent)"></i>Python</span>
+    <span><i class="sw" style="background:var(--host)"></i>Host C++</span>
+    <span><i class="sw" style="background:var(--jit)"></i>DeepJIT / template</span>
+    <span><i class="sw" style="background:var(--nvl)"></i>GPU kernel</span>
+  </div>
+</header>
+
+<!-- 0 -->
+<section id="example">
+  <div class="sec-num">00</div>
+  <h2>Setup and the running example</h2>
+  <p class="sub">Same configuration and the same token as the dispatch and combine pages. This time we stand on <b>rank 5</b>, the receiver, and watch what it does with the slot that rank 1 wrote for its token 37.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Name in code</th><th>Value</th><th>Where it comes from</th></tr></thead>
+    <tbody>
+      <tr><td><code>num_ranks</code> / <code>kNumRanks</code></td><td class="num">8</td><td>Group size; <code>num_scaleout_ranks = 1</code>, so no channels and no linked list.</td></tr>
+      <tr><td><code>hidden</code> / <code>kNumHiddenBytes</code></td><td class="num">7,168 / 14,336</td><td>BF16 dispatch. With FP8 the byte count halves and scale factors appear (<a href="#variants">§10</a>).</td></tr>
+      <tr><td><code>num_experts</code>, <code>num_topk</code></td><td class="num">256, 8</td><td><code>kNumExpertsPerRank = 32</code>. Rank 5 owns global experts 160 … 191.</td></tr>
+      <tr><td><code>num_max_tokens_per_rank</code></td><td class="num">4,096</td><td>Row length of the buffer.</td></tr>
+      <tr><td><code>expert_alignment</code> / <code>kExpertAlignment</code></td><td class="num">128</td><td>Each local expert's row count is padded up to a multiple of 128.</td></tr>
+      <tr><td><code>do_expand</code>, <code>do_zero_padding</code></td><td>True, True</td><td>Expanded layout (one row per token-expert pair) with the padding rows zeroed. The demo's forward dispatch uses this.</td></tr>
+      <tr><td><code>do_cpu_sync</code></td><td>True</td><td>The host learned the exact sizes from the notify warps before launching this kernel.</td></tr>
+      <tr><td>SMs, warps</td><td class="num">132, 16</td><td>This kernel always uses every SM of the GPU, not the 16 of the main kernel.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>What rank 5 received</h3>
+  <p>The main dispatch kernel on every sender wrote one slot per (token, destination rank) pair into rank 5's buffer: row <i>r</i> holds the tokens sent by rank <i>r</i>, in the order the sender claimed slots. Rank 5's notify warps also produced the counts. The numbers below are the dispatch page's illustrative values:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Quantity on rank 5</th><th>Value</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>psum_num_recv_tokens_per_scaleup_rank</code></td><td class="num">[2698, 5413, …, 21655]</td><td>Inclusive prefix sum over sender rows: rank 0 sent 2,698 tokens, rank 1 sent 2,715 (slots 0 … 2,714 of row 1), and so on. The last entry is the total, 21,655.</td></tr>
+      <tr><td><code>num_recv_tokens</code></td><td class="num">21,655</td><td>Distinct tokens received, counted once per sender even if several of their experts are here.</td></tr>
+      <tr><td>Unaligned count, expert 5 (global 165)</td><td class="num">1,017</td><td>Tokens that chose expert 165. Padded to 1,024.</td></tr>
+      <tr><td>Start row of expert 5</td><td class="num">5,248</td><td>Sum of the padded counts of experts 0 … 4 (1,024 + 1,152 + 1,024 + 1,024 + 1,024).</td></tr>
+      <tr><td><code>num_expanded_tokens</code></td><td class="num">35,712</td><td>Sum of the 32 padded counts: the row count of <code>recv_x</code>.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Token 37 of rank 1 is in <b>row 1, slot 14</b> of the buffer. Counting all slots row by row, it is received token <b><i>i</i> = 2,698 + 14 = 2,712</b>. Its slot carries the hidden row, the eight global expert ids, the eight weights, and the stamp 4133 = 1 × 4096 + 37. Three of the eight experts (165, 170, 180 in lanes 2, 4, 7) are rank 5's local experts 5, 10 and 20.</p>
+  <div class="tbl"><table class="lanes">
+    <thead><tr><th>Lane, rank 5, slot for token 37</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead>
+    <tbody>
+      <tr><td>global expert id in the slot</td><td>5</td><td>70</td><td class="on">165</td><td>40</td><td class="on">170</td><td>200</td><td>75</td><td class="on">180</td></tr>
+      <tr><td>weight in the slot</td><td>.21</td><td>.17</td><td class="on">.15</td><td>.12</td><td class="on">.11</td><td>.09</td><td>.08</td><td class="on">.07</td></tr>
+      <tr><td>local expert (160 … 191 → 0 … 31)</td><td class="off">−1</td><td class="off">−1</td><td class="on">5</td><td class="off">−1</td><td class="on">10</td><td class="off">−1</td><td class="off">−1</td><td class="on">20</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 0b -->
+<section id="words">
+  <div class="sec-num">00b</div>
+  <h2>Words used on this page</h2>
+  <dl class="words">
+    <dt>slot</dt><dd>One fixed-size place in the communication buffer holding one token as the main dispatch kernel wrote it: hidden row + expert ids + weights + stamp. Its size is B_tok = 14,464 bytes here (see the symbols in §1b).</dd>
+    <dt>received token, <i>i</i></dt><dd>One slot, numbered 0 … 21,654 across the eight sender rows. Each received token is handled by one warp.</dd>
+    <dt>local expert</dt><dd>An expert that lives on this rank, numbered 0 … 31. Global id 165 is local expert 5 on rank 5.</dd>
+    <dt>expanded row</dt><dd>One row of <code>recv_x</code>. In expanded layout a received token gets one row per local expert it chose, so one slot can produce several rows.</dd>
+    <dt>expert block</dt><dd>The rows of <code>recv_x</code> that belong to one local expert. Blocks are contiguous and padded to a multiple of 128 rows, so a grouped GEMM can run on them directly.</dd>
+    <dt>cursor</dt><dd>An integer in global memory that a warp increments atomically to claim the next free row of an expert block. The increment returns the old value, which is the row claimed.</dd>
+    <dt>padding row</dt><dd>A row at the end of an expert block that holds no token. With <code>do_zero_padding</code> it is filled with zeros, otherwise it holds leftover memory.</dd>
+    <dt>prefix sum</dt><dd>Running total. "Exclusive" at entry <i>e</i> means the sum of entries before <i>e</i>; "inclusive" includes entry <i>e</i>.</dd>
+    <dt>TMA, mbarrier, PDL</dt><dd>As on the combine page: a bulk copy engine, the shared-memory counter it signals, and the early launch that waits inside the kernel for the previous kernel to finish.</dd>
+  </dl>
+</section>
+
+<!-- 0c -->
+<section id="overview">
+  <div class="sec-num">00c</div>
+  <h2>What the copy epilogue computes: inputs, outputs, procedure</h2>
+
+  <h3>O.0 In plain words</h3>
+  <p><b>Input.</b> The communication buffer after the main dispatch kernel: a table of slots, row = sender rank, column = the slot number the sender claimed. Each slot is one token that chose at least one expert on this rank. The buffer is not usable by the expert kernels, for three reasons: the tokens are grouped by <i>sender</i>, not by <i>expert</i>; a token that chose two local experts is present once but needed twice; and the slot format carries extra bytes the GEMM does not want.</p>
+  <p><b>Output.</b> The tensors dispatch returns. <code>recv_x</code> is grouped by local expert: first all rows for expert 0, padded to a multiple of 128, then expert 1, and so on. A token that chose two local experts appears in two blocks. <code>recv_topk_weights</code> has the router weight beside each row. <code>recv_src_metadata</code> keeps, per received token, which sender and token it was and which rows it was copied into, so that combine can send the results home. The per-expert cursor tensor ends up as a prefix sum that marks block boundaries.</p>
+  <p><b>A tiny example</b> (the same one as on the combine page: 2 GPUs, experts 0 and 1 on GPU 0, experts 2 and 3 on GPU 1, top-2; GPU 0 owns a0, a1 and GPU 1 owns b0, b1; routing a0 → {0, 2}, a1 → {2, 3}, b0 → {1, 2}, b1 → {0, 1}). Alignment 1, so no padding.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>On GPU 0</th><th>Buffer after dispatch (input)</th><th>After the copy epilogue (output)</th></tr></thead>
+    <tbody>
+      <tr><td>slots / rows</td><td>row 0 (from GPU 0): [a0]<br>row 1 (from GPU 1): [b0, b1]</td><td><code>recv_x</code> block for expert 0: [a0, b1]<br><code>recv_x</code> block for expert 1: [b0, b1]</td></tr>
+      <tr><td>received tokens</td><td><i>i</i> = 0: a0 (experts 0, 2) · <i>i</i> = 1: b0 (1, 2) · <i>i</i> = 2: b1 (0, 1)</td><td>a0 → 1 row (expert 0) · b0 → 1 row (expert 1) · b1 → 2 rows (experts 0 and 1)</td></tr>
+      <tr><td>metadata</td><td>each slot carries its stamp (owner, token) and its expert ids</td><td><code>recv_src_metadata[2]</code> for b1: [stamp of b1, 1·2 + 1, row in block 0, row in block 1]</td></tr>
+    </tbody>
+  </table></div>
+  <p>The expert kernel for expert 0 then runs on its block of 2 rows, expert 1 on its block of 2 rows. Later, combine reads the metadata to find b1's two output rows, adds them, and sends one row to GPU 1.</p>
+
+  <h3>O.1 The operation as formulas</h3>
+  <div class="math">
+    <div class="f">for each received token <i>i</i> and each lane <i>k</i> with a local expert <i>e</i> = idx<sub><i>i,k</i></sub> − 32·rank:&nbsp;&nbsp; <i>row</i> = start[<i>e</i>] + <i>c<sub>e</sub></i>, &nbsp;<i>c<sub>e</sub></i> ← <i>c<sub>e</sub></i> + 1</div>
+    <div class="f">recv_x[<i>row</i>] = slot<sub><i>i</i></sub>.hidden, &nbsp;&nbsp; recv_topk_weights[<i>row</i>] = slot<sub><i>i</i></sub>.w[<i>k</i>], &nbsp;&nbsp; recv_src_metadata[<i>i</i>][2 + <i>k</i>] = <i>row</i></div>
+    <div class="f">recv_src_metadata[<i>i</i>][0] = slot<sub><i>i</i></sub>.stamp, &nbsp;&nbsp; recv_src_metadata[<i>i</i>][1] = 8·sender(<i>i</i>) + max{<i>k</i> : lane <i>k</i> is local}</div>
+    <div class="why">start[<i>e</i>] is the exclusive prefix sum of the padded counts (where block <i>e</i> begins), and <i>c<sub>e</sub></i> is expert <i>e</i>'s cursor, which starts at 0 and ends at the unaligned count. The order of rows inside a block is the order in which warps happened to claim them. Rows start[<i>e</i>] + count[<i>e</i>] … start[<i>e</i>+1] − 1 are padding and are set to zero.</div>
+  </div>
+  <p>Shapes per rank (symbols in §1b): input buffer <code>[R][T_max]</code> slots of <code>B_tok</code> bytes = 8 × 4,096 × 14,464 B; outputs <code>recv_x [N_exp, H]</code> = [35,712, 7,168], <code>recv_topk_weights [N_exp]</code>, <code>recv_src_metadata [N_recv, K + 2]</code> = [21,655, 10], and the cursor tensor <code>[E_loc]</code> = [32] updated in place.</p>
+
+  <h3>O.2 The procedure</h3>
+  <ol class="steps4">
+    <li><div><b>Host: learn the sizes, allocate, prepare the cursors.</b> The CPU reads the 8 + 32 counts the notify warps delivered, allocates the output tensors at exact size, and slices the per-expert prefix sum so that entry <i>e</i> holds start[<i>e</i>]. <a href="#host">§2</a></div></li>
+    <li><div><b>Kernel: wait for the main kernel (PDL).</b> All 132 SMs are already resident; they block until the dispatch kernel's slots are visible. <a href="#kernel">§4</a></div></li>
+    <li><div><b>Kernel: one warp per received token.</b> Find the slot from the per-rank prefix sum; bulk-load it to shared memory; read its expert ids; keep the lanes whose expert is local; each such lane claims a row with one atomic increment; bulk-store the hidden data into each claimed row; write the weight and the metadata. <a href="#token">§6</a></div></li>
+    <li><div><b>Kernel: zero the padding rows.</b> Each warp walks the gaps between expert blocks and writes zero rows, weights and scale factors. <a href="#pad">§7</a></div></li>
+    <li><div><b>Host: wrap into the handle; optionally sort.</b> <code>finalize_dispatch</code> builds the <code>EPHandle</code>. With <code>deterministic=True</code> a sort then puts each block's rows into source-token order. <a href="#after">§8</a></div></li>
+  </ol>
+</section>
+
+<!-- 1 -->
+<section id="map">
+  <div class="sec-num">01</div>
+  <h2>The path at a glance</h2>
+  <ol class="chain">
+    <li><span class="tag cpp">C++</span><div class="hop"><span class="fn">EPBuffer::dispatch → epilogue lambda</span><a class="ref" data-ref="csrc/buffers/ep.hpp:598-770">ep.hpp:598-770</a><div class="d">Runs right after the main kernel launch, or inside the first <code>current_stream_wait()</code> when deferred. Waits for the counts, allocates, launches. <a href="#host">Section 2</a></div></div></li>
+    <li><span class="tag jit">JIT</span><div class="hop"><span class="fn">launch_dispatch_copy_epilogue → jit-&gt;compile / launch</span><a class="ref" data-ref="csrc/kernels/ep/dispatch.hpp:174-232">dispatch.hpp:174-232</a><div class="d">Warp count from shared memory, all SMs, PDL enabled. <a href="#launch">Section 3</a></div></div></li>
+    <li><span class="tag gpu">GPU</span><div class="hop"><span class="fn">dispatch_copy_epilogue_impl: PDL wait → per-token copy loop → zero padding</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/dispatch_copy_epilogue.cuh:12-326">dispatch_copy_epilogue.cuh</a><div class="d">The whole kernel is one loop over received tokens and one loop over padding rows. <a href="#kernel">Sections 4–7</a></div></div></li>
+    <li><span class="tag py">PY</span><div class="hop"><span class="fn">finalize_dispatch → EPHandle, deterministic_sort</span><a class="ref" data-ref="deep_ep/buffers/ep.py:704-749">ep.py:704-749</a><div class="d">Packs the results and the routing into the handle. <a href="#after">Section 8</a></div></div></li>
+  </ol>
+  <div class="note"><b>Why a second kernel.</b> The main dispatch kernel runs on 16 SMs so that it can overlap with compute, and it cannot know the expert row layout while tokens are still arriving: the counts become final only at its closing barrier. The copy is pure local bandwidth work, so it runs afterwards on all 132 SMs, with the exact sizes known. PDL hides the launch gap between the two.</div>
+</section>
+
+<!-- 1b -->
+<section id="memory">
+  <div class="sec-num">01b · Memory map</div>
+  <h2>The big picture: from slots to blocks</h2>
+  <p class="sub">Every size below is written as a shape in symbols first, then the value for rank 5 in the running example.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Symbol</th><th>Name in code</th><th>Value here</th></tr></thead>
+    <tbody>
+      <tr><td><code>R</code>, <code>K</code>, <code>H</code></td><td><code>num_ranks</code>, <code>num_topk</code>, <code>hidden</code></td><td class="num">8, 8, 7,168</td></tr>
+      <tr><td><code>E_loc</code>, <code>A</code></td><td><code>kNumExpertsPerRank</code>, <code>expert_alignment</code></td><td class="num">32, 128</td></tr>
+      <tr><td><code>T_max</code></td><td><code>num_max_tokens_per_rank</code> (slots per buffer row)</td><td class="num">4,096</td></tr>
+      <tr><td><code>N_recv</code>, <code>N_exp</code></td><td><code>num_recv_tokens</code>, <code>num_expanded_tokens</code> on rank 5</td><td class="num">21,655, 35,712</td></tr>
+      <tr><td><code>B_tok</code></td><td>bytes of one dispatch slot, <code>TokenLayout::get_num_bytes&lt;false&gt;()</code> (M.1 below)</td><td class="num">14,464</td></tr>
+      <tr><td><code>W</code></td><td>warps per SM = min(232,448 / (B_tok + 32), 32)</td><td class="num">16</td></tr>
+    </tbody>
+  </table></div>
+  <figure class="fig">
+    <div class="scroll">
+    <svg viewBox="0 0 760 470" role="img" aria-label="Rank 5 memory during the copy epilogue: the dispatch buffer with 8 sender rows, the per-warp staging slot in shared memory, and recv_x organised as 32 padded expert blocks; the slot for token 37 in row 1 is copied into one row of block 5, one of block 10 and one of block 20">
+      <defs><marker id="me-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--nvl)"/></marker></defs>
+      <rect x="16" y="14" width="728" height="442" rx="8" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>
+      <text x="28" y="36" class="t-md" style="font-weight:600">GPU rank 5</text>
+
+      <text x="28" y="62" class="t-sm" style="font-weight:600">HBM: NCCL window, buffer part (input)</text>
+      <rect x="28" y="70" width="300" height="176" rx="4" style="fill:var(--nvl-soft);stroke:var(--nvl)"/>
+      <text x="36" y="88" class="t-sm mut">[R][T_max] × B_tok = 8 × 4,096 × 14,464 B</text>
+      <g class="mono t-sm">
+        <text x="36" y="108">row 0</text><rect x="78" y="97" width="240" height="14" style="fill:var(--surface);stroke:var(--line)"/><rect x="78" y="97" width="158" height="14" style="fill:var(--accent-soft)"/><text x="240" y="108" class="mut">2,698 used</text>
+        <text x="36" y="126">row 1</text><rect x="78" y="115" width="240" height="14" style="fill:var(--surface);stroke:var(--line)"/><rect x="78" y="115" width="158" height="14" style="fill:var(--accent-soft)"/><rect x="79" y="115" width="4" height="14" style="fill:var(--nvl)"/><text x="240" y="126" class="mut">2,715 used</text>
+        <text x="36" y="144">row 2</text><rect x="78" y="133" width="240" height="14" style="fill:var(--surface);stroke:var(--line)"/><rect x="78" y="133" width="160" height="14" style="fill:var(--accent-soft)"/>
+        <text x="36" y="162">…</text>
+        <text x="36" y="180">row 7</text><rect x="78" y="169" width="240" height="14" style="fill:var(--surface);stroke:var(--line)"/><rect x="78" y="169" width="156" height="14" style="fill:var(--accent-soft)"/>
+      </g>
+      <text x="36" y="206" class="t-sm">slot [1][14]: token 37 of rank 1, i = 2,712</text>
+      <text x="36" y="222" class="t-sm mut">B_tok = align(H·2 + 128, 64) = 14,464 B (M.1)</text>
+      <text x="36" y="238" class="t-sm mut">starts at workspace + 16 MiB</text>
+
+      <text x="28" y="272" class="t-sm" style="font-weight:600">SM 72, warp 4: shared memory</text>
+      <rect x="28" y="280" width="300" height="58" rx="4" style="fill:var(--surface);stroke:var(--line)"/>
+      <rect x="36" y="290" width="200" height="18" style="fill:var(--nvl-soft);stroke:var(--nvl)"/><text x="40" y="303" class="mono t-sm">staging: the whole slot</text>
+      <rect x="240" y="290" width="40" height="18" style="fill:var(--host-soft);stroke:var(--host)"/><text x="244" y="303" class="mono t-sm">mbar</text>
+      <text x="36" y="328" class="t-sm mut">B_tok + 32 = 14,496 B per warp, W = 16 per SM</text>
+
+      <text x="28" y="364" class="t-sm" style="font-weight:600">HBM: PyTorch tensors read by the kernel</text>
+      <text x="28" y="382" class="mono t-sm">psum per rank [R] = [8]</text><text x="200" y="382" class="t-sm mut">where each sender row ends</text>
+      <text x="28" y="398" class="mono t-sm">psum per expert [E_loc]</text><text x="200" y="398" class="t-sm mut">start[e], used as cursors</text>
+      <text x="28" y="414" class="mono t-sm">unaligned [E_loc] = [32]</text><text x="200" y="414" class="t-sm mut">for the padding walk</text>
+
+      <path d="M300 246 V 278" style="fill:none;stroke:var(--nvl);stroke-width:1.5;stroke-dasharray:4 3" marker-end="url(#me-a)"/>
+      <text x="306" y="264" class="t-sm" style="fill:var(--nvl)">TMA load</text>
+      <path d="M330 299 C 370 299, 370 150, 420 150" style="fill:none;stroke:var(--nvl);stroke-width:2" marker-end="url(#me-a)"/>
+      <path d="M330 299 C 370 299, 370 236, 420 236" style="fill:none;stroke:var(--nvl);stroke-width:2" marker-end="url(#me-a)"/>
+      <path d="M330 299 C 370 299, 370 336, 420 336" style="fill:none;stroke:var(--nvl);stroke-width:2" marker-end="url(#me-a)"/>
+      <text x="372" y="362" class="t-sm" text-anchor="middle" style="fill:var(--nvl)">3 TMA stores</text>
+
+      <text x="420" y="62" class="t-sm" style="font-weight:600">HBM: recv_x [N_exp, H] bf16: E_loc = 32 blocks</text>
+      <g class="mono t-sm">
+        <rect x="420" y="72" width="310" height="22" style="fill:var(--accent-soft);stroke:var(--accent)"/><text x="426" y="87">block 0: align(1,017, A) = 1,024 rows</text>
+        <rect x="420" y="96" width="310" height="22" style="fill:var(--accent-soft);stroke:var(--accent)"/><text x="426" y="111">block 1: align(1,030, A) = 1,152 rows</text>
+        <text x="426" y="134" class="mut">…</text>
+        <rect x="420" y="140" width="310" height="22" style="fill:var(--nvl-soft);stroke:var(--nvl)"/><text x="426" y="155">block 5: rows 5,248 … 6,271 → 5,331</text>
+        <text x="426" y="178" class="mut">align(1,017, A) − 1,017 = 7 zero rows at the end</text>
+        <text x="426" y="200" class="mut">…</text>
+        <rect x="420" y="226" width="310" height="22" style="fill:var(--nvl-soft);stroke:var(--nvl)"/><text x="426" y="241">block 10: … → row 10,577</text>
+        <text x="426" y="268" class="mut">…</text>
+        <rect x="420" y="326" width="310" height="22" style="fill:var(--nvl-soft);stroke:var(--nvl)"/><text x="426" y="341">block 20: … → row 21,904</text>
+        <text x="426" y="368" class="mut">…</text>
+        <rect x="420" y="376" width="310" height="22" style="fill:var(--accent-soft);stroke:var(--accent)"/><text x="426" y="391">block 31: … last row N_exp − 1 = 35,711</text>
+      </g>
+      <text x="420" y="420" class="mono t-sm">recv_topk_weights [N_exp] f32: .15 .11 .07</text>
+      <text x="420" y="438" class="mono t-sm">recv_src_metadata [N_recv, K+2]: row 2,712</text>
+    </svg>
+    </div>
+    <figcaption>The NCCL window is [workspace: EPSignals, 16 MiB | buffer | LB]; only the buffer part is drawn, because in direct mode this kernel never reads the workspace (it does only in hybrid mode, for the channel tails). One slot, three rows. The warp loads the slot once into shared memory and issues one TMA store per local expert. Block boundaries come from the padded counts; the row inside a block comes from the cursor.</figcaption>
+  </figure>
+
+  <h3>M.1 The dispatch slot, byte by byte</h3>
+  <div class="tbl">
+    <div class="bytes" role="img" aria-label="One dispatch slot" style="min-width:640px;height:54px">
+      <div style="flex:5;background:var(--nvl-soft)">hidden: align(H·2, 32)<br>= 14,336 B</div>
+      <div style="flex:1.7;background:var(--accent-soft)">topk_idx: K × i32<br>= 32 B</div>
+      <div style="flex:1.7;background:var(--accent-soft)">topk_weights: K × f32<br>= 32 B</div>
+      <div style="flex:1.4;background:var(--rdma-soft)">stamp: i32<br>= 4 B</div>
+      <div style="flex:2;background:var(--line)">ll: K × i32 + pad<br>= 32 + 28 B</div>
+    </div>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Quantity</th><th>Formula</th><th>Value here</th></tr></thead>
+    <tbody>
+      <tr><td>Slot in the buffer, <code>B_tok</code></td><td><code>TokenLayout(H·2, 4·P, K, true)</code>: align(align(H·2, 32) + align(4·P, 32) + align(K·(4 + 4) + (1 + K)·4, 32), 64) = align(14,336 + 0 + align(100, 32), 64)</td><td class="num">14,464 B</td></tr>
+      <tr><td>Staging slot in shared memory</td><td><code>B_tok + align(sizeof(mbarrier) = 8, 32)</code></td><td class="num">14,496 B</td></tr>
+      <tr><td>Warps per SM, <code>W</code></td><td>min(232,448 / (B_tok + 32), 32)</td><td class="num">16</td></tr>
+      <tr><td>Buffer</td><td><code>[R][T_max] × B_tok</code> = 8 × 4,096 × 14,464 B</td><td class="num">452 MiB</td></tr>
+    </tbody>
+  </table></div>
+  <p style="font-size:13px;color:var(--muted)">Per-slot layout: <a class="ref" data-ref="deep_ep/include/deep_ep/layout/ep/token.cuh:10-84">token.cuh:10-84</a>. The "ll ×8" field (linked-list indices) is only written in hybrid multi-node mode.</p>
+</section>
+
+<!-- 2 -->
+<section id="host">
+  <div class="sec-num">02</div>
+  <h2>Host: learn the sizes, allocate, prepare the cursors</h2>
+  <p class="sub">All of this is the epilogue lambda of <code>EPBuffer::dispatch</code>. It runs on the comm stream right after the main kernel launch, or inside the first <code>current_stream_wait()</code> when <code>defer_epilogue=True</code>.</p>
+
+  <div class="code-h"><span>csrc/buffers/ep.hpp: sizes (excerpt)</span><a class="ref" data-ref="csrc/buffers/ep.hpp:605-671">ep.hpp:605-671</a></div>
+<pre><span class="k">if</span> (cached_mode) {
+    num_recv_tokens = cached_num_recv_tokens.value(); …                                            <span class="mk">1</span>
+} <span class="k">else if</span> (do_cpu_sync) {
+    pybind11::gil_scoped_release release;
+    <span class="k">while</span> (<span class="k">true</span>) {   <span class="c">// spin on pinned host memory until all 8 rank counts and 32 expert counts are in</span>
+        … num_recv_tokens += count; …                                                           <span class="c">// 21,655</span>
+        … num_recv_tokens_per_expert_list.push_back(count); num_expanded_tokens += count; …       <span class="c">// padded counts, 35,712</span>   <span class="mk">2</span>
+    }
+} <span class="k">else</span> {
+    num_recv_tokens = num_max_tokens_per_rank * context-&gt;num_ranks;                               <span class="c">// 32,768 = "unknown"</span>
+    num_expanded_tokens = align(num_ranks * num_max_tokens_per_rank * min(num_topk, num_local_experts)
+                                + (expert_alignment - 1) * num_local_experts, expert_alignment);   <span class="mk">3</span>
+}</pre>
+  <ol class="anno">
+    <li>Cached mode (a replay with <code>handle=</code>): sizes come from the handle; nothing is counted.</li>
+    <li>Normal mode: the CPU reads what notify SM 0 wrote (dispatch page §6.4). The expert counts it receives are already padded to 128, so their sum is the exact row count of <code>recv_x</code>.</li>
+    <li>No CPU sync: worst case. 32,768 is also the sentinel that tells the kernel "read the true count from the GPU".</li>
+  </ol>
+
+  <div class="code-h"><span>csrc/buffers/ep.hpp: allocations and cursors (excerpt)</span><a class="ref" data-ref="csrc/buffers/ep.hpp:673-723">ep.hpp:673-723</a></div>
+<pre><span class="k">const auto</span> num_allocated_tokens = do_expand ? num_expanded_tokens : num_recv_tokens;              <span class="c">// 35,712</span>
+<span class="k">auto</span> recv_x = torch::empty({num_allocated_tokens, hidden}, x.options());                           <span class="mk">1</span>
+<span class="k">auto</span> recv_src_metadata = cached_mode ? cached_recv_src_metadata.value()
+                                     : torch::empty({num_recv_tokens, num_topk + 2}, kInt);       <span class="c">// [21,655, 10]</span>
+<span class="k">if</span> (<span class="k">not</span> do_expand) recv_topk_idx = torch::empty({num_allocated_tokens, num_topk}, …);
+<span class="k">if</span> (topk_weights) recv_topk_weights = do_expand ? torch::empty({num_allocated_tokens}, …)
+                                                : torch::empty({num_allocated_tokens, num_topk}, …);   <span class="mk">2</span>
+<span class="k">if</span> (<span class="k">not</span> cached_mode) {
+    <span class="k">if</span> (do_expand) psum_num_recv_tokens_per_expert = psum_num_recv_tokens_per_expert.slice(0, 0, num_local_experts);      <span class="mk">3</span>
+    <span class="k">else</span>           psum_num_recv_tokens_per_expert = psum_num_recv_tokens_per_expert.slice(0, 1, num_local_experts + 1);
+}</pre>
+  <ol class="anno">
+    <li><code>torch::empty</code>: the rows are not cleared. Every valid row is overwritten by the kernel; the padding rows are cleared only if <code>do_zero_padding</code> is set (<a href="#pad">§7</a>).</li>
+    <li>In expanded layout the weights are 1-D, one per row, because each row is exactly one (token, expert) pair. Without expansion they stay <code>[tokens, 8]</code>.</li>
+    <li><b>The cursor trick.</b> Notify warp 0 wrote an <i>exclusive</i> prefix sum of the padded counts with 33 entries: [0, 1024, 2176, 3200, 4224, 5248, …, 35712]. Expand mode keeps entries 0 … 31, the block starts. The kernel then uses each entry as an atomic counter: every claim adds 1. When the kernel ends, entry <i>e</i> equals start[<i>e</i>] + unaligned count[<i>e</i>], which is what the handle documents for <code>psum_num_recv_tokens_per_expert</code>. For expert 5: starts at 5,248, ends at 6,265.</li>
+  </ol>
+</section>
+
+<!-- 3 -->
+<section id="launch">
+  <div class="sec-num">03</div>
+  <h2><code>launch_dispatch_copy_epilogue</code>: warp budget and template constants</h2>
+  <div class="code-h"><span>csrc/kernels/ep/dispatch.hpp</span><a class="ref" data-ref="csrc/kernels/ep/dispatch.hpp:193-231">dispatch.hpp:193-231</a></div>
+<pre><span class="k">const auto</span> token_layout = layout::TokenLayout(num_hidden_bytes, num_sf_packs * <span class="k">sizeof</span>(sf_pack_t), num_topk, <span class="k">true</span>);
+<span class="k">const auto</span> num_warps = std::min(num_smem_bytes / token_layout.get_num_bytes&lt;<span class="k">true</span>&gt;(), 32);    <span class="c">// 16</span>   <span class="mk">1</span>
+kernel = jit-&gt;compile(<span class="s">"dispatch_copy_epilogue"</span>, <span class="s">"… dispatch_copy_epilogue_impl&lt;{}, {}, {}, …&gt;"</span>,
+    do_expand, cached_mode, do_zero_padding, num_sms, num_channels, num_warps,
+    num_scaleout_ranks, num_scaleup_ranks, num_hidden_bytes, num_sf_packs,
+    num_max_tokens_per_rank, num_experts, num_topk, expert_alignment);
+jit-&gt;launch(kernel, { .grid_dim = dim3(num_sms), .block_dim = dim3(num_threads), .enable_pdl = <span class="k">true</span> }, …);   <span class="mk">2</span></pre>
+  <ol class="anno">
+    <li>One staging slot per warp: 232,448 / 14,496 = 16.03, so 16 warps = 512 threads. The host passes <code>jit-&gt;device.get_num_sms()</code> = 132 as the grid.</li>
+    <li>PDL lets this grid be scheduled while the main kernel is still running; the kernel itself decides when it is safe to read (<a href="#kernel">§4</a>). No clusters and no cooperative launch: this kernel has no grid-wide sync.</li>
+  </ol>
+  <h3>Template parameters for this run</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Parameter</th><th>Value</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td><code>kDoExpand</code></td><td>true</td><td>One row per (token, local expert). Rows are claimed with atomics.</td></tr>
+      <tr><td><code>kCachedMode</code></td><td>false</td><td>Rows are claimed fresh and the metadata is written. True in a replay: rows are read back from the metadata instead.</td></tr>
+      <tr><td><code>kDoZeroPadding</code></td><td>true</td><td>Adds the padding walk of <a href="#pad">§7</a>.</td></tr>
+      <tr><td><code>kNumSMs, kNumWarps</code></td><td>132, 16</td><td>2,112 warps, strided over received tokens.</td></tr>
+      <tr><td><code>kNumChannels</code></td><td>1</td><td>Only meaningful in hybrid mode.</td></tr>
+      <tr><td><code>kNumScaleoutRanks, kNumScaleupRanks</code></td><td>1, 8</td><td><code>kNumRanks = 8</code>; <code>kDoCreateLinkedList = false</code>.</td></tr>
+      <tr><td><code>kNumHiddenBytes, kNumSFPacks</code></td><td>14,336, 0</td><td>BF16, no scale factors.</td></tr>
+      <tr><td><code>kNumExperts, kNumTopk, kExpertAlignment</code></td><td>256, 8, 128</td><td><code>kNumExpertsPerRank = 32</code>.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 4 -->
+<section id="kernel">
+  <div class="sec-num">04</div>
+  <h2>Kernel prologue and the PDL wait</h2>
+  <div class="code-h"><span>deep_ep/include/deep_ep/impls/ep/dispatch_copy_epilogue.cuh</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/dispatch_copy_epilogue.cuh:35-65">dispatch_copy_epilogue.cuh:35-65</a></div>
+<pre><span class="k">const auto</span> global_warp_idx = warp_idx * kNumSMs + sm_idx;
+<span class="k">const auto</span> rank_idx = scaleout_rank_idx * kNumScaleupRanks + scaleup_rank_idx;                      <span class="c">// 5</span>
+<span class="k">const auto</span> expert_start_idx = kNumExpertsPerRank * rank_idx, expert_end_idx = kNumExpertsPerRank * (rank_idx + 1);   <span class="c">// 160, 192</span>   <span class="mk">1</span>
+<span class="k">const auto</span> token_layout = layout::TokenLayout(kNumHiddenBytes, kNumSFPacks * <span class="k">sizeof</span>(sf_pack_t), kNumTopk, <span class="k">true</span>);
+<span class="k">const auto</span> tma_buffer = layout::BufferLayout&lt;<span class="k">true</span>&gt;(token_layout, kNumWarps, 1, smem).get_rank_buffer(warp_idx).get_token_buffer(0);
+<span class="k">const auto</span> scaleup_buffer = layout::BufferLayout&lt;<span class="k">false</span>&gt;(token_layout, kNumScaleupRanks, kNumScaleoutRanks * kNumMaxTokensPerRank, buffer);  <span class="mk">2</span>
+<span class="k">if</span> (ptx::elect_one_sync()) ptx::mbarrier_init_with_fence(mbarrier_ptr, 1);
+cudaGridDependencySynchronize();                                                                   <span class="mk">3</span>
+<span class="k">if</span> (num_recv_tokens == kNumMaxTokensPerRank * kNumRanks)
+    num_recv_tokens = psum_num_recv_tokens_per_scaleup_rank[kNumScaleupRanks - 1];                   <span class="mk">4</span></pre>
+  <ol class="anno">
+    <li>The global id range of this rank's experts. A lane's expert is local if its id falls in [160, 192).</li>
+    <li>Two views: the per-warp staging slot in shared memory, and the buffer as 8 rows of 4,096 slots. Everything before the PDL wait touches only shared memory and registers, so it overlaps with the tail of the main kernel.</li>
+    <li>Block until the dispatch kernel has completed. Its closing barrier (dispatch page §8) guarantees that every peer's slots have landed, and the grid completion makes them visible to this kernel. The source comment warns against <code>__ldg</code> for data written by the previous kernel: the non-coherent cache path could serve stale bytes.</li>
+    <li>Without CPU sync the host passed 32,768; the true total is the last entry of the per-rank prefix sum. In our run this line does nothing.</li>
+  </ol>
+</section>
+
+<!-- 5 -->
+<section id="split">
+  <div class="sec-num">05</div>
+  <h2>Work split: round robin over received tokens</h2>
+<pre><span class="k">for</span> (<span class="k">int</span> i = global_warp_idx; i &lt; num_recv_tokens; i += kNumWarps * kNumSMs) { … }                <span class="c">// stride 2,112</span></pre>
+  <p>Warp <i>g</i> handles tokens <i>g</i>, <i>g</i> + 2,112, <i>g</i> + 4,224, … With 21,655 tokens each warp handles 10 or 11. The combine kernel uses contiguous blocks instead; here the stride keeps the last wave of work spread evenly over the SMs, and it also spreads simultaneous claims over different experts, since neighbouring tokens came from the same sender and often share experts.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>On rank 5</th><th>Value</th><th>How</th></tr></thead>
+    <tbody>
+      <tr><td>Warp for token 2,712</td><td class="num">global 600</td><td>2,712 mod 2,112 (second pass of that warp)</td></tr>
+      <tr><td>Warp in SM, SM</td><td class="num">4, 72</td><td>600 = 4 × 132 + 72</td></tr>
+      <tr><td>Tokens per warp</td><td class="num">10 or 11</td><td>21,655 / 2,112 = 10.25</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 6 -->
+<section id="token">
+  <div class="sec-num">06</div>
+  <h2>Per token: from one slot to its expert rows</h2>
+  <p class="sub">One warp, one received token. We follow warp 4 of SM 72 on rank 5 at <code>i = 2,712</code>.</p>
+
+  <h3>6.1 Locate the slot</h3>
+  <div class="code-h"><span>Per token</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/dispatch_copy_epilogue.cuh:67-82">dispatch_copy_epilogue.cuh:67-82</a></div>
+<pre><span class="k">int</span> current_rank_idx = -1, stored_psum_num_recv_tokens;
+<span class="k">int</span> current_rank_start = 0, current_rank_end = 0;
+<span class="k">for</span> (…) {
+    <span class="k">while</span> (i &gt;= current_rank_end) {                                                               <span class="mk">1</span>
+        current_rank_idx += 1;
+        <span class="k">const auto</span> stored_lane_idx = current_rank_idx % 32;
+        <span class="k">if</span> (stored_lane_idx == 0 <span class="k">and</span> current_rank_idx + lane_idx &lt; kNumScaleupRanks)
+            stored_psum_num_recv_tokens = psum_num_recv_tokens_per_scaleup_rank[current_rank_idx + lane_idx];   <span class="mk">2</span>
+        current_rank_start = current_rank_end;
+        current_rank_end = ptx::exchange(stored_psum_num_recv_tokens, stored_lane_idx);
+    }
+    <span class="k">const auto</span> buffer_token = scaleup_buffer.get_rank_buffer(current_rank_idx).get_token_buffer(i - current_rank_start);   <span class="mk">3</span></pre>
+  <ol class="anno">
+    <li>Received tokens are numbered through the rows in order, so the row that contains <i>i</i> is the first row whose inclusive prefix sum exceeds <i>i</i>. Because the loop visits <i>i</i> in increasing order, the row index only ever moves forward; the three state variables persist across iterations.</li>
+    <li>The prefix sum is read once per 32 rows: lane <i>k</i> keeps entry <i>k</i> in a register, and a shuffle pulls out the entry that is needed. With 8 ranks that is a single read of 8 values.</li>
+    <li>For <i>i</i> = 2,712: row 0 ends at 2,698, so the walk stops at <code>current_rank_idx = 1</code>, <code>current_rank_start = 2,698</code>, and the slot is row 1, position 14.</li>
+  </ol>
+
+  <h3>6.2 Bulk-load the slot, and read the expert ids directly</h3>
+  <div class="code-h"><span>Per token</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/dispatch_copy_epilogue.cuh:84-102">dispatch_copy_epilogue.cuh:84-102</a></div>
+<pre>ptx::tma_store_wait(); __syncwarp();                                                              <span class="mk">1</span>
+<span class="k">if</span> (ptx::elect_one_sync()) {
+    ptx::tma_load_1d(tma_buffer.get_base_ptr(), buffer_token.get_base_ptr(), mbarrier_ptr, tma_buffer.get_num_bytes&lt;<span class="k">false</span>&gt;());   <span class="c">// 14,464 B</span>
+    ptx::mbarrier_arrive_and_set_tx(mbarrier_ptr, tma_buffer.get_num_bytes&lt;<span class="k">false</span>&gt;());               <span class="mk">2</span>
+}
+<span class="k">int</span> dst_expert_idx = -1;
+<span class="k">if</span> (lane_idx &lt; kNumTopk)
+    dst_expert_idx = buffer_token.get_topk_idx_ptr()[lane_idx];                                     <span class="mk">3</span></pre>
+  <ol class="anno">
+    <li>Before reusing the staging slot, wait until the previous token's TMA stores have finished reading it.</li>
+    <li>One lane starts a bulk copy of the entire slot into shared memory and tells the mbarrier to expect 14,464 bytes. The lanes do not wait yet.</li>
+    <li>While the copy runs, the 8 lanes read the 8 expert ids straight from the buffer in global memory, one 8-byte load each. The source comment explains: this hides the TMA latency, because the next steps need only the ids, not the hidden data.</li>
+  </ol>
+
+  <h3>6.3 Which lanes matter here: local experts and the master lane</h3>
+  <div class="code-h"><span>Per token</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/dispatch_copy_epilogue.cuh:104-111">dispatch_copy_epilogue.cuh:104-111</a></div>
+<pre><span class="k">const auto</span> in_range = expert_start_idx &lt;= dst_expert_idx <span class="k">and</span> dst_expert_idx &lt; expert_end_idx;        <span class="mk">1</span>
+<span class="k">const auto</span> master_src_topk_idx = ptx::get_master_lane_idx(ptx::gather(in_range));                  <span class="mk">2</span>
+dst_expert_idx = in_range ? dst_expert_idx - expert_start_idx : -1;                                 <span class="mk">3</span>
+EP_DEVICE_ASSERT(ptx::deduplicate(dst_expert_idx, lane_idx) <span class="k">or</span> dst_expert_idx == -1);              <span class="mk">4</span>
+<span class="k">if</span> (<span class="k">not</span> kDoExpand <span class="k">and</span> lane_idx &lt; kNumTopk)
+    recv_topk_idx[i * kNumTopk + lane_idx] = <span class="k">static_cast</span>&lt;topk_idx_t&gt;(dst_expert_idx);             <span class="c">// non-expand only</span></pre>
+  <ol class="anno">
+    <li>Lane <i>k</i> asks whether its expert is in [160, 192). Lanes 2, 4 and 7 say yes.</li>
+    <li><code>gather</code> is a warp ballot (mask 0b10010100); <code>get_master_lane_idx</code> is the highest set bit: lane 7. This number goes into the metadata so that combine can name this rank's single contribution for the token by top-k slot. The copy itself does not use it.</li>
+    <li>Local expert number: 165 − 160 = 5, 170 − 160 = 10, 180 − 160 = 20; −1 elsewhere.</li>
+    <li>A debug assert: no two lanes may name the same local expert, because that would make the token claim two rows of one block. Routers never return duplicates, so this only catches corrupted input.</li>
+  </ol>
+
+  <h3 id="claim">6.4 Claim one row per local expert</h3>
+  <div class="code-h"><span>Per token</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/dispatch_copy_epilogue.cuh:113-124">dispatch_copy_epilogue.cuh:113-124</a></div>
+<pre><span class="k">constexpr int</span> kMetadataStride = 2 + kNumTopk;                                                     <span class="c">// 10</span>
+<span class="k">int</span> dst_tensor_idx = -1;
+<span class="k">if</span> (<span class="k">not</span> kDoExpand <span class="k">and</span> ptx::elect_one_sync()) {
+    dst_tensor_idx = i;                                                                            <span class="c">// non-expand: row i</span>
+} <span class="k">else if</span> (kDoExpand <span class="k">and</span> kCachedMode <span class="k">and</span> lane_idx &lt; kNumTopk) {
+    dst_tensor_idx = recv_src_metadata[i * kMetadataStride + 2 + lane_idx];                         <span class="c">// replay: reuse the old rows</span>
+} <span class="k">else if</span> (kDoExpand <span class="k">and</span> <span class="k">not</span> kCachedMode <span class="k">and</span> dst_expert_idx &gt;= 0) {
+    dst_tensor_idx = atomicAdd(psum_num_recv_tokens_per_expert + dst_expert_idx, 1);               <span class="mk">1</span>
+}
+__syncwarp();</pre>
+  <ol class="anno">
+    <li><b>The claim.</b> Each in-range lane adds 1 to its expert's cursor and receives the old value. The cursor started at the block's start row, so the old value is a row inside that block, and no two claims anywhere on the GPU can return the same row. The three lanes do this at once: three atomics on three different addresses in L2.</li>
+  </ol>
+  <div class="tbl"><table class="lanes">
+    <thead><tr><th>Lane, rank 5, i = 2,712</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead>
+    <tbody>
+      <tr><td><code>dst_expert_idx</code> (local)</td><td class="off">−1</td><td class="off">−1</td><td class="on">5</td><td class="off">−1</td><td class="on">10</td><td class="off">−1</td><td class="off">−1</td><td class="on">20</td></tr>
+      <tr><td>cursor before (illustrative)</td><td></td><td></td><td>5,331</td><td></td><td>10,577</td><td></td><td></td><td>21,904</td></tr>
+      <tr><td><code>dst_tensor_idx</code> = old cursor</td><td class="off">−1</td><td class="off">−1</td><td class="on">5,331</td><td class="off">−1</td><td class="on">10,577</td><td class="off">−1</td><td class="off">−1</td><td class="on">21,904</td></tr>
+      <tr><td>position inside the block</td><td></td><td></td><td>5,331 − 5,248 = 83</td><td></td><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table></div>
+  <p>So token 37 is the 84th token to claim a row of expert 5 on this run. Which token gets which position depends on timing, so the order inside a block differs from run to run. That is harmless for the expert GEMM, and <code>deterministic=True</code> sorts it away afterwards (<a href="#after">§8</a>).</p>
+
+  <h3>6.5 Wait for the slot, then one bulk store per claimed row</h3>
+  <div class="code-h"><span>Per token</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/dispatch_copy_epilogue.cuh:126-144">dispatch_copy_epilogue.cuh:126-144</a></div>
+<pre><span class="k">if</span> (ptx::elect_one_sync())
+    ptx::mbarrier_wait_and_flip_phase(mbarrier_ptr, phase);                                        <span class="mk">1</span>
+__syncwarp();
+<span class="k">if</span> (kDoExpand ? (dst_tensor_idx &gt;= 0) : ptx::elect_one_sync()) {
+    ptx::tma_store_1d(math::advance_ptr(recv_x, <span class="k">static_cast</span>&lt;int64_t&gt;(dst_tensor_idx) * kNumHiddenBytes),
+                      tma_buffer.get_hidden_ptr(), kNumHiddenBytes);                                 <span class="mk">2</span>
+    ptx::tma_store_commit();
+}
+__syncwarp();</pre>
+  <ol class="anno">
+    <li>Now the hidden data is needed: one lane spins on the mbarrier until the 14,464 bytes have arrived, then flips the expected phase for the next token.</li>
+    <li>Every lane that holds a row issues its own TMA store of the same 14,336 bytes from shared memory to its row. Three stores go out for token 37, to rows 5,331, 10,577 and 21,904. The warp does not wait for them; the wait happens at the top of the next iteration (§6.2 step 1), so the stores overlap with the next token's load.</li>
+  </ol>
+
+  <h3>6.6 Weights beside each row</h3>
+  <div class="code-h"><span>Per token</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/dispatch_copy_epilogue.cuh:180-187">dispatch_copy_epilogue.cuh:180-187</a></div>
+<pre><span class="k">if</span> (kDoExpand <span class="k">and</span> recv_topk_weights != nullptr <span class="k">and</span> dst_tensor_idx &gt;= 0) {
+    recv_topk_weights[dst_tensor_idx] = tma_buffer.get_topk_weights_ptr()[lane_idx];              <span class="c">// [5331] = .15, [10577] = .11, [21904] = .07</span>
+} <span class="k">else if</span> (<span class="k">not</span> kDoExpand <span class="k">and</span> recv_topk_weights != nullptr <span class="k">and</span> lane_idx &lt; kNumTopk) {
+    recv_topk_weights[i * kNumTopk + lane_idx] = tma_buffer.get_topk_weights_ptr()[lane_idx];     <span class="c">// [2712][k]</span>
+}</pre>
+  <p>Lane <i>k</i> reads weight <i>k</i> from the staged slot (it has arrived, since the mbarrier wait is done) and stores it next to its row. This is the 1-D <code>recv_topk_weights</code> that the caller multiplies into the expert outputs before combine. The scale-factor block between these two steps in the source (<a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/dispatch_copy_epilogue.cuh:146-178">lines 146-178</a>) is compiled out here because <code>kNumSFPacks = 0</code>; see <a href="#variants">§10</a>.</p>
+
+  <h3>6.7 Record the routing for combine</h3>
+  <div class="code-h"><span>Per token</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/dispatch_copy_epilogue.cuh:189-208">dispatch_copy_epilogue.cuh:189-208</a></div>
+<pre><span class="k">if constexpr</span> (<span class="k">not</span> kCachedMode) {
+    <span class="k">if</span> (ptx::elect_one_sync()) {
+        recv_src_metadata[i * kMetadataStride + 0] = *tma_buffer.get_src_token_global_idx_ptr();        <span class="c">// 4133</span>   <span class="mk">1</span>
+        recv_src_metadata[i * kMetadataStride + 1] = current_rank_idx * kNumTopk + master_src_topk_idx;   <span class="c">// 1·8 + 7 = 15</span>   <span class="mk">2</span>
+    }
+    <span class="k">if</span> (kDoExpand <span class="k">and</span> lane_idx &lt; kNumTopk)
+        recv_src_metadata[i * kMetadataStride + 2 + lane_idx] = dst_tensor_idx;                        <span class="mk">3</span>
+}</pre>
+  <ol class="anno">
+    <li>The stamp the sender put in the slot: owner rank × 4,096 + owner token. Combine recovers the token as 4133 mod 4096 = 37.</li>
+    <li>The sender row (which equals the owner rank in direct mode) and the master lane, packed into one int. Combine recovers the rank as 15 / 8 = 1 and the lane as 15 mod 8 = 7.</li>
+    <li>Lane <i>k</i> writes the row it claimed, or −1. This is the function <i>row</i>(<i>t</i>, <i>k</i>) that the combine page uses: rank 5's row for (token 37, lane 2) is 5,331.</li>
+  </ol>
+  <div class="tbl"><table class="lanes">
+    <thead><tr><th><code>recv_src_metadata[2712]</code></th><th>[0]</th><th>[1]</th><th>[2]</th><th>[3]</th><th>[4]</th><th>[5]</th><th>[6]</th><th>[7]</th><th>[8]</th><th>[9]</th></tr></thead>
+    <tbody><tr><td>value</td><td>4133</td><td>15</td><td class="off">−1</td><td class="off">−1</td><td class="on">5,331</td><td class="off">−1</td><td class="on">10,577</td><td class="off">−1</td><td class="off">−1</td><td class="on">21,904</td></tr></tbody>
+  </table></div>
+</section>
+
+<!-- 7 -->
+<section id="pad">
+  <div class="sec-num">07</div>
+  <h2>Zero padding: clear the gaps between expert blocks</h2>
+  <p class="sub">After the token loop, every warp joins a second loop over the padding rows. Only compiled with <code>do_zero_padding</code> (which requires <code>do_expand</code>).</p>
+  <p><b>Why it exists.</b> Block <i>e</i> has align(count[<i>e</i>], 128) rows but only count[<i>e</i>] tokens. The expert GEMM processes whole blocks, so the extra rows must not hold garbage from <code>torch::empty</code>. Zeros make them harmless: zero input gives zero output, zero weight contributes nothing. For expert 5 the gap is rows 6,265 … 6,271, seven rows.</p>
+
+  <div class="code-h"><span>Setup</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/dispatch_copy_epilogue.cuh:233-251">dispatch_copy_epilogue.cuh:233-251</a></div>
+<pre>ptx::tma_store_wait(); __syncwarp();                                                               <span class="mk">1</span>
+ptx::st_bulk&lt;kNumHiddenBytes&gt;(tma_buffer.get_hidden_ptr());                                       <span class="mk">2</span>
+ptx::tma_store_fence(); __syncwarp();
+<span class="k">constexpr int</span> kNumExpertsPerLane = math::constexpr_ceil_div(kNumExpertsPerRank, 32);               <span class="c">// 1</span>
+<span class="k">int</span> num_experts_per_lane[kNumExpertsPerLane];
+num_experts_per_lane[0] = lane_idx &lt; 32 ? num_unaligned_recv_tokens_per_expert[lane_idx] : 0;      <span class="mk">3</span></pre>
+  <ol class="anno">
+    <li>The staging slot is about to be overwritten, so wait for the last token's stores.</li>
+    <li>Fill the hidden area of the staging slot with zeros, once. On Blackwell this is one <code>st.bulk</code> instruction; on Hopper a loop of 8-byte stores. From now on every padding row is a TMA store of this zero slot.</li>
+    <li>Lane <i>e</i> holds the unaligned count of expert <i>e</i>: [1017, 1030, 998, …]. With 32 local experts one "wave" of 32 lanes covers all of them; with more experts there would be several waves.</li>
+  </ol>
+
+  <div class="code-h"><span>Finding the row of padding index p</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/dispatch_copy_epilogue.cuh:253-289">dispatch_copy_epilogue.cuh:253-289</a></div>
+<pre><span class="k">int</span> wave_idx = 0, wave_pad_psum = 0, wave_tensor_psum = 0, pad_idx = global_warp_idx;
+<span class="k">while</span> (<span class="k">true</span>) {
+    <span class="k">while</span> (wave_idx &lt; kNumExpertsPerLane) {
+        wave_num_pads_per_lane = kExpertAlignment - (count % kExpertAlignment); <span class="k">if</span> (== kExpertAlignment) 0;   <span class="mk">1</span>
+        <span class="k">int</span> wave_num_pads = ptx::reduce_add(wave_num_pads_per_lane);                                   <span class="c">// total pads in this wave</span>
+        <span class="k">if</span> (pad_idx &lt; wave_pad_psum + wave_num_pads) {
+            local_pad_idx = pad_idx - wave_pad_psum;
+            pad_psum = ptx::warp_inclusive_sum(wave_num_pads_per_lane, lane_idx);                      <span class="mk">2</span>
+            owner_lane_idx = __ffs(__ballot_sync(~0u, pad_psum &gt; local_pad_idx)) - 1;                  <span class="mk">3</span>
+            dst_tensor_idx = wave_tensor_psum + ptx::exchange(
+                ptx::warp_exclusive_sum(count + pads, lane_idx)                                      <span class="c">// start[e]</span>
+                + count + local_pad_idx - (pad_psum - wave_num_pads_per_lane), owner_lane_idx);      <span class="mk">4</span>
+            <span class="k">break</span>;
+        }
+        wave_idx ++; wave_pad_psum += wave_num_pads; wave_tensor_psum += ptx::reduce_add(count + pads);
+    }
+    <span class="k">if</span> (wave_idx &gt;= kNumExpertsPerLane) <span class="k">break</span>;
+    … zero the row (below) …
+    pad_idx += kNumSMs * kNumWarps;                                                                  <span class="c">// next padding index for this warp</span>
+}</pre>
+  <ol class="anno">
+    <li>Lane <i>e</i> computes its expert's gap: 128 − (1017 mod 128) = 7 for expert 0, 128 − (1030 mod 128) = 122 for expert 1, 0 if the count is already a multiple of 128.</li>
+    <li>Padding rows are numbered 0, 1, 2, … across all experts in order: expert 0 owns indices 0 … 6, expert 1 owns 7 … 128, and so on. The inclusive sum tells each lane where its expert's indices end.</li>
+    <li>The owner of index <i>p</i> is the first lane whose inclusive sum exceeds <i>p</i>. A ballot plus find-first-set does the search in two instructions.</li>
+    <li>Row = start[<i>e</i>] + count[<i>e</i>] + (position of <i>p</i> inside <i>e</i>'s gap). start[<i>e</i>] is recomputed as an exclusive warp sum of the padded sizes, so no extra table is read.</li>
+  </ol>
+  <div class="tbl"><table>
+    <thead><tr><th>Padding index p</th><th>Owner expert</th><th>Position in gap</th><th>Row written</th></tr></thead>
+    <tbody>
+      <tr><td class="num">0 … 6</td><td>0</td><td>0 … 6</td><td class="num">1,017 … 1,023</td></tr>
+      <tr><td class="num">10</td><td>1</td><td>3</td><td class="num">1,024 + 1,030 + 3 = 2,057</td></tr>
+      <tr><td class="num">…</td><td>5</td><td>0 … 6</td><td class="num">6,265 … 6,271</td></tr>
+    </tbody>
+  </table></div>
+  <p>Warp <i>g</i> handles padding indices <i>g</i>, <i>g</i> + 2,112, …; with 32 experts and gaps below 128 each, there are at most 4,064 padding rows, so most warps handle one or two.</p>
+
+  <div class="code-h"><span>Zeroing one row</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/dispatch_copy_epilogue.cuh:291-320">dispatch_copy_epilogue.cuh:291-320</a></div>
+<pre><span class="k">if</span> (ptx::elect_one_sync()) {
+    ptx::tma_store_1d(recv_x + dst_tensor_idx * kNumHiddenBytes, tma_buffer.get_hidden_ptr(), kNumHiddenBytes);   <span class="c">// zeros</span>
+    ptx::tma_store_commit();
+}
+<span class="k">if</span> (recv_topk_weights != nullptr <span class="k">and</span> ptx::elect_one_sync())
+    recv_topk_weights[dst_tensor_idx] = 0.0f;
+<span class="c">// and, with FP8, the scale-factor entries of this row</span></pre>
+  <p>The row, its weight and (with FP8) its scale factors are all zeroed, so a padding row looks exactly like a token with zero activation and zero weight.</p>
+</section>
+
+<!-- 8 -->
+<section id="after">
+  <div class="sec-num">08</div>
+  <h2>After the kernel: the handle, and the optional sort</h2>
+  <div class="code-h"><span>deep_ep/buffers/ep.py</span><a class="ref" data-ref="deep_ep/buffers/ep.py:704-749">ep.py:704-749</a></div>
+<pre><span class="k">def</span> finalize_dispatch(dispatch_result, deterministic_by_hook):
+    (recv_x, recv_sf, recv_topk_idx, recv_topk_weights, num_recv_tokens, num_expanded_tokens,
+     num_recv_tokens_per_expert_list, psum_num_recv_tokens_per_scaleup_rank, psum_num_recv_tokens_per_expert,
+     num_unaligned_recv_tokens_per_expert, recv_src_metadata, dst_buffer_slot_idx, …) = dispatch_result
+    handle = EPHandle(do_expand, num_experts, expert_alignment, num_max_tokens_per_rank, num_sms, topk_idx,
+                      num_recv_tokens, num_expanded_tokens, …, recv_src_metadata, dst_buffer_slot_idx, …)   <span class="mk">1</span>
+    <span class="k">if</span> self.deterministic:
+        handle.deterministic_sort(do_cpu_sync, is_cached_dispatch, recv_x, recv_sf, recv_topk_idx, recv_topk_weights, …)   <span class="mk">2</span>
+    <span class="k">return</span> recv_x, recv_topk_idx, recv_topk_weights, handle</pre>
+  <ol class="anno">
+    <li>Everything the copy kernel wrote or updated goes into the handle, together with the original <code>topk_idx</code>. Combine and cached dispatch read from here.</li>
+    <li>With <code>deterministic=True</code> on the buffer, a PyTorch sort permutes the rows of each expert block into ascending source-token order (stamp order) and rewrites the row numbers in <code>recv_src_metadata[:, 2:]</code> to match (<a class="ref" data-ref="deep_ep/buffers/ep.py:113-200">ep.py:113-200</a>). The padding rows are kept at the end of each block. After this, two runs with the same input give bit-identical <code>recv_x</code>; without it only the <i>set</i> of rows in a block is fixed, not their order.</li>
+  </ol>
+</section>
+
+<!-- 9 -->
+<section id="result">
+  <div class="sec-num">09</div>
+  <h2>What you get back</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Tensor</th><th>Shape on rank 5</th><th>Written by</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>recv_x</code></td><td><code>[N_exp, H]</code> = <code>[35,712, 7,168]</code> bf16, 488 MiB</td><td>§6.5, §7</td><td>32 expert blocks, each padded to a multiple of 128 rows. Row = one (token, local expert) pair, or zeros.</td></tr>
+      <tr><td><code>recv_topk_weights</code></td><td><code>[N_exp]</code> = <code>[35,712]</code> f32</td><td>§6.6, §7</td><td>The router weight for each row (0 on padding rows). Multiply the expert output by it before combine.</td></tr>
+      <tr><td><code>recv_topk_idx</code></td><td>None</td><td>§6.3</td><td>Only in non-expanded layout: <code>[tokens, 8]</code> of local expert ids or −1.</td></tr>
+      <tr><td><code>handle.recv_src_metadata</code></td><td><code>[N_recv, K + 2]</code> = <code>[21,655, 10]</code> i32</td><td>§6.7</td><td>Per received token: stamp, sender·8 + master lane, and the 8 row numbers. Combine's map from rows back to owners.</td></tr>
+      <tr><td><code>handle.psum_num_recv_tokens_per_expert</code></td><td><code>[E_loc]</code> = <code>[32]</code> i32</td><td>§6.4 (atomics)</td><td>Entry <i>e</i> = start[<i>e</i>] + count[<i>e</i>]: the end of the valid rows of block <i>e</i>. align(entry, 128) is the next block's start.</td></tr>
+      <tr><td><code>handle.num_recv_tokens_per_expert_list</code></td><td>32 Python ints</td><td>host, §2</td><td>Padded block sizes: the row ranges to hand to each expert's GEMM.</td></tr>
+      <tr><td><code>handle.num_unaligned_recv_tokens_per_expert</code></td><td><code>[E_loc]</code> = <code>[32]</code> i32</td><td>notify warps</td><td>True token counts per block, used by §7 and by the deterministic sort.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 10 -->
+<section id="variants">
+  <div class="sec-num">10</div>
+  <h2>How the variants change this path</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Variant</th><th>What changes in the code above</th></tr></thead>
+    <tbody>
+      <tr><td><code>do_expand=False</code></td><td>Row <i>i</i> for received token <i>i</i>, one TMA store per token (one elected lane). <code>recv_topk_idx[i]</code> records which experts are local (local id or −1), and <code>recv_topk_weights</code> is <code>[tokens, 8]</code>. No cursors, no padding; the host keeps the inclusive per-expert prefix sum instead. The caller must run its experts in a way that produces one output row per token.</td></tr>
+      <tr><td>Cached dispatch (<code>handle=</code>)</td><td><code>kCachedMode = true</code>. No counting and no CPU wait: sizes come from the handle. Each lane reads its row from <code>recv_src_metadata[i][2+k]</code> instead of claiming one, and the metadata is not rewritten. This is the backward pass of combine, and it lands every gradient row in exactly the row its forward value occupied.</td></tr>
+      <tr><td><code>do_cpu_sync=False</code></td><td>Outputs are allocated at worst-case size (32,768 tokens, 266,240 rows). The kernel reads the true count from the GPU prefix sum (<a href="#kernel">§4</a>). Rows beyond the real counts are untouched; the deterministic sort masks them out.</td></tr>
+      <tr><td><code>do_zero_padding=False</code></td><td>§7 is compiled out. Padding rows keep whatever <code>torch::empty</code> returned, so the expert GEMM (or the caller) must ignore them. Weights on those rows are also undefined.</td></tr>
+      <tr><td>FP8 input (<code>x=(fp8, sf)</code>)</td><td><code>kNumHiddenBytes = 7,168</code>, <code>kNumSFPacks &gt; 0</code>: the slot has a scale-factor area, and after the hidden store each lane that owns a row scatters the packed scales into <code>recv_sf</code> (<a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/dispatch_copy_epilogue.cuh:146-178">lines 146-178</a>) using the two strides the host chose. With <code>use_tma_aligned_col_major_sf</code> the layout is column-major with the token stride 1, which is what the next GEMM wants. Padding rows get zero scales too.</td></tr>
+      <tr><td>Multi-node, hybrid on</td><td><code>kNumScaleoutRanks &gt; 1</code>: the buffer has channel structure, column 1 of the metadata stores the slot index instead of the sender, and <code>kDoCreateLinkedList</code> threads each received token into a per-channel linked list that the hybrid combine walks (<a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/dispatch_copy_epilogue.cuh:131-136">lines 131-136</a>, <a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/dispatch_copy_epilogue.cuh:211-230">211-230</a>). Not covered here.</td></tr>
+      <tr><td><code>deterministic=True</code></td><td>No kernel change; the sort of <a href="#after">§8</a> runs after the kernel, on the same stream (or as a hook after the wait when async).</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 11 -->
+<section id="combine">
+  <div class="sec-num">11</div>
+  <h2>What combine reads from here</h2>
+  <p>The combine page's formula uses two functions that this kernel defines:</p>
+  <ul>
+    <li><b><i>row</i>(<i>t</i>, <i>k</i>)</b> is <code>recv_src_metadata[i][2 + k]</code> on the rank that holds expert <i>e<sub>t,k</sub></i>, where <i>i</i> is that rank's received-token index for <i>t</i>. It was decided in <a href="#claim">§6.4</a> by an atomic claim and recorded in §6.7. The combine kernel's lane <i>k</i> reads it back and uses it as the byte offset <i>row</i> × 14,336 into its input.</li>
+    <li><b>The owner of received token <i>i</i></b> is <code>recv_src_metadata[i][0]</code> (stamp) and <code>[1]</code> (sender · 8 + master lane). Combine turns the stamp into the owner's token index and the slot column, and the sender part into the row of the combine buffer.</li>
+  </ul>
+  <p>In the other direction, the <code>recv_x</code> layout produced here is what the expert kernels consume: block <i>e</i> is rows [align(psum[<i>e</i>−1], 128), psum[<i>e</i>]) with psum[−1] = 0, and the caller multiplies each output row by <code>recv_topk_weights</code> before handing the result to combine as <code>x</code>.</p>
+</section>
+
+<footer>
+  <p>Traced against deepseek-ai/DeepEP at commit 93eb6eb (V2.5). Code links open the file on GitHub at that commit. Example counts and row numbers are illustrative and consistent with the dispatch and combine pages; all formulas, sizes and constants are taken from the source. Companion pages: "DeepEP Dispatch, Line by Line", "DeepEP Combine, Line by Line" and "Expert Parallelism on One 8×H100 Server".</p>
+</footer>
+</main>
+</div>
+
+<script>
+(function () {
+  document.querySelectorAll("code, a.ref, .hop .fn").forEach(function (el) {
+    if (el.closest("pre") || el.children.length) return;
+    var t = el.textContent;
+    if (t.length < 16) return;
+    var esc = t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    el.innerHTML = esc.replace(/(_|\/|\.|::|,\s?|\()/g, "$1<wbr>");
+  });
+  var BASE = "https://github.com/deepseek-ai/DeepEP/blob/93eb6eb238127e96c6d7a4a625a6dad158348509/";
+  document.querySelectorAll("a.ref[data-ref]").forEach(function (a) {
+    var r = a.getAttribute("data-ref");
+    var m = r.match(/^([^:]+)(?::(\d+)(?:-(\d+))?)?$/);
+    if (!m) return;
+    var href = BASE + m[1];
+    if (m[2]) href += "#L" + m[2] + (m[3] ? "-L" + m[3] : "");
+    a.href = href; a.target = "_blank"; a.rel = "noopener";
+  });
+  var links = document.querySelectorAll("nav.toc a");
+  var map = {};
+  links.forEach(function (l) { map[l.getAttribute("href").slice(1)] = l; });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting && map[en.target.id]) {
+          links.forEach(function (l) { l.classList.remove("active"); });
+          map[en.target.id].classList.add("active");
+        }
+      });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    document.querySelectorAll("main section[id]").forEach(function (s) { io.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>

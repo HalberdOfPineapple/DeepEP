@@ -45,7 +45,9 @@ taskset -c 52-103 python common/run_dispatch.py --num-sms 16 --num-tokens 4096 -
 - A warp-wide `__ballot_sync` inside a `lane_idx == 0` branch deadlocks the kernel silently (GPU at 100 %, no timeout, because the stall is not in a `timeout_while` loop). Probes that gather across lanes must run on all lanes.
 - `bench_kineto` matches kernel names by substring; `dispatch` also matches `dispatch_copy_epilogue_impl`. Use `dispatch_impl<`.
 - `pkill -f <pattern>` from a shell whose command line contains the pattern kills the shell.
-- A cooperative launch (dispatch) waits until its SMs are free: a long kernel on another stream delays it by that kernel's whole duration, and even a queue of 30 µs kernels delays it by 1–2 ms (E5).
+- Enqueueing many kernels on another stream between `dist.barrier()` and the dispatch call delays that rank's host call (E5: 120 background kernels cost 0.9–1.8 ms of host time, and the other GPUs waited exactly that long at the opening barrier). Whether a cooperative launch also waits for busy SMs was not measured: the GPU added at most about 21 µs in E5.
 - The GPUs' `%globaltimer` clocks drift by milliseconds per hour against each other: calibrate inside each run (clocksync.py), never once per session (E4).
 - `deep_ep` sets the default dtype to bfloat16 and the default device to CUDA: use integer arithmetic on timestamps and `device='cpu'` for pinned tensors.
-- NVML field-value reads perturb the measured kernels for about a millisecond: never read counters between the barrier and the launch (E8).
+- An NVML field-value read (about 70 ms) shortly before a dispatch spread the four GPUs' launches by 230–430 µs and stalled each warp's first copy by about 100 µs (+25 % data phase). Never read counters between the barrier and the launch (E8). How long the effect lasts was not measured.
+- Clock arithmetic: raw `%globaltimer` stamps are about 1.8e18 ns, where float64 resolves only 256 ns. Subtract in int64 first, then convert (traceload fixed 2026-10-14).
+- One communication stream per process: every DeepEP buffer in a process uses the same static stream (`csrc/comm/stream.hpp`), so two buffers' kernels never run at the same time (E8).

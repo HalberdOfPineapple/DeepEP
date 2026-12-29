@@ -36,7 +36,7 @@ fig2 = f'''<svg viewBox="0 0 880 340" role="img" aria-label="The four milestones
 <text x="100" y="70" text-anchor="middle" class="head">M1 issued</text><text x="320" y="70" text-anchor="middle" class="head">M2 accepted</text><text x="560" y="70" text-anchor="middle" class="head">M3 visible</text><text x="800" y="70" text-anchor="middle" class="head">M4 seen</text>
 <g class="small">
 <text x="100" y="116" text-anchor="middle">the thread executed</text><text x="100" y="130" text-anchor="middle">the store instruction</text>
-<text x="320" y="116" text-anchor="middle">the sender GPU's copy engine</text><text x="320" y="130" text-anchor="middle">took the bytes from the thread</text>
+<text x="320" y="116" text-anchor="middle">the sender GPU's TMA unit</text><text x="320" y="130" text-anchor="middle">took the bytes from the thread</text>
 <text x="560" y="116" text-anchor="middle">the bytes are in GPU B's memory;</text><text x="560" y="130" text-anchor="middle">any reader on B would get them</text>
 <text x="800" y="116" text-anchor="middle">a thread on GPU B actually</text><text x="800" y="130" text-anchor="middle">read the flag and the data</text>
 </g>

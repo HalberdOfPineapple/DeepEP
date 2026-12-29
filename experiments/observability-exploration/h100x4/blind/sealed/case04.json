@@ -1,0 +1,17 @@
+{
+ "case": "case04",
+ "kind": "host_skew",
+ "desc": "rank 2 host busy-waits 300 us before each traced dispatch",
+ "flags": [
+  "--skew-rank",
+  "2",
+  "--skew-us",
+  "300",
+  "--skew-mode",
+  "host"
+ ],
+ "external": null,
+ "override": null,
+ "wall_s": 15.413970708847046,
+ "time": "2026-10-14 16:09:37"
+}

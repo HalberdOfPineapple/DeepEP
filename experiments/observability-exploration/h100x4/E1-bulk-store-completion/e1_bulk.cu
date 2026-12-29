@@ -32,25 +32,36 @@ __device__ __forceinline__ int ld_acq_sys(const int* p) { int v; asm volatile("l
 // out_cyc[(block*warps + warp)*iters + i] = cycles for (issue .. wait returned); out_ns same with globaltimer.
 __global__ void __launch_bounds__(1024) bulk_latency_kernel(
     int8_t* dst_base, int64_t region_bytes, int bytes, int iters, int mode,
-    long long* out_cyc, long long* out_ns, long long* calib /* [block][warp]: cyc0, ns0, cyc1, ns1 */) {
+    long long* out_cyc, long long* out_ns, long long* calib /* [block][warp]: cyc0, ns0, cyc1, ns1 */
+) {
     extern __shared__ __align__(128) int8_t smem[];
     const int warp = threadIdx.x / 32, nwarps = blockDim.x / 32, l = lane();
     const int slot = blockIdx.x * nwarps + warp;
     int8_t* src = smem + static_cast<size_t>(warp) * ((bytes + 127) / 128 * 128);
+
     // fill smem once (generic proxy) then make it visible to the async proxy
-    for (int i = l * 16; i < bytes; i += 32 * 16) if (i + 16 <= bytes) *reinterpret_cast<int4*>(src + i) = make_int4(slot, i, 0, 0);
+    for (int i = l * 16; i < bytes; i += 32 * 16) 
+        if (i + 16 <= bytes) 
+            *reinterpret_cast<int4*>(src + i) = make_int4(slot, i, 0, 0);
     fence_proxy_async();
     __syncwarp();
+
     int8_t* region = dst_base + static_cast<int64_t>(slot) * region_bytes;
     const int64_t steps = region_bytes / bytes;
     const uint64_t c0 = cyc(), n0 = gtimer();
+
     for (int i = 0; i < iters; ++i) {
         int8_t* dst = region + (static_cast<int64_t>(i) % steps) * bytes;
         __syncwarp();
         const uint64_t t0 = cyc(), g0 = gtimer();
         if (mode == 4) {
             for (int off = l * 16; off < bytes; off += 32 * 16)
-                if (off + 16 <= bytes) { const int4 v = *reinterpret_cast<int4*>(src + off); asm volatile("st.relaxed.sys.global.v4.s32 [%0], {%1,%2,%3,%4};" :: "l"(dst + off), "r"(v.x), "r"(v.y), "r"(v.z), "r"(v.w) : "memory"); }
+                if (off + 16 <= bytes) { 
+                    const int4 v = *reinterpret_cast<int4*>(src + off); 
+                    asm volatile(
+                        "st.relaxed.sys.global.v4.s32 [%0], {%1,%2,%3,%4};" :: "l"(dst + off), "r"(v.x), "r"(v.y), "r"(v.z), "r"(v.w) : "memory"
+                    ); 
+                }
             __syncwarp();
             if (l == 0) fence_sys();
         } else {
@@ -63,8 +74,12 @@ __global__ void __launch_bounds__(1024) bulk_latency_kernel(
             }
         }
         __syncwarp();
+
         const uint64_t t1 = cyc(), g1 = gtimer();
-        if (l == 0) { out_cyc[static_cast<int64_t>(slot) * iters + i] = t1 - t0; out_ns[static_cast<int64_t>(slot) * iters + i] = g1 - g0; }
+        if (l == 0) { 
+            out_cyc[static_cast<int64_t>(slot) * iters + i] = t1 - t0; 
+            out_ns[static_cast<int64_t>(slot) * iters + i] = g1 - g0; 
+        }
     }
     if (l == 0) { bulk_wait_all(); const uint64_t c1 = cyc(), n1 = gtimer(); calib[slot * 4 + 0] = c0; calib[slot * 4 + 1] = n0; calib[slot * 4 + 2] = c1; calib[slot * 4 + 3] = n1; }
 }
@@ -162,15 +177,26 @@ std::vector<torch::Tensor> bulk_latency(int dev, torch::Tensor dst, int bytes, i
     set_dev(dev);
     const int64_t region = dst.numel() / (static_cast<int64_t>(blocks) * warps) / bytes * bytes;
     TORCH_CHECK(region >= bytes, "destination too small");
+
     auto opts = torch::TensorOptions().dtype(torch::kInt64).device(torch::kCUDA, dev);
     auto out_cyc = torch::zeros({static_cast<int64_t>(blocks) * warps * iters}, opts);
     auto out_ns = torch::zeros({static_cast<int64_t>(blocks) * warps * iters}, opts);
     auto calib = torch::zeros({static_cast<int64_t>(blocks) * warps * 4}, opts);
     const int smem = warps * ((bytes + 127) / 128 * 128);
     CU_CHECK(cudaFuncSetAttribute(bulk_latency_kernel, cudaFuncAttributeMaxDynamicSharedMemorySize, smem));
+
     bulk_latency_kernel<<<blocks, warps * 32, smem, at::cuda::getCurrentCUDAStream(dev)>>>(
         dst.data_ptr<int8_t>(), region, bytes, iters, mode,
-        reinterpret_cast<long long*>(out_cyc.data_ptr<int64_t>()), reinterpret_cast<long long*>(out_ns.data_ptr<int64_t>()), reinterpret_cast<long long*>(calib.data_ptr<int64_t>()));
+        reinterpret_cast<long long*>(
+            out_cyc.data_ptr<int64_t>()
+        ), 
+        reinterpret_cast<long long*>(
+            out_ns.data_ptr<int64_t>()
+        ), 
+        reinterpret_cast<long long*>(
+            calib.data_ptr<int64_t>()
+        )
+    );
     CU_CHECK(cudaGetLastError());
     CU_CHECK(cudaStreamSynchronize(at::cuda::getCurrentCUDAStream(dev)));
     return {out_cyc, out_ns, calib};

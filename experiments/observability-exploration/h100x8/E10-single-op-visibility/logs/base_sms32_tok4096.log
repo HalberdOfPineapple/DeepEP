@@ -1,0 +1,14 @@
+repeat 0: 1776/1776 words seen
+repeat 1: 1776/1776 words seen
+repeat 2: 1776/1776 words seen
+repeat 3: 1776/1776 words seen
+repeat 4: 1776/1776 words seen
+rank 0: kernel off 1058.0 us, trace 1060.0 us, trace+watch 1003.0 us; recv [2714, 2711, 2708, 2702, 2713, 2710, 2702, 2701]; watched 1776
+rank 1: kernel off 1057.0 us, trace 1058.0 us, trace+watch 1003.0 us; recv [2714, 2710, 2707, 2702, 2712, 2709, 2701, 2701]; watched 1776
+rank 2: kernel off 1057.0 us, trace 1058.0 us, trace+watch 1003.0 us; recv [2714, 2711, 2708, 2702, 2713, 2709, 2701, 2700]; watched 1776
+rank 3: kernel off 1057.0 us, trace 1058.0 us, trace+watch 1003.0 us; recv [2714, 2711, 2708, 2701, 2712, 2709, 2702, 2700]; watched 1776
+rank 4: kernel off 1057.0 us, trace 1058.0 us, trace+watch 1003.0 us; recv [2713, 2711, 2707, 2701, 2712, 2709, 2702, 2701]; watched 1776
+rank 5: kernel off 1056.0 us, trace 1057.0 us, trace+watch 1002.0 us; recv [2714, 2710, 2708, 2701, 2712, 2709, 2701, 2701]; watched 1776
+rank 6: kernel off 1056.0 us, trace 1057.0 us, trace+watch 1002.0 us; recv [2714, 2711, 2708, 2701, 2712, 2709, 2702, 2701]; watched 1776
+rank 7: kernel off 1055.0 us, trace 1057.0 us, trace+watch 1001.0 us; recv [2714, 2710, 2708, 2701, 2713, 2710, 2701, 2700]; watched 1776
+saved results/base_sms32_tok4096.pt

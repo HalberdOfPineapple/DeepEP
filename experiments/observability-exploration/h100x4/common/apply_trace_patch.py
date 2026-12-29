@@ -43,6 +43,7 @@ def main():
     ap.add_argument('--no-trace', action='store_true')
     ap.add_argument('--pristine', action='store_true', help='restore the unpatched kernel')
     ap.add_argument('--no-sm', action='store_true'); ap.add_argument('--no-notify', action='store_true'); ap.add_argument('--no-loop', action='store_true')
+    ap.add_argument('--serial-issue', action='store_true', help='E10: issue the lanes\' bulk copies one lane at a time with a timer read before ([48+k]) and after ([8+k]) each')
     a = ap.parse_args()
 
     if not os.path.exists(PRISTINE):
@@ -61,6 +62,7 @@ def main():
 #define EP_TRACE_SM {int(not a.no_sm)}
 #define EP_TRACE_NOTIFY {int(not a.no_notify)}
 #define EP_TRACE_LOOP {int(not a.no_loop)}
+#define EP_TRACE_SERIAL_ISSUE {int(a.serial_issue)}
 namespace deep_ep::ep::trace {{
 __device__ __forceinline__ int64_t now() {{ uint64_t t; asm volatile("mov.u64 %0, %globaltimer;" : "=l"(t)); return static_cast<int64_t>(t); }}
 __device__ __forceinline__ int64_t smid() {{ unsigned s; asm volatile("mov.u32 %0, %smid;" : "=r"(s)); return static_cast<int64_t>(s); }}
@@ -325,7 +327,28 @@ constexpr int kCounterStride = EP_TRACE_PAD_COUNTERS ? 32 : 1;
                 ptx::tma_store_1d(dst_ptr, tma_buffer.get_base_ptr(), tma_buffer.get_num_bytes<false>());
             ptx::tma_store_commit();
             __syncwarp();
-''', '''            if (dst_ptr != nullptr)
+''', '''#if EP_TRACE_SERIAL_ISSUE
+            // E10: one lane's bulk copy at a time; [48+k] = timer right before lane k's copy instruction, [8+k] = right after it returned
+            #pragma unroll
+            for (int k = 0; k < kNumTopk; ++ k) {
+                if (lane_idx == k and dst_ptr != nullptr) {
+                    if (tr_on) TOKREC(token_idx)[48 + k] = trace::now();
+                    ptx::tma_store_1d(dst_ptr, tma_buffer.get_base_ptr(), tma_buffer.get_num_bytes<false>());
+                    if (tr_on) TOKREC(token_idx)[8 + k] = trace::now();
+                }
+                __syncwarp();
+            }
+            ptx::tma_store_commit();
+#if EP_TRACE && EP_TRACE_LOOP
+            if (tr_on) {
+                const int64_t t_issue = trace::now();
+                const unsigned issue_mask = ptx::gather(dst_ptr != nullptr);  // warp-wide, must not be inside a lane branch
+                if (lane_idx == 0) { TOKREC(token_idx)[6] = t_issue; TOKREC(token_idx)[7] = issue_mask; }
+                prev_token_idx = token_idx;
+            }
+#endif
+#else
+            if (dst_ptr != nullptr)
                 ptx::tma_store_1d(dst_ptr, tma_buffer.get_base_ptr(), tma_buffer.get_num_bytes<false>());
             ptx::tma_store_commit();
 #if EP_TRACE && EP_TRACE_LOOP
@@ -336,6 +359,7 @@ constexpr int kCounterStride = EP_TRACE_PAD_COUNTERS ? 32 : 1;
                 if (lane_idx == 0) { TOKREC(token_idx)[6] = t_issue; TOKREC(token_idx)[7] = issue_mask; }
                 prev_token_idx = token_idx;
             }
+#endif
 #endif
             __syncwarp();
 ''', 'store issue')
@@ -389,7 +413,7 @@ constexpr int kCounterStride = EP_TRACE_PAD_COUNTERS ? 32 : 1;
 ''', 'kernel end')
 
     open(PKG, 'w').write(s)
-    print(f'patched {PKG}: trace={TRACE} wait_read={a.wait_read} pad_counters={a.pad_counters} relocate_recv={a.relocate_recv}')
+    print(f'patched {PKG}: trace={TRACE} wait_read={a.wait_read} pad_counters={a.pad_counters} relocate_recv={a.relocate_recv} serial_issue={a.serial_issue}')
 
 
 if __name__ == '__main__':

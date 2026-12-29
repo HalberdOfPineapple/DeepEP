@@ -15,6 +15,39 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import trace_layout as TL
 
 
+
+def fixedk_routing(T, num_experts, num_ranks, topk, ratio, k, hot=0):
+    """Routing with a constant total: every token goes to exactly k destination GPUs, and the hot GPU receives
+    `ratio` times as many tokens as each other GPU. Total token copies = T * k for every ratio.
+
+    Hot GPU count h = T*k*R/(R + num_ranks - 1); needs h <= T, i.e. R <= (num_ranks - 1)/(k - 1) for k > 1.
+    The token's topk experts are split as evenly as possible over its k GPUs, chosen at random inside each GPU."""
+    assert 1 <= k <= num_ranks and topk >= k
+    h = round(T * k * ratio / (ratio + num_ranks - 1))
+    assert h <= T, f'ratio {ratio} not reachable with k={k}: hot GPU would need {h} > {T} tokens'
+    others = [r for r in range(num_ranks) if r != hot]
+    perm = torch.randperm(T)
+    is_hot = torch.zeros(T, dtype=torch.bool); is_hot[perm[:h]] = True
+    # fill the remaining slots from a cyclic sequence of the other GPUs: consecutive entries are distinct (k - 1 or k <= 3)
+    dests, cyc = [], 0
+    for t in range(T):
+        need = k - 1 if is_hot[t] else k
+        d = [hot] if is_hot[t] else []
+        for _ in range(need):
+            d.append(others[cyc % len(others)]); cyc += 1
+        assert len(set(d)) == k
+        dests.append(d)
+    nloc = num_experts // num_ranks
+    idx = torch.empty(T, topk, dtype=torch.int64)
+    for t, d in enumerate(dests):
+        per = [topk // k + (1 if i < topk % k else 0) for i in range(k)]
+        cols = []
+        for g, n in zip(d, per):
+            cols += (g * nloc + torch.randperm(nloc)[:n]).tolist()
+        idx[t] = torch.tensor(cols)
+    w = torch.rand(T, topk) + 0.1
+    return idx.cuda(), w.cuda()
+
 def worker(local_rank, num_local_ranks, args):
     import deep_ep
     from deep_ep.utils.envs import init_dist
@@ -28,8 +61,11 @@ def worker(local_rank, num_local_ranks, args):
     num_local_experts = args.num_experts // num_ranks
     T = args.num_tokens
     x = torch.randn(T, args.hidden, dtype=torch.bfloat16, device='cuda')
-    scores = get_unbalanced_scores(T, args.num_experts, num_ranks, args.topk, args.ratio, bool(args.precise))
-    topk_weights, topk_idx = torch.topk(scores, args.topk, dim=-1, largest=True, sorted=False)
+    if args.route == 'fixedk':
+        topk_idx, topk_weights = fixedk_routing(T, args.num_experts, num_ranks, args.topk, args.ratio, args.route_k)
+    else:
+        scores = get_unbalanced_scores(T, args.num_experts, num_ranks, args.topk, args.ratio, bool(args.precise))
+        topk_weights, topk_idx = torch.topk(scores, args.topk, dim=-1, largest=True, sorted=False)
     topk_idx = topk_idx.to(deep_ep.topk_idx_t)
     topk_weights = topk_weights.float()
     # destination-rank statistics for this sender
@@ -192,6 +228,8 @@ def main():
     ap.add_argument('--num-experts', type=int, default=256)
     ap.add_argument('--ratio', type=float, default=1.0)
     ap.add_argument('--precise', type=int, default=1)
+    ap.add_argument('--route', type=str, default='gen', help='gen: DeepEP test generator (gate.py); fixedk: every token to exactly --route-k GPUs, hot GPU 0 gets --ratio times the others, total constant')
+    ap.add_argument('--route-k', type=int, default=1, help='destination GPUs per token for --route fixedk')
     ap.add_argument('--repeats', type=int, default=5)
     ap.add_argument('--num-tests', type=int, default=20)
     ap.add_argument('--flush-l2', type=int, default=1)

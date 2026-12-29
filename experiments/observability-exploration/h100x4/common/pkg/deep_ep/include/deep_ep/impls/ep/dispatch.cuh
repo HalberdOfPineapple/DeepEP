@@ -21,6 +21,7 @@
 #define EP_TRACE_SM 1
 #define EP_TRACE_NOTIFY 1
 #define EP_TRACE_LOOP 1
+#define EP_TRACE_SERIAL_ISSUE 0
 namespace deep_ep::ep::trace {
 __device__ __forceinline__ int64_t now() { uint64_t t; asm volatile("mov.u64 %0, %globaltimer;" : "=l"(t)); return static_cast<int64_t>(t); }
 __device__ __forceinline__ int64_t smid() { unsigned s; asm volatile("mov.u32 %0, %smid;" : "=r"(s)); return static_cast<int64_t>(s); }
@@ -466,6 +467,27 @@ dispatch_impl(
             const auto dst_ptr = stored_dst_slot_idx >= 0 ?
                 gin.get_sym_ptr<team_t>(recv_buffer.get_token_buffer(stored_dst_slot_idx).get_base_ptr(), stored_dst_rank_idx) :
                 nullptr;
+#if EP_TRACE_SERIAL_ISSUE
+            // E10: one lane's bulk copy at a time; [48+k] = timer right before lane k's copy instruction, [8+k] = right after it returned
+            #pragma unroll
+            for (int k = 0; k < kNumTopk; ++ k) {
+                if (lane_idx == k and dst_ptr != nullptr) {
+                    if (tr_on) TOKREC(token_idx)[48 + k] = trace::now();
+                    ptx::tma_store_1d(dst_ptr, tma_buffer.get_base_ptr(), tma_buffer.get_num_bytes<false>());
+                    if (tr_on) TOKREC(token_idx)[8 + k] = trace::now();
+                }
+                __syncwarp();
+            }
+            ptx::tma_store_commit();
+#if EP_TRACE && EP_TRACE_LOOP
+            if (tr_on) {
+                const int64_t t_issue = trace::now();
+                const unsigned issue_mask = ptx::gather(dst_ptr != nullptr);  // warp-wide, must not be inside a lane branch
+                if (lane_idx == 0) { TOKREC(token_idx)[6] = t_issue; TOKREC(token_idx)[7] = issue_mask; }
+                prev_token_idx = token_idx;
+            }
+#endif
+#else
             if (dst_ptr != nullptr)
                 ptx::tma_store_1d(dst_ptr, tma_buffer.get_base_ptr(), tma_buffer.get_num_bytes<false>());
             ptx::tma_store_commit();
@@ -477,6 +499,7 @@ dispatch_impl(
                 if (lane_idx == 0) { TOKREC(token_idx)[6] = t_issue; TOKREC(token_idx)[7] = issue_mask; }
                 prev_token_idx = token_idx;
             }
+#endif
 #endif
             __syncwarp();
 

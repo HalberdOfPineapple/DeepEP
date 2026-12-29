@@ -1,3 +1,10 @@
 {
- "case01": "copy_gpu5"
+ "case01": "incast3",
+ "case02": "fewsms",
+ "case03": "copy_gpu5",
+ "case04": "hostskew_r2",
+ "case05": "none",
+ "case06": "gemm_gpu6",
+ "case07": "nccl",
+ "case08": "gpuskew_r3"
 }

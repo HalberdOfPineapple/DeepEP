@@ -22,8 +22,9 @@ def load(path):
             if clocks:
                 cb, ca = clocks[i]['before']['offset'], clocks[i]['after']['offset']
                 for (x, y), v in cb.items():
-                    if x == r: off[y] = (v + ca[(x, y)]) / 2
-                off[r] = 0.0
+                    # integer mean: stamps are ~1.8e18 ns, where float64 resolves only 256 ns
+                    if x == r: off[y] = (int(v) + int(ca[(x, y)])) // 2
+                off[r] = 0
             reps.append(dict(sm=sm, warp=warp, tok=rec, off=off, host=(g.get('host_ts') or [None] * 99)[i], bg=g.get('bg'), overlap=g.get('overlap'),
                              nvml=(g.get('nvml') or [None] * 99)[i] if g.get('nvml') else None))
         out['ranks'][r] = dict(reps=reps, t_untraced_s=g['t_untraced_s'], t_traced_s=g['t_traced_s'], dst_counts=g['dst_counts'], k_mean=g['k_mean'], topk_idx=g['topk_idx'])

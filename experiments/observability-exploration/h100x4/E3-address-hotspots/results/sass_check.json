@@ -1,0 +1,5181 @@
+{
+ "cache": "/root/.dj/cache",
+ "builds": [
+  {
+   "padded": false,
+   "atomic_addr": "1e50",
+   "atomic_text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+   "scoreboard": 5,
+   "end_stamp_addr": "1ee0",
+   "end_stamp_waits_for_atomic": false,
+   "first_wait_addr": "1f40",
+   "first_wait_text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+   "end_stamp_before_first_wait": true,
+   "instructions_between": 8,
+   "excerpt": [
+    {
+     "addr": "1d70",
+     "text": "@P5 CS2R R20, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000010",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d80",
+     "text": "MATCH.ANY R14, R13",
+     "stall": 5,
+     "wbar": 4,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d90",
+     "text": "@P5 IMAD.MOV.U32 R22, RZ, RZ, R20",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1da0",
+     "text": "@P5 IMAD.MOV.U32 R23, RZ, RZ, R21",
+     "stall": 7,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1db0",
+     "text": "FLO.U32 R15, R14",
+     "stall": 1,
+     "wbar": 4,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dc0",
+     "text": "IADD3 R20, P1, R38.reuse, 0x2000, RZ",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dd0",
+     "text": "BSSY B1, 0x1e70",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1de0",
+     "text": "IMAD.MOV.U32 R24, RZ, RZ, -0x1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1df0",
+     "text": "LEA.HI.X.SX32 R21, R38, RZ, 0x1, P1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e00",
+     "text": "ISETP.NE.AND P0, PT, R15, R38, PT",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e10",
+     "text": "ISETP.LT.OR P0, PT, R13, RZ, P0",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e20",
+     "text": "@P0 BRA 0x1e60",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e30",
+     "text": "IMAD.WIDE R24, R13, 0x4, R6",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e40",
+     "text": "IMAD.MOV.U32 R15, RZ, RZ, 0x1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e50",
+     "text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+     "stall": 2,
+     "wbar": 5,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e60",
+     "text": "BSYNC B1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e70",
+     "text": "BSSY B1, 0x2070",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e80",
+     "text": "BSSY B2, 0x2000",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e90",
+     "text": "@P5 BRA 0x1ee0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ea0",
+     "text": "ISETP.GE.AND P0, PT, R38, 0x8, PT",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1eb0",
+     "text": "@P0 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ec0",
+     "text": "@!P0 BRA 0x1ff0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ed0",
+     "text": "BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ee0",
+     "text": "CS2R R26, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ef0",
+     "text": "@!P3 IMAD.WIDE R14, R3, 0x200, R44",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f00",
+     "text": "@P2 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f10",
+     "text": "@!P3 STG.E.64 desc[UR36][R14.64+0x10018], R22",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f20",
+     "text": "@P2 BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f30",
+     "text": "IMAD.WIDE R36, R3, 0x40, R20",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f40",
+     "text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "100000",
+     "waits_on_atomic": true
+    }
+   ],
+   "build": "dispatch.0b70218093c5fb1fae154996fbf9e0e8",
+   "template": "true, true, false, 24, 4, 15, 4, 14336, 0, 4096, 256, 8, 128, 9, 118800000000",
+   "num_sms": 24,
+   "compiled": 1791844386.380801
+  },
+  {
+   "padded": false,
+   "atomic_addr": "1e40",
+   "atomic_text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+   "scoreboard": 5,
+   "end_stamp_addr": "1ed0",
+   "end_stamp_waits_for_atomic": false,
+   "first_wait_addr": "1f30",
+   "first_wait_text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+   "end_stamp_before_first_wait": true,
+   "instructions_between": 8,
+   "excerpt": [
+    {
+     "addr": "1d60",
+     "text": "@P5 CS2R R20, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000010",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d70",
+     "text": "MATCH.ANY R14, R13",
+     "stall": 5,
+     "wbar": 4,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d80",
+     "text": "@P5 IMAD.MOV.U32 R22, RZ, RZ, R20",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d90",
+     "text": "@P5 IMAD.MOV.U32 R23, RZ, RZ, R21",
+     "stall": 7,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1da0",
+     "text": "FLO.U32 R15, R14",
+     "stall": 1,
+     "wbar": 4,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1db0",
+     "text": "IADD3 R20, P1, R38.reuse, 0x2000, RZ",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dc0",
+     "text": "BSSY B1, 0x1e60",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dd0",
+     "text": "IMAD.MOV.U32 R24, RZ, RZ, -0x1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1de0",
+     "text": "LEA.HI.X.SX32 R21, R38, RZ, 0x1, P1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1df0",
+     "text": "ISETP.NE.AND P0, PT, R15, R38, PT",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e00",
+     "text": "ISETP.LT.OR P0, PT, R13, RZ, P0",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e10",
+     "text": "@P0 BRA 0x1e50",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e20",
+     "text": "IMAD.WIDE R24, R13, 0x4, R6",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e30",
+     "text": "IMAD.MOV.U32 R15, RZ, RZ, 0x1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e40",
+     "text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+     "stall": 2,
+     "wbar": 5,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e50",
+     "text": "BSYNC B1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e60",
+     "text": "BSSY B1, 0x2060",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e70",
+     "text": "BSSY B2, 0x1ff0",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e80",
+     "text": "@P5 BRA 0x1ed0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e90",
+     "text": "ISETP.GE.AND P0, PT, R38, 0x8, PT",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ea0",
+     "text": "@P0 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1eb0",
+     "text": "@!P0 BRA 0x1fe0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ec0",
+     "text": "BRA 0x2050",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ed0",
+     "text": "CS2R R26, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ee0",
+     "text": "@!P3 IMAD.WIDE R14, R3, 0x200, R44",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ef0",
+     "text": "@P2 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f00",
+     "text": "@!P3 STG.E.64 desc[UR36][R14.64+0x10018], R22",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f10",
+     "text": "@P2 BRA 0x2050",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f20",
+     "text": "IMAD.WIDE R36, R3, 0x40, R20",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f30",
+     "text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "100000",
+     "waits_on_atomic": true
+    }
+   ],
+   "build": "dispatch.11307d369bc45eef0765987245dc7455",
+   "template": "true, true, false, 16, 4, 15, 4, 14336, 0, 4096, 256, 8, 128, 9, 118800000000",
+   "num_sms": 16,
+   "compiled": 1791844731.4925358
+  },
+  {
+   "padded": true,
+   "atomic_addr": "1e60",
+   "atomic_text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+   "scoreboard": 5,
+   "end_stamp_addr": "1ef0",
+   "end_stamp_waits_for_atomic": false,
+   "first_wait_addr": "1f50",
+   "first_wait_text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+   "end_stamp_before_first_wait": true,
+   "instructions_between": 8,
+   "excerpt": [
+    {
+     "addr": "1d70",
+     "text": "@P5 CS2R R20, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000010",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d80",
+     "text": "MATCH.ANY R14, R13",
+     "stall": 5,
+     "wbar": 4,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d90",
+     "text": "@P5 IMAD.MOV.U32 R22, RZ, RZ, R20",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1da0",
+     "text": "@P5 IMAD.MOV.U32 R23, RZ, RZ, R21",
+     "stall": 7,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1db0",
+     "text": "FLO.U32 R15, R14",
+     "stall": 1,
+     "wbar": 4,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dc0",
+     "text": "IADD3 R20, P1, R38.reuse, 0x2000, RZ",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dd0",
+     "text": "BSSY B1, 0x1e80",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1de0",
+     "text": "IMAD.MOV.U32 R24, RZ, RZ, -0x1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1df0",
+     "text": "LEA.HI.X.SX32 R21, R38, RZ, 0x1, P1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e00",
+     "text": "ISETP.NE.AND P0, PT, R15, R38, PT",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e10",
+     "text": "ISETP.LT.OR P0, PT, R13, RZ, P0",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e20",
+     "text": "@P0 BRA 0x1e70",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e30",
+     "text": "IMAD.SHL.U32 R25, R13, 0x20, RZ",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e40",
+     "text": "IMAD.MOV.U32 R15, RZ, RZ, 0x1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e50",
+     "text": "IMAD.WIDE R24, R25, 0x4, R6",
+     "stall": 6,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e60",
+     "text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+     "stall": 2,
+     "wbar": 5,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e70",
+     "text": "BSYNC B1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e80",
+     "text": "BSSY B1, 0x2080",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e90",
+     "text": "BSSY B2, 0x2010",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ea0",
+     "text": "@P5 BRA 0x1ef0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1eb0",
+     "text": "ISETP.GE.AND P0, PT, R38, 0x8, PT",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ec0",
+     "text": "@P0 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ed0",
+     "text": "@!P0 BRA 0x2000",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ee0",
+     "text": "BRA 0x2070",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ef0",
+     "text": "CS2R R26, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f00",
+     "text": "@!P3 IMAD.WIDE R14, R3, 0x200, R44",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f10",
+     "text": "@P2 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f20",
+     "text": "@!P3 STG.E.64 desc[UR36][R14.64+0x10018], R22",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f30",
+     "text": "@P2 BRA 0x2070",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f40",
+     "text": "IMAD.WIDE R36, R3, 0x40, R20",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f50",
+     "text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "100000",
+     "waits_on_atomic": true
+    }
+   ],
+   "build": "dispatch.1ee019c101c73a4864426c0c5e9128c9",
+   "template": "true, true, false, 16, 4, 15, 4, 14336, 0, 4096, 256, 8, 128, 9, 118800000000",
+   "num_sms": 16,
+   "compiled": 1791844901.8484907
+  },
+  {
+   "padded": false,
+   "atomic_addr": "1e50",
+   "atomic_text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+   "scoreboard": 5,
+   "end_stamp_addr": "1ee0",
+   "end_stamp_waits_for_atomic": false,
+   "first_wait_addr": "1f40",
+   "first_wait_text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+   "end_stamp_before_first_wait": true,
+   "instructions_between": 8,
+   "excerpt": [
+    {
+     "addr": "1d70",
+     "text": "@P5 CS2R R20, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000010",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d80",
+     "text": "MATCH.ANY R14, R13",
+     "stall": 5,
+     "wbar": 4,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d90",
+     "text": "@P5 IMAD.MOV.U32 R22, RZ, RZ, R20",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1da0",
+     "text": "@P5 IMAD.MOV.U32 R23, RZ, RZ, R21",
+     "stall": 7,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1db0",
+     "text": "FLO.U32 R15, R14",
+     "stall": 1,
+     "wbar": 4,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dc0",
+     "text": "IADD3 R20, P1, R38.reuse, 0x2000, RZ",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dd0",
+     "text": "BSSY B1, 0x1e70",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1de0",
+     "text": "IMAD.MOV.U32 R24, RZ, RZ, -0x1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1df0",
+     "text": "LEA.HI.X.SX32 R21, R38, RZ, 0x1, P1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e00",
+     "text": "ISETP.NE.AND P0, PT, R15, R38, PT",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e10",
+     "text": "ISETP.LT.OR P0, PT, R13, RZ, P0",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e20",
+     "text": "@P0 BRA 0x1e60",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e30",
+     "text": "IMAD.WIDE R24, R13, 0x4, R6",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e40",
+     "text": "IMAD.MOV.U32 R15, RZ, RZ, 0x1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e50",
+     "text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+     "stall": 2,
+     "wbar": 5,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e60",
+     "text": "BSYNC B1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e70",
+     "text": "BSSY B1, 0x2070",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e80",
+     "text": "BSSY B2, 0x2000",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e90",
+     "text": "@P5 BRA 0x1ee0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ea0",
+     "text": "ISETP.GE.AND P0, PT, R38, 0x8, PT",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1eb0",
+     "text": "@P0 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ec0",
+     "text": "@!P0 BRA 0x1ff0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ed0",
+     "text": "BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ee0",
+     "text": "CS2R R26, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ef0",
+     "text": "@!P3 IMAD.WIDE R14, R3, 0x200, R44",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f00",
+     "text": "@P2 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f10",
+     "text": "@!P3 STG.E.64 desc[UR36][R14.64+0x10018], R22",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f20",
+     "text": "@P2 BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f30",
+     "text": "IMAD.WIDE R36, R3, 0x40, R20",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f40",
+     "text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "100000",
+     "waits_on_atomic": true
+    }
+   ],
+   "build": "dispatch.20899fdc0740312177be20ba89daffd5",
+   "template": "true, true, false, 16, 4, 15, 4, 14336, 0, 4096, 256, 8, 128, 9, 118800000000",
+   "num_sms": 16,
+   "compiled": 1791842986.1249065
+  },
+  {
+   "padded": false,
+   "atomic_addr": "1e50",
+   "atomic_text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+   "scoreboard": 5,
+   "end_stamp_addr": "1ee0",
+   "end_stamp_waits_for_atomic": false,
+   "first_wait_addr": "1f40",
+   "first_wait_text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+   "end_stamp_before_first_wait": true,
+   "instructions_between": 8,
+   "excerpt": [
+    {
+     "addr": "1d70",
+     "text": "@P5 CS2R R20, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000010",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d80",
+     "text": "MATCH.ANY R14, R13",
+     "stall": 5,
+     "wbar": 4,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d90",
+     "text": "@P5 IMAD.MOV.U32 R22, RZ, RZ, R20",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1da0",
+     "text": "@P5 IMAD.MOV.U32 R23, RZ, RZ, R21",
+     "stall": 7,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1db0",
+     "text": "FLO.U32 R15, R14",
+     "stall": 1,
+     "wbar": 4,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dc0",
+     "text": "IADD3 R20, P1, R38.reuse, 0x2000, RZ",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dd0",
+     "text": "BSSY B1, 0x1e70",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1de0",
+     "text": "IMAD.MOV.U32 R24, RZ, RZ, -0x1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1df0",
+     "text": "LEA.HI.X.SX32 R21, R38, RZ, 0x1, P1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e00",
+     "text": "ISETP.NE.AND P0, PT, R15, R38, PT",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e10",
+     "text": "ISETP.LT.OR P0, PT, R13, RZ, P0",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e20",
+     "text": "@P0 BRA 0x1e60",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e30",
+     "text": "IMAD.WIDE R24, R13, 0x4, R6",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e40",
+     "text": "IMAD.MOV.U32 R15, RZ, RZ, 0x1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e50",
+     "text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+     "stall": 2,
+     "wbar": 5,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e60",
+     "text": "BSYNC B1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e70",
+     "text": "BSSY B1, 0x2070",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e80",
+     "text": "BSSY B2, 0x2000",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e90",
+     "text": "@P5 BRA 0x1ee0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ea0",
+     "text": "ISETP.GE.AND P0, PT, R38, 0x8, PT",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1eb0",
+     "text": "@P0 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ec0",
+     "text": "@!P0 BRA 0x1ff0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ed0",
+     "text": "BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ee0",
+     "text": "CS2R R26, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ef0",
+     "text": "@!P3 IMAD.WIDE R14, R3, 0x200, R44",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f00",
+     "text": "@P2 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f10",
+     "text": "@!P3 STG.E.64 desc[UR36][R14.64+0x10018], R22",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f20",
+     "text": "@P2 BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f30",
+     "text": "IMAD.WIDE R36, R3, 0x40, R20",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f40",
+     "text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "100000",
+     "waits_on_atomic": true
+    }
+   ],
+   "build": "dispatch.3ee6d2a1b6ed152db48247f42df3f72d",
+   "template": "true, true, false, 4, 4, 15, 4, 14336, 0, 4096, 256, 8, 128, 4, 39600000000",
+   "num_sms": 4,
+   "compiled": 1791843770.64189
+  },
+  {
+   "padded": false,
+   "atomic_addr": "1e50",
+   "atomic_text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+   "scoreboard": 5,
+   "end_stamp_addr": "1ee0",
+   "end_stamp_waits_for_atomic": false,
+   "first_wait_addr": "1f40",
+   "first_wait_text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+   "end_stamp_before_first_wait": true,
+   "instructions_between": 8,
+   "excerpt": [
+    {
+     "addr": "1d70",
+     "text": "@P5 CS2R R20, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000010",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d80",
+     "text": "MATCH.ANY R14, R13",
+     "stall": 5,
+     "wbar": 4,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d90",
+     "text": "@P5 IMAD.MOV.U32 R22, RZ, RZ, R20",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1da0",
+     "text": "@P5 IMAD.MOV.U32 R23, RZ, RZ, R21",
+     "stall": 7,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1db0",
+     "text": "FLO.U32 R15, R14",
+     "stall": 1,
+     "wbar": 4,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dc0",
+     "text": "IADD3 R20, P1, R38.reuse, 0x2000, RZ",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dd0",
+     "text": "BSSY B1, 0x1e70",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1de0",
+     "text": "IMAD.MOV.U32 R24, RZ, RZ, -0x1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1df0",
+     "text": "LEA.HI.X.SX32 R21, R38, RZ, 0x1, P1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e00",
+     "text": "ISETP.NE.AND P0, PT, R15, R38, PT",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e10",
+     "text": "ISETP.LT.OR P0, PT, R13, RZ, P0",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e20",
+     "text": "@P0 BRA 0x1e60",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e30",
+     "text": "IMAD.WIDE R24, R13, 0x4, R6",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e40",
+     "text": "IMAD.MOV.U32 R15, RZ, RZ, 0x1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e50",
+     "text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+     "stall": 2,
+     "wbar": 5,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e60",
+     "text": "BSYNC B1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e70",
+     "text": "BSSY B1, 0x2070",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e80",
+     "text": "BSSY B2, 0x2000",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e90",
+     "text": "@P5 BRA 0x1ee0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ea0",
+     "text": "ISETP.GE.AND P0, PT, R38, 0x8, PT",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1eb0",
+     "text": "@P0 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ec0",
+     "text": "@!P0 BRA 0x1ff0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ed0",
+     "text": "BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ee0",
+     "text": "CS2R R26, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ef0",
+     "text": "@!P3 IMAD.WIDE R14, R3, 0x200, R44",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f00",
+     "text": "@P2 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f10",
+     "text": "@!P3 STG.E.64 desc[UR36][R14.64+0x10018], R22",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f20",
+     "text": "@P2 BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f30",
+     "text": "IMAD.WIDE R36, R3, 0x40, R20",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f40",
+     "text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "100000",
+     "waits_on_atomic": true
+    }
+   ],
+   "build": "dispatch.723756ebc4449beba933fc144480b0bf",
+   "template": "true, true, false, 16, 4, 15, 4, 14336, 0, 4096, 256, 8, 128, 9, 39600000000",
+   "num_sms": 16,
+   "compiled": 1791844101.9175425
+  },
+  {
+   "padded": false,
+   "atomic_addr": "1df0",
+   "atomic_text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+   "scoreboard": 5,
+   "end_stamp_addr": "1e80",
+   "end_stamp_waits_for_atomic": false,
+   "first_wait_addr": "1ee0",
+   "first_wait_text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+   "end_stamp_before_first_wait": true,
+   "instructions_between": 8,
+   "excerpt": [
+    {
+     "addr": "1d10",
+     "text": "@P5 CS2R R20, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000010",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d20",
+     "text": "MATCH.ANY R14, R13",
+     "stall": 5,
+     "wbar": 4,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d30",
+     "text": "@P5 IMAD.MOV.U32 R22, RZ, RZ, R20",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d40",
+     "text": "@P5 IMAD.MOV.U32 R23, RZ, RZ, R21",
+     "stall": 7,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d50",
+     "text": "FLO.U32 R15, R14",
+     "stall": 1,
+     "wbar": 4,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d60",
+     "text": "IADD3 R20, P1, R38.reuse, 0x2000, RZ",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d70",
+     "text": "BSSY B1, 0x1e10",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d80",
+     "text": "IMAD.MOV.U32 R24, RZ, RZ, -0x1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d90",
+     "text": "LEA.HI.X.SX32 R21, R38, RZ, 0x1, P1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1da0",
+     "text": "ISETP.NE.AND P0, PT, R15, R38, PT",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1db0",
+     "text": "ISETP.LT.OR P0, PT, R13, RZ, P0",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dc0",
+     "text": "@P0 BRA 0x1e00",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dd0",
+     "text": "IMAD.WIDE R24, R13, 0x4, R6",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1de0",
+     "text": "IMAD.MOV.U32 R15, RZ, RZ, 0x1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1df0",
+     "text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+     "stall": 2,
+     "wbar": 5,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e00",
+     "text": "BSYNC B1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e10",
+     "text": "BSSY B1, 0x2010",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e20",
+     "text": "BSSY B2, 0x1fa0",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e30",
+     "text": "@P5 BRA 0x1e80",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e40",
+     "text": "ISETP.GE.AND P0, PT, R38, 0x8, PT",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e50",
+     "text": "@P0 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e60",
+     "text": "@!P0 BRA 0x1f90",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e70",
+     "text": "BRA 0x2000",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e80",
+     "text": "CS2R R26, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e90",
+     "text": "@!P3 IMAD.WIDE R14, R3, 0x200, R44",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ea0",
+     "text": "@P2 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1eb0",
+     "text": "@!P3 STG.E.64 desc[UR36][R14.64+0x10018], R22",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ec0",
+     "text": "@P2 BRA 0x2000",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ed0",
+     "text": "IMAD.WIDE R36, R3, 0x40, R20",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ee0",
+     "text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "100000",
+     "waits_on_atomic": true
+    }
+   ],
+   "build": "dispatch.74ac31a07f6503624022bfc4c2a69910",
+   "template": "true, false, false, 16, 4, 15, 4, 14336, 0, 4096, 256, 8, 128, 9, 118800000000",
+   "num_sms": 16,
+   "compiled": 1791911940.6289692
+  },
+  {
+   "padded": false,
+   "atomic_addr": "1ea0",
+   "atomic_text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+   "scoreboard": 5,
+   "end_stamp_addr": "1f30",
+   "end_stamp_waits_for_atomic": false,
+   "first_wait_addr": "1f90",
+   "first_wait_text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+   "end_stamp_before_first_wait": true,
+   "instructions_between": 8,
+   "excerpt": [
+    {
+     "addr": "1dc0",
+     "text": "@P5 CS2R R20, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000010",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dd0",
+     "text": "MATCH.ANY R14, R13",
+     "stall": 5,
+     "wbar": 4,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1de0",
+     "text": "@P5 IMAD.MOV.U32 R22, RZ, RZ, R20",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1df0",
+     "text": "@P5 IMAD.MOV.U32 R23, RZ, RZ, R21",
+     "stall": 7,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e00",
+     "text": "FLO.U32 R15, R14",
+     "stall": 1,
+     "wbar": 4,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e10",
+     "text": "IADD3 R20, P1, R38.reuse, 0x2000, RZ",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e20",
+     "text": "BSSY B1, 0x1ec0",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e30",
+     "text": "IMAD.MOV.U32 R24, RZ, RZ, -0x1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e40",
+     "text": "LEA.HI.X.SX32 R21, R38, RZ, 0x1, P1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e50",
+     "text": "ISETP.NE.AND P0, PT, R15, R38, PT",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e60",
+     "text": "ISETP.LT.OR P0, PT, R13, RZ, P0",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e70",
+     "text": "@P0 BRA 0x1eb0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e80",
+     "text": "IMAD.WIDE R24, R13, 0x4, R6",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000100",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e90",
+     "text": "IMAD.MOV.U32 R15, RZ, RZ, 0x1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ea0",
+     "text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+     "stall": 2,
+     "wbar": 5,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1eb0",
+     "text": "BSYNC B1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ec0",
+     "text": "BSSY B1, 0x20c0",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ed0",
+     "text": "BSSY B2, 0x2050",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ee0",
+     "text": "@P5 BRA 0x1f30",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ef0",
+     "text": "ISETP.GE.AND P0, PT, R38, 0x8, PT",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f00",
+     "text": "@P0 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f10",
+     "text": "@!P0 BRA 0x2040",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f20",
+     "text": "BRA 0x20b0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f30",
+     "text": "CS2R R26, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f40",
+     "text": "@!P4 IMAD.WIDE R14, R31, 0x200, R44",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f50",
+     "text": "@P2 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f60",
+     "text": "@!P4 STG.E.64 desc[UR36][R14.64+0x10018], R22",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f70",
+     "text": "@P2 BRA 0x20b0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f80",
+     "text": "IMAD.WIDE R36, R31, 0x40, R20",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f90",
+     "text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "100000",
+     "waits_on_atomic": true
+    }
+   ],
+   "build": "dispatch.7b62e038edaf2af3a6ac69a604c76795",
+   "template": "true, true, false, 16, 4, 15, 4, 14336, 0, 4096, 256, 8, 128, 9, 118800000000",
+   "num_sms": 16,
+   "compiled": 1791912569.2307782
+  },
+  {
+   "padded": false,
+   "atomic_addr": "1ea0",
+   "atomic_text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+   "scoreboard": 5,
+   "end_stamp_addr": "1f30",
+   "end_stamp_waits_for_atomic": false,
+   "first_wait_addr": "1f90",
+   "first_wait_text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+   "end_stamp_before_first_wait": true,
+   "instructions_between": 8,
+   "excerpt": [
+    {
+     "addr": "1dc0",
+     "text": "@P5 CS2R R20, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000010",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dd0",
+     "text": "MATCH.ANY R14, R13",
+     "stall": 5,
+     "wbar": 4,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1de0",
+     "text": "@P5 IMAD.MOV.U32 R22, RZ, RZ, R20",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1df0",
+     "text": "@P5 IMAD.MOV.U32 R23, RZ, RZ, R21",
+     "stall": 7,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e00",
+     "text": "FLO.U32 R15, R14",
+     "stall": 1,
+     "wbar": 4,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e10",
+     "text": "IADD3 R20, P1, R38.reuse, 0x2000, RZ",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e20",
+     "text": "BSSY B1, 0x1ec0",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e30",
+     "text": "IMAD.MOV.U32 R24, RZ, RZ, -0x1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e40",
+     "text": "LEA.HI.X.SX32 R21, R38, RZ, 0x1, P1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e50",
+     "text": "ISETP.NE.AND P0, PT, R15, R38, PT",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e60",
+     "text": "ISETP.LT.OR P0, PT, R13, RZ, P0",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e70",
+     "text": "@P0 BRA 0x1eb0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e80",
+     "text": "IMAD.WIDE R24, R13, 0x4, R6",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000100",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e90",
+     "text": "IMAD.MOV.U32 R15, RZ, RZ, 0x1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ea0",
+     "text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+     "stall": 2,
+     "wbar": 5,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1eb0",
+     "text": "BSYNC B1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ec0",
+     "text": "BSSY B1, 0x20c0",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ed0",
+     "text": "BSSY B2, 0x2050",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ee0",
+     "text": "@P5 BRA 0x1f30",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ef0",
+     "text": "ISETP.GE.AND P0, PT, R38, 0x8, PT",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f00",
+     "text": "@P0 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f10",
+     "text": "@!P0 BRA 0x2040",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f20",
+     "text": "BRA 0x20b0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f30",
+     "text": "CS2R R26, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f40",
+     "text": "@!P4 IMAD.WIDE R14, R31, 0x200, R44",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f50",
+     "text": "@P2 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f60",
+     "text": "@!P4 STG.E.64 desc[UR36][R14.64+0x10018], R22",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f70",
+     "text": "@P2 BRA 0x20b0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f80",
+     "text": "IMAD.WIDE R36, R31, 0x40, R20",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f90",
+     "text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "100000",
+     "waits_on_atomic": true
+    }
+   ],
+   "build": "dispatch.842fa3d7c221b93d28aa8d6cecd62a44",
+   "template": "true, true, false, 4, 4, 15, 4, 14336, 0, 4096, 256, 8, 128, 4, 118800000000",
+   "num_sms": 4,
+   "compiled": 1791994128.6490722
+  },
+  {
+   "padded": false,
+   "atomic_addr": "1e50",
+   "atomic_text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+   "scoreboard": 5,
+   "end_stamp_addr": "1ee0",
+   "end_stamp_waits_for_atomic": false,
+   "first_wait_addr": "1f40",
+   "first_wait_text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+   "end_stamp_before_first_wait": true,
+   "instructions_between": 8,
+   "excerpt": [
+    {
+     "addr": "1d70",
+     "text": "@P5 CS2R R20, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000010",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d80",
+     "text": "MATCH.ANY R14, R13",
+     "stall": 5,
+     "wbar": 4,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d90",
+     "text": "@P5 IMAD.MOV.U32 R22, RZ, RZ, R20",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1da0",
+     "text": "@P5 IMAD.MOV.U32 R23, RZ, RZ, R21",
+     "stall": 7,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1db0",
+     "text": "FLO.U32 R15, R14",
+     "stall": 1,
+     "wbar": 4,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dc0",
+     "text": "IADD3 R20, P1, R38.reuse, 0x2000, RZ",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dd0",
+     "text": "BSSY B1, 0x1e70",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1de0",
+     "text": "IMAD.MOV.U32 R24, RZ, RZ, -0x1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1df0",
+     "text": "LEA.HI.X.SX32 R21, R38, RZ, 0x1, P1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e00",
+     "text": "ISETP.NE.AND P0, PT, R15, R38, PT",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e10",
+     "text": "ISETP.LT.OR P0, PT, R13, RZ, P0",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e20",
+     "text": "@P0 BRA 0x1e60",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e30",
+     "text": "IMAD.WIDE R24, R13, 0x4, R6",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e40",
+     "text": "IMAD.MOV.U32 R15, RZ, RZ, 0x1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e50",
+     "text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+     "stall": 2,
+     "wbar": 5,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e60",
+     "text": "BSYNC B1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e70",
+     "text": "BSSY B1, 0x2070",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e80",
+     "text": "BSSY B2, 0x2000",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e90",
+     "text": "@P5 BRA 0x1ee0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ea0",
+     "text": "ISETP.GE.AND P0, PT, R38, 0x8, PT",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1eb0",
+     "text": "@P0 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ec0",
+     "text": "@!P0 BRA 0x1ff0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ed0",
+     "text": "BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ee0",
+     "text": "CS2R R26, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ef0",
+     "text": "@!P3 IMAD.WIDE R14, R3, 0x200, R44",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f00",
+     "text": "@P2 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f10",
+     "text": "@!P3 STG.E.64 desc[UR36][R14.64+0x10018], R22",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f20",
+     "text": "@P2 BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f30",
+     "text": "IMAD.WIDE R36, R3, 0x40, R20",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f40",
+     "text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "100000",
+     "waits_on_atomic": true
+    }
+   ],
+   "build": "dispatch.8c6e0978df442bb75758c5f0303a3507",
+   "template": "true, true, false, 32, 4, 15, 4, 14336, 0, 4096, 256, 8, 128, 9, 118800000000",
+   "num_sms": 32,
+   "compiled": 1791844434.1027763
+  },
+  {
+   "padded": false,
+   "atomic_addr": "1e50",
+   "atomic_text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+   "scoreboard": 5,
+   "end_stamp_addr": "1ee0",
+   "end_stamp_waits_for_atomic": false,
+   "first_wait_addr": "1f40",
+   "first_wait_text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+   "end_stamp_before_first_wait": true,
+   "instructions_between": 8,
+   "excerpt": [
+    {
+     "addr": "1d70",
+     "text": "@P5 CS2R R20, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000010",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d80",
+     "text": "MATCH.ANY R14, R13",
+     "stall": 5,
+     "wbar": 4,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d90",
+     "text": "@P5 IMAD.MOV.U32 R22, RZ, RZ, R20",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1da0",
+     "text": "@P5 IMAD.MOV.U32 R23, RZ, RZ, R21",
+     "stall": 7,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1db0",
+     "text": "FLO.U32 R15, R14",
+     "stall": 1,
+     "wbar": 4,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dc0",
+     "text": "IADD3 R20, P1, R38.reuse, 0x2000, RZ",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dd0",
+     "text": "BSSY B1, 0x1e70",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1de0",
+     "text": "IMAD.MOV.U32 R24, RZ, RZ, -0x1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1df0",
+     "text": "LEA.HI.X.SX32 R21, R38, RZ, 0x1, P1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e00",
+     "text": "ISETP.NE.AND P0, PT, R15, R38, PT",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e10",
+     "text": "ISETP.LT.OR P0, PT, R13, RZ, P0",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e20",
+     "text": "@P0 BRA 0x1e60",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e30",
+     "text": "IMAD.WIDE R24, R13, 0x4, R6",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e40",
+     "text": "IMAD.MOV.U32 R15, RZ, RZ, 0x1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e50",
+     "text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+     "stall": 2,
+     "wbar": 5,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e60",
+     "text": "BSYNC B1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e70",
+     "text": "BSSY B1, 0x2070",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e80",
+     "text": "BSSY B2, 0x2000",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e90",
+     "text": "@P5 BRA 0x1ee0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ea0",
+     "text": "ISETP.GE.AND P0, PT, R38, 0x8, PT",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1eb0",
+     "text": "@P0 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ec0",
+     "text": "@!P0 BRA 0x1ff0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ed0",
+     "text": "BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ee0",
+     "text": "CS2R R26, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ef0",
+     "text": "@!P3 IMAD.WIDE R14, R3, 0x200, R44",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f00",
+     "text": "@P2 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f10",
+     "text": "@!P3 STG.E.64 desc[UR36][R14.64+0x10018], R22",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f20",
+     "text": "@P2 BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f30",
+     "text": "IMAD.WIDE R36, R3, 0x40, R20",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f40",
+     "text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "100000",
+     "waits_on_atomic": true
+    }
+   ],
+   "build": "dispatch.9bf32eee42c5581ae10e409bf0bde091",
+   "template": "true, true, false, 2, 4, 15, 4, 14336, 0, 4096, 256, 8, 128, 2, 118800000000",
+   "num_sms": 2,
+   "compiled": 1791844140.0460842
+  },
+  {
+   "padded": false,
+   "atomic_addr": "1e50",
+   "atomic_text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+   "scoreboard": 5,
+   "end_stamp_addr": "1ee0",
+   "end_stamp_waits_for_atomic": false,
+   "first_wait_addr": "1f40",
+   "first_wait_text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+   "end_stamp_before_first_wait": true,
+   "instructions_between": 8,
+   "excerpt": [
+    {
+     "addr": "1d70",
+     "text": "@P5 CS2R R20, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000010",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d80",
+     "text": "MATCH.ANY R14, R13",
+     "stall": 5,
+     "wbar": 4,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d90",
+     "text": "@P5 IMAD.MOV.U32 R22, RZ, RZ, R20",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1da0",
+     "text": "@P5 IMAD.MOV.U32 R23, RZ, RZ, R21",
+     "stall": 7,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1db0",
+     "text": "FLO.U32 R15, R14",
+     "stall": 1,
+     "wbar": 4,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dc0",
+     "text": "IADD3 R20, P1, R38.reuse, 0x2000, RZ",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dd0",
+     "text": "BSSY B1, 0x1e70",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1de0",
+     "text": "IMAD.MOV.U32 R24, RZ, RZ, -0x1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1df0",
+     "text": "LEA.HI.X.SX32 R21, R38, RZ, 0x1, P1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e00",
+     "text": "ISETP.NE.AND P0, PT, R15, R38, PT",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e10",
+     "text": "ISETP.LT.OR P0, PT, R13, RZ, P0",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e20",
+     "text": "@P0 BRA 0x1e60",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e30",
+     "text": "IMAD.WIDE R24, R13, 0x4, R6",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e40",
+     "text": "IMAD.MOV.U32 R15, RZ, RZ, 0x1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e50",
+     "text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+     "stall": 2,
+     "wbar": 5,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e60",
+     "text": "BSYNC B1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e70",
+     "text": "BSSY B1, 0x2070",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e80",
+     "text": "BSSY B2, 0x2000",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e90",
+     "text": "@P5 BRA 0x1ee0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ea0",
+     "text": "ISETP.GE.AND P0, PT, R38, 0x8, PT",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1eb0",
+     "text": "@P0 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ec0",
+     "text": "@!P0 BRA 0x1ff0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ed0",
+     "text": "BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ee0",
+     "text": "CS2R R26, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ef0",
+     "text": "@!P3 IMAD.WIDE R14, R3, 0x200, R44",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f00",
+     "text": "@P2 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f10",
+     "text": "@!P3 STG.E.64 desc[UR36][R14.64+0x10018], R22",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f20",
+     "text": "@P2 BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f30",
+     "text": "IMAD.WIDE R36, R3, 0x40, R20",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f40",
+     "text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "100000",
+     "waits_on_atomic": true
+    }
+   ],
+   "build": "dispatch.b216c7931839af0a60849953e24afdd8",
+   "template": "true, true, false, 16, 4, 15, 4, 14336, 0, 4096, 256, 8, 128, 9, 118800000000",
+   "num_sms": 16,
+   "compiled": 1791844337.0724344
+  },
+  {
+   "padded": false,
+   "atomic_addr": "1e50",
+   "atomic_text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+   "scoreboard": 5,
+   "end_stamp_addr": "1ee0",
+   "end_stamp_waits_for_atomic": false,
+   "first_wait_addr": "1f40",
+   "first_wait_text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+   "end_stamp_before_first_wait": true,
+   "instructions_between": 8,
+   "excerpt": [
+    {
+     "addr": "1d70",
+     "text": "@P5 CS2R R20, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000010",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d80",
+     "text": "MATCH.ANY R14, R13",
+     "stall": 5,
+     "wbar": 4,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d90",
+     "text": "@P5 IMAD.MOV.U32 R22, RZ, RZ, R20",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1da0",
+     "text": "@P5 IMAD.MOV.U32 R23, RZ, RZ, R21",
+     "stall": 7,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1db0",
+     "text": "FLO.U32 R15, R14",
+     "stall": 1,
+     "wbar": 4,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dc0",
+     "text": "IADD3 R20, P1, R38.reuse, 0x2000, RZ",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dd0",
+     "text": "BSSY B1, 0x1e70",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1de0",
+     "text": "IMAD.MOV.U32 R24, RZ, RZ, -0x1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1df0",
+     "text": "LEA.HI.X.SX32 R21, R38, RZ, 0x1, P1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e00",
+     "text": "ISETP.NE.AND P0, PT, R15, R38, PT",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e10",
+     "text": "ISETP.LT.OR P0, PT, R13, RZ, P0",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e20",
+     "text": "@P0 BRA 0x1e60",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e30",
+     "text": "IMAD.WIDE R24, R13, 0x4, R6",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e40",
+     "text": "IMAD.MOV.U32 R15, RZ, RZ, 0x1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e50",
+     "text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+     "stall": 2,
+     "wbar": 5,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e60",
+     "text": "BSYNC B1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e70",
+     "text": "BSSY B1, 0x2070",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e80",
+     "text": "BSSY B2, 0x2000",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e90",
+     "text": "@P5 BRA 0x1ee0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ea0",
+     "text": "ISETP.GE.AND P0, PT, R38, 0x8, PT",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1eb0",
+     "text": "@P0 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ec0",
+     "text": "@!P0 BRA 0x1ff0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ed0",
+     "text": "BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ee0",
+     "text": "CS2R R26, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ef0",
+     "text": "@!P3 IMAD.WIDE R14, R3, 0x200, R44",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f00",
+     "text": "@P2 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f10",
+     "text": "@!P3 STG.E.64 desc[UR36][R14.64+0x10018], R22",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f20",
+     "text": "@P2 BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f30",
+     "text": "IMAD.WIDE R36, R3, 0x40, R20",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f40",
+     "text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "100000",
+     "waits_on_atomic": true
+    }
+   ],
+   "build": "dispatch.b2dda6a4f2806198b217dcb571976b65",
+   "template": "true, true, false, 16, 4, 15, 4, 14336, 0, 4096, 256, 8, 128, 9, 118800000000",
+   "num_sms": 16,
+   "compiled": 1791845150.2803395
+  },
+  {
+   "padded": false,
+   "atomic_addr": "1e50",
+   "atomic_text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+   "scoreboard": 5,
+   "end_stamp_addr": "1ee0",
+   "end_stamp_waits_for_atomic": false,
+   "first_wait_addr": "1f40",
+   "first_wait_text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+   "end_stamp_before_first_wait": true,
+   "instructions_between": 8,
+   "excerpt": [
+    {
+     "addr": "1d70",
+     "text": "@P5 CS2R R20, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000010",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d80",
+     "text": "MATCH.ANY R14, R13",
+     "stall": 5,
+     "wbar": 4,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d90",
+     "text": "@P5 IMAD.MOV.U32 R22, RZ, RZ, R20",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1da0",
+     "text": "@P5 IMAD.MOV.U32 R23, RZ, RZ, R21",
+     "stall": 7,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1db0",
+     "text": "FLO.U32 R15, R14",
+     "stall": 1,
+     "wbar": 4,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dc0",
+     "text": "IADD3 R20, P1, R38.reuse, 0x2000, RZ",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dd0",
+     "text": "BSSY B1, 0x1e70",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1de0",
+     "text": "IMAD.MOV.U32 R24, RZ, RZ, -0x1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1df0",
+     "text": "LEA.HI.X.SX32 R21, R38, RZ, 0x1, P1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e00",
+     "text": "ISETP.NE.AND P0, PT, R15, R38, PT",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e10",
+     "text": "ISETP.LT.OR P0, PT, R13, RZ, P0",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e20",
+     "text": "@P0 BRA 0x1e60",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e30",
+     "text": "IMAD.WIDE R24, R13, 0x4, R6",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e40",
+     "text": "IMAD.MOV.U32 R15, RZ, RZ, 0x1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e50",
+     "text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+     "stall": 2,
+     "wbar": 5,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e60",
+     "text": "BSYNC B1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e70",
+     "text": "BSSY B1, 0x2070",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e80",
+     "text": "BSSY B2, 0x2000",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e90",
+     "text": "@P5 BRA 0x1ee0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ea0",
+     "text": "ISETP.GE.AND P0, PT, R38, 0x8, PT",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1eb0",
+     "text": "@P0 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ec0",
+     "text": "@!P0 BRA 0x1ff0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ed0",
+     "text": "BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ee0",
+     "text": "CS2R R26, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ef0",
+     "text": "@!P3 IMAD.WIDE R14, R3, 0x200, R44",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f00",
+     "text": "@P2 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f10",
+     "text": "@!P3 STG.E.64 desc[UR36][R14.64+0x10018], R22",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f20",
+     "text": "@P2 BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f30",
+     "text": "IMAD.WIDE R36, R3, 0x40, R20",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f40",
+     "text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "100000",
+     "waits_on_atomic": true
+    }
+   ],
+   "build": "dispatch.ba5fb908e196843f7f37f4176096519b",
+   "template": "true, true, false, 8, 4, 15, 4, 14336, 0, 4096, 256, 8, 128, 8, 118800000000",
+   "num_sms": 8,
+   "compiled": 1791844241.5593898
+  },
+  {
+   "padded": false,
+   "atomic_addr": "1e50",
+   "atomic_text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+   "scoreboard": 5,
+   "end_stamp_addr": "1ee0",
+   "end_stamp_waits_for_atomic": false,
+   "first_wait_addr": "1f40",
+   "first_wait_text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+   "end_stamp_before_first_wait": true,
+   "instructions_between": 8,
+   "excerpt": [
+    {
+     "addr": "1d70",
+     "text": "@P5 CS2R R20, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000010",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d80",
+     "text": "MATCH.ANY R14, R13",
+     "stall": 5,
+     "wbar": 4,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d90",
+     "text": "@P5 IMAD.MOV.U32 R22, RZ, RZ, R20",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1da0",
+     "text": "@P5 IMAD.MOV.U32 R23, RZ, RZ, R21",
+     "stall": 7,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1db0",
+     "text": "FLO.U32 R15, R14",
+     "stall": 1,
+     "wbar": 4,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dc0",
+     "text": "IADD3 R20, P1, R38.reuse, 0x2000, RZ",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dd0",
+     "text": "BSSY B1, 0x1e70",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1de0",
+     "text": "IMAD.MOV.U32 R24, RZ, RZ, -0x1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1df0",
+     "text": "LEA.HI.X.SX32 R21, R38, RZ, 0x1, P1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e00",
+     "text": "ISETP.NE.AND P0, PT, R15, R38, PT",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e10",
+     "text": "ISETP.LT.OR P0, PT, R13, RZ, P0",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e20",
+     "text": "@P0 BRA 0x1e60",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e30",
+     "text": "IMAD.WIDE R24, R13, 0x4, R6",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e40",
+     "text": "IMAD.MOV.U32 R15, RZ, RZ, 0x1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e50",
+     "text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+     "stall": 2,
+     "wbar": 5,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e60",
+     "text": "BSYNC B1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e70",
+     "text": "BSSY B1, 0x2070",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e80",
+     "text": "BSSY B2, 0x2000",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e90",
+     "text": "@P5 BRA 0x1ee0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ea0",
+     "text": "ISETP.GE.AND P0, PT, R38, 0x8, PT",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1eb0",
+     "text": "@P0 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ec0",
+     "text": "@!P0 BRA 0x1ff0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ed0",
+     "text": "BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ee0",
+     "text": "CS2R R26, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ef0",
+     "text": "@!P3 IMAD.WIDE R14, R3, 0x200, R44",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f00",
+     "text": "@P2 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f10",
+     "text": "@!P3 STG.E.64 desc[UR36][R14.64+0x10018], R22",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f20",
+     "text": "@P2 BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f30",
+     "text": "IMAD.WIDE R36, R3, 0x40, R20",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f40",
+     "text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "100000",
+     "waits_on_atomic": true
+    }
+   ],
+   "build": "dispatch.c1e1a3875c8ec84613a1562ac49713a5",
+   "template": "true, true, false, 12, 4, 15, 4, 14336, 0, 4096, 256, 8, 128, 9, 118800000000",
+   "num_sms": 12,
+   "compiled": 1791844288.8372746
+  },
+  {
+   "padded": false,
+   "atomic_addr": "1e50",
+   "atomic_text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+   "scoreboard": 5,
+   "end_stamp_addr": "1ee0",
+   "end_stamp_waits_for_atomic": false,
+   "first_wait_addr": "1f40",
+   "first_wait_text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+   "end_stamp_before_first_wait": true,
+   "instructions_between": 8,
+   "excerpt": [
+    {
+     "addr": "1d70",
+     "text": "@P5 CS2R R20, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000010",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d80",
+     "text": "MATCH.ANY R14, R13",
+     "stall": 5,
+     "wbar": 4,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d90",
+     "text": "@P5 IMAD.MOV.U32 R22, RZ, RZ, R20",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1da0",
+     "text": "@P5 IMAD.MOV.U32 R23, RZ, RZ, R21",
+     "stall": 7,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1db0",
+     "text": "FLO.U32 R15, R14",
+     "stall": 1,
+     "wbar": 4,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dc0",
+     "text": "IADD3 R20, P1, R38.reuse, 0x2000, RZ",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dd0",
+     "text": "BSSY B1, 0x1e70",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1de0",
+     "text": "IMAD.MOV.U32 R24, RZ, RZ, -0x1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1df0",
+     "text": "LEA.HI.X.SX32 R21, R38, RZ, 0x1, P1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e00",
+     "text": "ISETP.NE.AND P0, PT, R15, R38, PT",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e10",
+     "text": "ISETP.LT.OR P0, PT, R13, RZ, P0",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e20",
+     "text": "@P0 BRA 0x1e60",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e30",
+     "text": "IMAD.WIDE R24, R13, 0x4, R6",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e40",
+     "text": "IMAD.MOV.U32 R15, RZ, RZ, 0x1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e50",
+     "text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+     "stall": 2,
+     "wbar": 5,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e60",
+     "text": "BSYNC B1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e70",
+     "text": "BSSY B1, 0x2070",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e80",
+     "text": "BSSY B2, 0x2000",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e90",
+     "text": "@P5 BRA 0x1ee0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ea0",
+     "text": "ISETP.GE.AND P0, PT, R38, 0x8, PT",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1eb0",
+     "text": "@P0 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ec0",
+     "text": "@!P0 BRA 0x1ff0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ed0",
+     "text": "BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ee0",
+     "text": "CS2R R26, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ef0",
+     "text": "@!P3 IMAD.WIDE R14, R3, 0x200, R44",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f00",
+     "text": "@P2 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f10",
+     "text": "@!P3 STG.E.64 desc[UR36][R14.64+0x10018], R22",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f20",
+     "text": "@P2 BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f30",
+     "text": "IMAD.WIDE R36, R3, 0x40, R20",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f40",
+     "text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "100000",
+     "waits_on_atomic": true
+    }
+   ],
+   "build": "dispatch.ceeb705acb697105eef7b5832ba1fee7",
+   "template": "true, true, false, 32, 4, 15, 4, 14336, 0, 4096, 256, 8, 128, 9, 118800000000",
+   "num_sms": 32,
+   "compiled": 1791845169.5120378
+  },
+  {
+   "padded": false,
+   "atomic_addr": "1e50",
+   "atomic_text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+   "scoreboard": 5,
+   "end_stamp_addr": "1ee0",
+   "end_stamp_waits_for_atomic": false,
+   "first_wait_addr": "1f40",
+   "first_wait_text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+   "end_stamp_before_first_wait": true,
+   "instructions_between": 8,
+   "excerpt": [
+    {
+     "addr": "1d70",
+     "text": "@P5 CS2R R20, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000010",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d80",
+     "text": "MATCH.ANY R14, R13",
+     "stall": 5,
+     "wbar": 4,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d90",
+     "text": "@P5 IMAD.MOV.U32 R22, RZ, RZ, R20",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1da0",
+     "text": "@P5 IMAD.MOV.U32 R23, RZ, RZ, R21",
+     "stall": 7,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1db0",
+     "text": "FLO.U32 R15, R14",
+     "stall": 1,
+     "wbar": 4,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dc0",
+     "text": "IADD3 R20, P1, R38.reuse, 0x2000, RZ",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dd0",
+     "text": "BSSY B1, 0x1e70",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1de0",
+     "text": "IMAD.MOV.U32 R24, RZ, RZ, -0x1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1df0",
+     "text": "LEA.HI.X.SX32 R21, R38, RZ, 0x1, P1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e00",
+     "text": "ISETP.NE.AND P0, PT, R15, R38, PT",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e10",
+     "text": "ISETP.LT.OR P0, PT, R13, RZ, P0",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e20",
+     "text": "@P0 BRA 0x1e60",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e30",
+     "text": "IMAD.WIDE R24, R13, 0x4, R6",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e40",
+     "text": "IMAD.MOV.U32 R15, RZ, RZ, 0x1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e50",
+     "text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+     "stall": 2,
+     "wbar": 5,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e60",
+     "text": "BSYNC B1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e70",
+     "text": "BSSY B1, 0x2070",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e80",
+     "text": "BSSY B2, 0x2000",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e90",
+     "text": "@P5 BRA 0x1ee0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ea0",
+     "text": "ISETP.GE.AND P0, PT, R38, 0x8, PT",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1eb0",
+     "text": "@P0 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ec0",
+     "text": "@!P0 BRA 0x1ff0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ed0",
+     "text": "BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ee0",
+     "text": "CS2R R26, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ef0",
+     "text": "@!P3 IMAD.WIDE R14, R3, 0x200, R44",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f00",
+     "text": "@P2 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f10",
+     "text": "@!P3 STG.E.64 desc[UR36][R14.64+0x10018], R22",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f20",
+     "text": "@P2 BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f30",
+     "text": "IMAD.WIDE R36, R3, 0x40, R20",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f40",
+     "text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "100000",
+     "waits_on_atomic": true
+    }
+   ],
+   "build": "dispatch.d30ec1886e4d731174915a30eb027e7c",
+   "template": "true, true, false, 4, 4, 15, 4, 14336, 0, 4096, 256, 8, 128, 4, 118800000000",
+   "num_sms": 4,
+   "compiled": 1791844192.1178975
+  },
+  {
+   "padded": false,
+   "atomic_addr": "1e50",
+   "atomic_text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+   "scoreboard": 5,
+   "end_stamp_addr": "1ee0",
+   "end_stamp_waits_for_atomic": false,
+   "first_wait_addr": "1f40",
+   "first_wait_text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+   "end_stamp_before_first_wait": true,
+   "instructions_between": 8,
+   "excerpt": [
+    {
+     "addr": "1d70",
+     "text": "@P5 CS2R R20, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000010",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d80",
+     "text": "MATCH.ANY R14, R13",
+     "stall": 5,
+     "wbar": 4,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d90",
+     "text": "@P5 IMAD.MOV.U32 R22, RZ, RZ, R20",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1da0",
+     "text": "@P5 IMAD.MOV.U32 R23, RZ, RZ, R21",
+     "stall": 7,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1db0",
+     "text": "FLO.U32 R15, R14",
+     "stall": 1,
+     "wbar": 4,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dc0",
+     "text": "IADD3 R20, P1, R38.reuse, 0x2000, RZ",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dd0",
+     "text": "BSSY B1, 0x1e70",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1de0",
+     "text": "IMAD.MOV.U32 R24, RZ, RZ, -0x1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1df0",
+     "text": "LEA.HI.X.SX32 R21, R38, RZ, 0x1, P1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e00",
+     "text": "ISETP.NE.AND P0, PT, R15, R38, PT",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e10",
+     "text": "ISETP.LT.OR P0, PT, R13, RZ, P0",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e20",
+     "text": "@P0 BRA 0x1e60",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e30",
+     "text": "IMAD.WIDE R24, R13, 0x4, R6",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e40",
+     "text": "IMAD.MOV.U32 R15, RZ, RZ, 0x1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e50",
+     "text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+     "stall": 2,
+     "wbar": 5,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e60",
+     "text": "BSYNC B1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e70",
+     "text": "BSSY B1, 0x2070",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e80",
+     "text": "BSSY B2, 0x2000",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e90",
+     "text": "@P5 BRA 0x1ee0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ea0",
+     "text": "ISETP.GE.AND P0, PT, R38, 0x8, PT",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1eb0",
+     "text": "@P0 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ec0",
+     "text": "@!P0 BRA 0x1ff0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ed0",
+     "text": "BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ee0",
+     "text": "CS2R R26, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ef0",
+     "text": "@!P3 IMAD.WIDE R14, R3, 0x200, R44",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f00",
+     "text": "@P2 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f10",
+     "text": "@!P3 STG.E.64 desc[UR36][R14.64+0x10018], R22",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f20",
+     "text": "@P2 BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f30",
+     "text": "IMAD.WIDE R36, R3, 0x40, R20",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f40",
+     "text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "100000",
+     "waits_on_atomic": true
+    }
+   ],
+   "build": "dispatch.e731cf62d1fe01c52426e378e5ccaff5",
+   "template": "true, true, false, 32, 4, 15, 4, 14336, 0, 4096, 256, 8, 128, 9, 118800000000",
+   "num_sms": 32,
+   "compiled": 1791845206.2267847
+  },
+  {
+   "padded": true,
+   "atomic_addr": "1e60",
+   "atomic_text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+   "scoreboard": 5,
+   "end_stamp_addr": "1ef0",
+   "end_stamp_waits_for_atomic": false,
+   "first_wait_addr": "1f50",
+   "first_wait_text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+   "end_stamp_before_first_wait": true,
+   "instructions_between": 8,
+   "excerpt": [
+    {
+     "addr": "1d70",
+     "text": "@P5 CS2R R20, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000010",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d80",
+     "text": "MATCH.ANY R14, R13",
+     "stall": 5,
+     "wbar": 4,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d90",
+     "text": "@P5 IMAD.MOV.U32 R22, RZ, RZ, R20",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1da0",
+     "text": "@P5 IMAD.MOV.U32 R23, RZ, RZ, R21",
+     "stall": 7,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1db0",
+     "text": "FLO.U32 R15, R14",
+     "stall": 1,
+     "wbar": 4,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dc0",
+     "text": "IADD3 R20, P1, R38.reuse, 0x2000, RZ",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dd0",
+     "text": "BSSY B1, 0x1e80",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1de0",
+     "text": "IMAD.MOV.U32 R24, RZ, RZ, -0x1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1df0",
+     "text": "LEA.HI.X.SX32 R21, R38, RZ, 0x1, P1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e00",
+     "text": "ISETP.NE.AND P0, PT, R15, R38, PT",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e10",
+     "text": "ISETP.LT.OR P0, PT, R13, RZ, P0",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e20",
+     "text": "@P0 BRA 0x1e70",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e30",
+     "text": "IMAD.SHL.U32 R25, R13, 0x20, RZ",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e40",
+     "text": "IMAD.MOV.U32 R15, RZ, RZ, 0x1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e50",
+     "text": "IMAD.WIDE R24, R25, 0x4, R6",
+     "stall": 6,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e60",
+     "text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+     "stall": 2,
+     "wbar": 5,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e70",
+     "text": "BSYNC B1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e80",
+     "text": "BSSY B1, 0x2080",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e90",
+     "text": "BSSY B2, 0x2010",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ea0",
+     "text": "@P5 BRA 0x1ef0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1eb0",
+     "text": "ISETP.GE.AND P0, PT, R38, 0x8, PT",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ec0",
+     "text": "@P0 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ed0",
+     "text": "@!P0 BRA 0x2000",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ee0",
+     "text": "BRA 0x2070",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ef0",
+     "text": "CS2R R26, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f00",
+     "text": "@!P3 IMAD.WIDE R14, R3, 0x200, R44",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f10",
+     "text": "@P2 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f20",
+     "text": "@!P3 STG.E.64 desc[UR36][R14.64+0x10018], R22",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f30",
+     "text": "@P2 BRA 0x2070",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f40",
+     "text": "IMAD.WIDE R36, R3, 0x40, R20",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f50",
+     "text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "100000",
+     "waits_on_atomic": true
+    }
+   ],
+   "build": "dispatch.eb05b9e5425ce14b05e3d64e684ea733",
+   "template": "true, true, false, 32, 4, 15, 4, 14336, 0, 4096, 256, 8, 128, 9, 118800000000",
+   "num_sms": 32,
+   "compiled": 1791844920.8505123
+  },
+  {
+   "padded": false,
+   "atomic_addr": "1e50",
+   "atomic_text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+   "scoreboard": 5,
+   "end_stamp_addr": "1ee0",
+   "end_stamp_waits_for_atomic": false,
+   "first_wait_addr": "1f40",
+   "first_wait_text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+   "end_stamp_before_first_wait": true,
+   "instructions_between": 8,
+   "excerpt": [
+    {
+     "addr": "1d70",
+     "text": "@P5 CS2R R20, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000010",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d80",
+     "text": "MATCH.ANY R14, R13",
+     "stall": 5,
+     "wbar": 4,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1d90",
+     "text": "@P5 IMAD.MOV.U32 R22, RZ, RZ, R20",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1da0",
+     "text": "@P5 IMAD.MOV.U32 R23, RZ, RZ, R21",
+     "stall": 7,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1db0",
+     "text": "FLO.U32 R15, R14",
+     "stall": 1,
+     "wbar": 4,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dc0",
+     "text": "IADD3 R20, P1, R38.reuse, 0x2000, RZ",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1dd0",
+     "text": "BSSY B1, 0x1e70",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1de0",
+     "text": "IMAD.MOV.U32 R24, RZ, RZ, -0x1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1df0",
+     "text": "LEA.HI.X.SX32 R21, R38, RZ, 0x1, P1",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e00",
+     "text": "ISETP.NE.AND P0, PT, R15, R38, PT",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e10",
+     "text": "ISETP.LT.OR P0, PT, R13, RZ, P0",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e20",
+     "text": "@P0 BRA 0x1e60",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e30",
+     "text": "IMAD.WIDE R24, R13, 0x4, R6",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e40",
+     "text": "IMAD.MOV.U32 R15, RZ, RZ, 0x1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e50",
+     "text": "ATOMG.E.ADD.STRONG.GPU PT, R24, desc[UR36][R24.64+0x12040], R15",
+     "stall": 2,
+     "wbar": 5,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e60",
+     "text": "BSYNC B1",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e70",
+     "text": "BSSY B1, 0x2070",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e80",
+     "text": "BSSY B2, 0x2000",
+     "stall": 4,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1e90",
+     "text": "@P5 BRA 0x1ee0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ea0",
+     "text": "ISETP.GE.AND P0, PT, R38, 0x8, PT",
+     "stall": 13,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1eb0",
+     "text": "@P0 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ec0",
+     "text": "@!P0 BRA 0x1ff0",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ed0",
+     "text": "BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ee0",
+     "text": "CS2R R26, SR_GLOBALTIMERLO",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1ef0",
+     "text": "@!P3 IMAD.WIDE R14, R3, 0x200, R44",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "010000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f00",
+     "text": "@P2 BREAK B2",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f10",
+     "text": "@!P3 STG.E.64 desc[UR36][R14.64+0x10018], R22",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f20",
+     "text": "@P2 BRA 0x2060",
+     "stall": 5,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f30",
+     "text": "IMAD.WIDE R36, R3, 0x40, R20",
+     "stall": 1,
+     "wbar": 7,
+     "wait": "000000",
+     "waits_on_atomic": false
+    },
+    {
+     "addr": "1f40",
+     "text": "ISETP.GT.AND P0, PT, R24, -0x1, PT",
+     "stall": 2,
+     "wbar": 7,
+     "wait": "100000",
+     "waits_on_atomic": true
+    }
+   ],
+   "build": "dispatch.ff5e025a178ea9007c8b7153292ffde5",
+   "template": "true, true, false, 16, 4, 15, 4, 14336, 0, 4096, 256, 8, 128, 9, 118800000000",
+   "num_sms": 16,
+   "compiled": 1791845187.6370199
+  }
+ ]
+}

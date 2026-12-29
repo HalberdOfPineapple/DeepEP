@@ -1,0 +1,10 @@
+repeat 0: 8/8 words seen
+rank 0: kernel off 1027.0 us, trace 1028.0 us, watch 1035.0 us, poison_only 1029.0 us, spin_only 1028.0 us, off_again 1026.0 us; recv [2714, 2711, 2708, 2702, 2713, 2710, 2702, 2701]; watched 8
+rank 1: kernel off 1026.0 us, trace 1027.0 us, watch 1035.0 us, poison_only 1028.0 us, spin_only 1027.0 us, off_again 1026.0 us; recv [2714, 2710, 2707, 2702, 2712, 2709, 2701, 2701]; watched 8
+rank 2: kernel off 1026.0 us, trace 1027.0 us, watch 1034.0 us, poison_only 1028.0 us, spin_only 1027.0 us, off_again 1026.0 us; recv [2714, 2711, 2708, 2702, 2713, 2709, 2701, 2700]; watched 8
+rank 3: kernel off 1026.0 us, trace 1027.0 us, watch 1034.0 us, poison_only 1028.0 us, spin_only 1027.0 us, off_again 1026.0 us; recv [2714, 2711, 2708, 2701, 2712, 2709, 2702, 2700]; watched 8
+rank 4: kernel off 1026.0 us, trace 1027.0 us, watch 1034.0 us, poison_only 1028.0 us, spin_only 1027.0 us, off_again 1025.0 us; recv [2713, 2711, 2707, 2701, 2712, 2709, 2702, 2701]; watched 8
+rank 5: kernel off 1025.0 us, trace 1026.0 us, watch 1033.0 us, poison_only 1027.0 us, spin_only 1026.0 us, off_again 1025.0 us; recv [2714, 2710, 2708, 2701, 2712, 2709, 2701, 2701]; watched 8
+rank 6: kernel off 1025.0 us, trace 1026.0 us, watch 1033.0 us, poison_only 1027.0 us, spin_only 1026.0 us, off_again 1024.0 us; recv [2714, 2711, 2708, 2701, 2712, 2709, 2702, 2701]; watched 8
+rank 7: kernel off 1025.0 us, trace 1026.0 us, watch 1033.0 us, poison_only 1027.0 us, spin_only 1026.0 us, off_again 1024.0 us; recv [2714, 2710, 2708, 2701, 2713, 2710, 2701, 2700]; watched 8
+saved results/cost_fewwords_sms16_tok4096.pt

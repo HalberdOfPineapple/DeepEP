@@ -1,0 +1,17 @@
+[rank 0] stage: setup done, base=0x7c61000000, slot_bytes=14464, n_watch=60, recv_count=[256, 254]
+[rank 1] stage: setup done, base=0x9061000000, slot_bytes=14464, n_watch=60, recv_count=[255, 254]
+[rank 0] stage: warm-up done
+[rank 1] stage: warm-up done
+[rank 0] stage: sanity check passed
+[rank 1] stage: sanity check passed
+[rank 1] stage: poison alone ok
+[rank 0] stage: poison alone ok
+[rank 0] stage: armed dispatch ok, seen 60/60
+[rank 1] stage: armed dispatch ok, seen 60/60
+[rank 0] stage: calib done
+[rank 1] stage: calib done
+repeat 0: 60/60 words seen
+repeat 1: 60/60 words seen
+rank 0: kernel off nan us, trace nan us, trace+watch nan us; recv [256, 254]; watched 60
+rank 1: kernel off nan us, trace nan us, trace+watch nan us; recv [255, 254]; watched 60
+saved results/sanity2.pt

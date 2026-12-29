@@ -1,0 +1,55 @@
+patched /root/DeepEP/experiments/observability-exploration/h100x4/common/pkg/deep_ep/include/deep_ep/impls/ep/dispatch.cuh: trace=1 wait_read=False pad_counters=False relocate_recv=0
+>> k 1 ratio 1.0
+   rank 0: dispatch    179.3 us untraced,    180.0 us traced (+0.4%), E[k]=1.00, dst_counts=[1024, 1024, 1024, 1024], remote GB/s ~ 248
+   rank 1: dispatch    178.6 us untraced,    179.1 us traced (+0.3%), E[k]=1.00, dst_counts=[1024, 1024, 1024, 1024], remote GB/s ~ 249
+   rank 2: dispatch    179.0 us untraced,    179.5 us traced (+0.3%), E[k]=1.00, dst_counts=[1024, 1024, 1024, 1024], remote GB/s ~ 248
+   rank 3: dispatch    177.6 us untraced,    178.4 us traced (+0.4%), E[k]=1.00, dst_counts=[1024, 1024, 1024, 1024], remote GB/s ~ 250
+   auto num_sms would be 20; saved /root/DeepEP/experiments/observability-exploration/h100x4/E2-incast-victim-flows/results_fixedk/k1_ratio1.0_sms16.pt
+>> k 1 ratio 1.5
+   rank 0: dispatch    209.4 us untraced,    209.3 us traced (-0.1%), E[k]=1.00, dst_counts=[1365, 911, 910, 910], remote GB/s ~ 189
+   rank 1: dispatch    208.8 us untraced,    208.7 us traced (-0.0%), E[k]=1.00, dst_counts=[1365, 911, 910, 910], remote GB/s ~ 221
+   rank 2: dispatch    209.2 us untraced,    209.3 us traced (+0.0%), E[k]=1.00, dst_counts=[1365, 911, 910, 910], remote GB/s ~ 220
+   rank 3: dispatch    208.5 us untraced,    208.4 us traced (-0.1%), E[k]=1.00, dst_counts=[1365, 911, 910, 910], remote GB/s ~ 221
+   auto num_sms would be 20; saved /root/DeepEP/experiments/observability-exploration/h100x4/E2-incast-victim-flows/results_fixedk/k1_ratio1.5_sms16.pt
+>> k 1 ratio 2.0
+   rank 0: dispatch    243.8 us untraced,    243.9 us traced (+0.1%), E[k]=1.00, dst_counts=[1638, 820, 819, 819], remote GB/s ~ 146
+   rank 1: dispatch    243.0 us untraced,    243.1 us traced (+0.0%), E[k]=1.00, dst_counts=[1638, 820, 819, 819], remote GB/s ~ 195
+   rank 2: dispatch    242.9 us untraced,    243.0 us traced (+0.0%), E[k]=1.00, dst_counts=[1638, 820, 819, 819], remote GB/s ~ 195
+   rank 3: dispatch    242.7 us untraced,    242.9 us traced (+0.1%), E[k]=1.00, dst_counts=[1638, 820, 819, 819], remote GB/s ~ 195
+   auto num_sms would be 20; saved /root/DeepEP/experiments/observability-exploration/h100x4/E2-incast-victim-flows/results_fixedk/k1_ratio2.0_sms16.pt
+>> k 1 ratio 3.0
+   rank 0: dispatch    288.6 us untraced,    289.8 us traced (+0.4%), E[k]=1.00, dst_counts=[2048, 683, 683, 682], remote GB/s ~ 103
+   rank 1: dispatch    288.2 us untraced,    289.4 us traced (+0.4%), E[k]=1.00, dst_counts=[2048, 683, 683, 682], remote GB/s ~ 171
+   rank 2: dispatch    288.4 us untraced,    289.3 us traced (+0.3%), E[k]=1.00, dst_counts=[2048, 683, 683, 682], remote GB/s ~ 171
+   rank 3: dispatch    287.4 us untraced,    288.6 us traced (+0.4%), E[k]=1.00, dst_counts=[2048, 683, 683, 682], remote GB/s ~ 172
+   auto num_sms would be 20; saved /root/DeepEP/experiments/observability-exploration/h100x4/E2-incast-victim-flows/results_fixedk/k1_ratio3.0_sms16.pt
+>> k 1 ratio 4.0
+   rank 0: dispatch    323.2 us untraced,    323.5 us traced (+0.1%), E[k]=1.00, dst_counts=[2341, 585, 585, 585], remote GB/s ~ 79
+   rank 1: dispatch    322.8 us untraced,    323.3 us traced (+0.2%), E[k]=1.00, dst_counts=[2341, 585, 585, 585], remote GB/s ~ 157
+   rank 2: dispatch    322.4 us untraced,    322.6 us traced (+0.0%), E[k]=1.00, dst_counts=[2341, 585, 585, 585], remote GB/s ~ 157
+   rank 3: dispatch    321.9 us untraced,    322.2 us traced (+0.1%), E[k]=1.00, dst_counts=[2341, 585, 585, 585], remote GB/s ~ 158
+   auto num_sms would be 20; saved /root/DeepEP/experiments/observability-exploration/h100x4/E2-incast-victim-flows/results_fixedk/k1_ratio4.0_sms16.pt
+>> k 2 ratio 1.0
+   rank 0: dispatch    339.9 us untraced,    340.2 us traced (+0.1%), E[k]=2.00, dst_counts=[2048, 2048, 2048, 2048], remote GB/s ~ 261
+   rank 1: dispatch    338.8 us untraced,    339.3 us traced (+0.1%), E[k]=2.00, dst_counts=[2048, 2048, 2048, 2048], remote GB/s ~ 262
+   rank 2: dispatch    338.6 us untraced,    339.1 us traced (+0.1%), E[k]=2.00, dst_counts=[2048, 2048, 2048, 2048], remote GB/s ~ 262
+   rank 3: dispatch    338.1 us untraced,    338.5 us traced (+0.1%), E[k]=2.00, dst_counts=[2048, 2048, 2048, 2048], remote GB/s ~ 263
+   auto num_sms would be 20; saved /root/DeepEP/experiments/observability-exploration/h100x4/E2-incast-victim-flows/results_fixedk/k2_ratio1.0_sms16.pt
+>> k 2 ratio 1.5
+   rank 0: dispatch    404.9 us untraced,    405.7 us traced (+0.2%), E[k]=2.00, dst_counts=[2731, 1821, 1820, 1820], remote GB/s ~ 195
+   rank 1: dispatch    403.6 us untraced,    404.7 us traced (+0.3%), E[k]=2.00, dst_counts=[2731, 1821, 1820, 1820], remote GB/s ~ 228
+   rank 2: dispatch    404.1 us untraced,    405.0 us traced (+0.2%), E[k]=2.00, dst_counts=[2731, 1821, 1820, 1820], remote GB/s ~ 228
+   rank 3: dispatch    403.6 us untraced,    404.5 us traced (+0.2%), E[k]=2.00, dst_counts=[2731, 1821, 1820, 1820], remote GB/s ~ 228
+   auto num_sms would be 20; saved /root/DeepEP/experiments/observability-exploration/h100x4/E2-incast-victim-flows/results_fixedk/k2_ratio1.5_sms16.pt
+>> k 2 ratio 2.0
+   rank 0: dispatch    466.4 us untraced,    468.6 us traced (+0.5%), E[k]=2.00, dst_counts=[3277, 1639, 1638, 1638], remote GB/s ~ 152
+   rank 1: dispatch    465.8 us untraced,    468.1 us traced (+0.5%), E[k]=2.00, dst_counts=[3277, 1639, 1638, 1638], remote GB/s ~ 203
+   rank 2: dispatch    465.4 us untraced,    468.0 us traced (+0.5%), E[k]=2.00, dst_counts=[3277, 1639, 1638, 1638], remote GB/s ~ 204
+   rank 3: dispatch    465.0 us untraced,    467.4 us traced (+0.5%), E[k]=2.00, dst_counts=[3277, 1639, 1638, 1638], remote GB/s ~ 204
+   auto num_sms would be 20; saved /root/DeepEP/experiments/observability-exploration/h100x4/E2-incast-victim-flows/results_fixedk/k2_ratio2.0_sms16.pt
+>> k 2 ratio 3.0
+   rank 0: dispatch    555.8 us untraced,    557.1 us traced (+0.2%), E[k]=2.00, dst_counts=[4096, 1366, 1365, 1365], remote GB/s ~ 107
+   rank 1: dispatch    555.1 us untraced,    556.4 us traced (+0.2%), E[k]=2.00, dst_counts=[4096, 1366, 1365, 1365], remote GB/s ~ 178
+   rank 2: dispatch    554.8 us untraced,    556.0 us traced (+0.2%), E[k]=2.00, dst_counts=[4096, 1366, 1365, 1365], remote GB/s ~ 178
+   rank 3: dispatch    554.3 us untraced,    555.6 us traced (+0.2%), E[k]=2.00, dst_counts=[4096, 1366, 1365, 1365], remote GB/s ~ 178
+   auto num_sms would be 20; saved /root/DeepEP/experiments/observability-exploration/h100x4/E2-incast-victim-flows/results_fixedk/k2_ratio3.0_sms16.pt

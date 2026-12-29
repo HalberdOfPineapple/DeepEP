@@ -272,6 +272,7 @@ dispatch_impl(
                     psum = ptx::exchange(sum, 31);
                 }
             };
+
             if (warp_idx == 0) {
                 // Inclusive prefix sum
                 do_psum(rank_count, psum_num_recv_tokens_per_scaleup_rank, kNumRanks, 0);
@@ -383,10 +384,11 @@ dispatch_impl(
                     // Only the lane with the highest lane index among those sharing the same stored_dst_rank_idx will perform the atomic add
                     // Q: is stored_dst_slot_idx now updated? 
                     // A: Yes, the atomicAdd returns the old value stored at the provided address (`workspace_layout.get_scaleup_atomic_sender_counter() + stored_dst_rank_idx`)
-                    
+
                     // Remember this operation is only executed by one lane per warp while all warps need a slot index for the corresponding area in the target ranks' recv buffer
                     // thus this operation returns the current slot pointer and increments it atomically, ensuring all warps getting different slot indices
                     stored_dst_slot_idx = atomicAdd(workspace_layout.get_scaleup_atomic_sender_counter() + stored_dst_rank_idx, 1);
+
                 if (lane_idx < kNumTopk) {
                     // Keep the global slot index for combine
                     const auto value = stored_dst_slot_idx >= 0 ?

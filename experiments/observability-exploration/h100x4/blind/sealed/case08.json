@@ -1,0 +1,17 @@
+{
+ "case": "case08",
+ "kind": "gpu_skew",
+ "desc": "rank 3 runs a 400 us spin kernel on its stream before each traced dispatch",
+ "flags": [
+  "--skew-rank",
+  "3",
+  "--skew-us",
+  "400",
+  "--skew-mode",
+  "gpu"
+ ],
+ "external": null,
+ "override": null,
+ "wall_s": 15.37024736404419,
+ "time": "2026-10-14 16:11:04"
+}

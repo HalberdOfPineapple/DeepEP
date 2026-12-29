@@ -1,0 +1,13 @@
+{
+ "case": "case06",
+ "kind": "compute_neighbour",
+ "desc": "separate process on GPU 6 (rank 2) running 2048^3 GEMMs during the whole run",
+ "flags": [],
+ "external": [
+  "gemm",
+  6
+ ],
+ "override": null,
+ "wall_s": 17.12407112121582,
+ "time": "2026-10-14 16:10:19"
+}

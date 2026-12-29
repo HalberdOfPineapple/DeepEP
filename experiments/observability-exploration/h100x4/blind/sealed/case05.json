@@ -1,0 +1,10 @@
+{
+ "case": "case05",
+ "kind": "control",
+ "desc": "no perturbation",
+ "flags": [],
+ "external": null,
+ "override": null,
+ "wall_s": 15.407632827758789,
+ "time": "2026-10-14 16:09:53"
+}

@@ -1,0 +1,330 @@
+[rank5]:[E1021 04:28:12.003896451 ProcessGroupNCCL.cpp:2192] [PG ID 0 PG GUID 0(default_pg) Rank 5] Process group watchdog thread terminated with exception: CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+
+Exception raised from query at /__w/pytorch/pytorch/c10/cuda/CUDAEvent.h:111 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x79eeac15e60d in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0xc4f4 (0x79eed9f754f4 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libc10_cuda.so)
+frame #2: c10d::ProcessGroupNCCL::WorkNCCL::finishedGPUExecutionInternal() const + 0x6a (0x79ee1def619a in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #3: c10d::ProcessGroupNCCL::WorkNCCL::isCompleted() + 0x68 (0x79ee1df00178 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::ProcessGroupNCCL::Watchdog::runLoop() + 0xab0 (0x79ee1df0b990 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::ProcessGroupNCCL::Watchdog::run() + 0x157 (0x79ee1df0d707 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xdf0e6 (0x79eed9aea0e6 in /root/miniconda3/envs/deepep/bin/../lib/libstdc++.so.6)
+frame #7: <unknown function> + 0x9cb84 (0x79eedac20b84 in /lib/x86_64-linux-gnu/libc.so.6)
+frame #8: <unknown function> + 0x129ecc (0x79eedacadecc in /lib/x86_64-linux-gnu/libc.so.6)
+
+terminate called after throwing an instance of 'c10::DistBackendError'
+  what():  [PG ID 0 PG GUID 0(default_pg) Rank 5] Process group watchdog thread terminated with exception: CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+
+Exception raised from query at /__w/pytorch/pytorch/c10/cuda/CUDAEvent.h:111 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x79eeac15e60d in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0xc4f4 (0x79eed9f754f4 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libc10_cuda.so)
+frame #2: c10d::ProcessGroupNCCL::WorkNCCL::finishedGPUExecutionInternal() const + 0x6a (0x79ee1def619a in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #3: c10d::ProcessGroupNCCL::WorkNCCL::isCompleted() + 0x68 (0x79ee1df00178 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::ProcessGroupNCCL::Watchdog::runLoop() + 0xab0 (0x79ee1df0b990 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::ProcessGroupNCCL::Watchdog::run() + 0x157 (0x79ee1df0d707 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xdf0e6 (0x79eed9aea0e6 in /root/miniconda3/envs/deepep/bin/../lib/libstdc++.so.6)
+frame #7: <unknown function> + 0x9cb84 (0x79eedac20b84 in /lib/x86_64-linux-gnu/libc.so.6)
+frame #8: <unknown function> + 0x129ecc (0x79eedacadecc in /lib/x86_64-linux-gnu/libc.so.6)
+
+Exception raised from run at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:2198 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x79eeac15e60d in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x79eeac15f5e2 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x79eeac15f712 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: <unknown function> + 0x97f04a (0x79ee1d61a04a in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: <unknown function> + 0xdf0e6 (0x79eed9aea0e6 in /root/miniconda3/envs/deepep/bin/../lib/libstdc++.so.6)
+frame #5: <unknown function> + 0x9cb84 (0x79eedac20b84 in /lib/x86_64-linux-gnu/libc.so.6)
+frame #6: <unknown function> + 0x129ecc (0x79eedacadecc in /lib/x86_64-linux-gnu/libc.so.6)
+
+terminate called after throwing an instance of 'c10::AcceleratorError'
+terminate called after throwing an instance of 'c10::AcceleratorError'
+terminate called after throwing an instance of 'c10::AcceleratorError'
+  what():    what():  CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+The CUDA driver logged these messages, which may provide useful details:
+Sticky error detected
+Returning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) from cuCtxSynchronize_v2
+
+
+Exception raised from ~AllocationRef at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/symm_mem/CUDASymmetricMemory.cu:53 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x7384e195e60d in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0xc4f4 (0x73850ed624f4 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libc10_cuda.so)
+frame #2: <unknown function> + 0x132c6e3 (0x7384537c76e3 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #3: c10::intrusive_ptr<c10d::symmetric_memory::AllocationRef, c10::detail::intrusive_target_default_null_type<c10d::symmetric_memory::AllocationRef> >::reset_not_null_(c10d::symmetric_memory::AllocationRef*) + 0x7e (0x7384537cdcbe in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::symmetric_memory::CUDAPeerAllocInfo::~CUDAPeerAllocInfo() + 0x7d (0x7384537cdffd in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::symmetric_memory::CUDASymmetricMemory::~CUDASymmetricMemory() + 0x20 (0x7384537cd7e0 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xfe80f1 (0x73848349b0f1 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #7: <unknown function> + 0x4050f1 (0x7384828b80f1 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #8: <unknown function> + 0x405a8e (0x7384828b8a8e in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #9: <unknown function> + 0x24d27c (0x61f58f19327c in /root/miniconda3/envs/deepep/bin/python)
+frame #10: <unknown function> + 0x22fa77 (0x61f58f175a77 in /root/miniconda3/envs/deepep/bin/python)
+frame #11: <unknown function> + 0x22e7fa (0x61f58f1747fa in /root/miniconda3/envs/deepep/bin/python)
+frame #12: <unknown function> + 0x22e7f3 (0x61f58f1747f3 in /root/miniconda3/envs/deepep/bin/python)
+frame #13: <unknown function> + 0x246926 (0x61f58f18c926 in /root/miniconda3/envs/deepep/bin/python)
+frame #14: <unknown function> + 0x24d546 (0x61f58f193546 in /root/miniconda3/envs/deepep/bin/python)
+frame #15: <unknown function> + 0x1ec5db (0x61f58f1325db in /root/miniconda3/envs/deepep/bin/python)
+frame #16: <unknown function> + 0x270592 (0x61f58f1b6592 in /root/miniconda3/envs/deepep/bin/python)
+frame #17: <unknown function> + 0x2f35f1 (0x61f58f2395f1 in /root/miniconda3/envs/deepep/bin/python)
+frame #18: _PyEval_EvalFrameDefault + 0xc2f (0x61f58f14563f in /root/miniconda3/envs/deepep/bin/python)
+frame #19: PyEval_EvalCode + 0x9d (0x61f58f1fd5bd in /root/miniconda3/envs/deepep/bin/python)
+frame #20: <unknown function> + 0x2f339a (0x61f58f23939a in /root/miniconda3/envs/deepep/bin/python)
+frame #21: <unknown function> + 0x2edfc5 (0x61f58f233fc5 in /root/miniconda3/envs/deepep/bin/python)
+frame #22: PyRun_StringFlags + 0x62 (0x61f58f2300c2 in /root/miniconda3/envs/deepep/bin/python)
+frame #23: PyRun_SimpleStringFlags + 0x3c (0x61f58f22ff9c in /root/miniconda3/envs/deepep/bin/python)
+frame #24: Py_RunMain + 0x462 (0x61f58f22d282 in /root/miniconda3/envs/deepep/bin/python)
+frame #25: Py_BytesMain + 0x37 (0x61f58f1e56b7 in /root/miniconda3/envs/deepep/bin/python)
+frame #26: <unknown function> + 0x2a1ca (0x7385102bb1ca in /lib/x86_64-linux-gnu/libc.so.6)
+frame #27: __libc_start_main + 0x8b (0x7385102bb28b in /lib/x86_64-linux-gnu/libc.so.6)
+frame #28: _start + 0x2e (0x61f58f1e552e in /root/miniconda3/envs/deepep/bin/python)
+CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+The CUDA driver logged these messages, which may provide useful details:
+Sticky error detected
+Returning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) from cuCtxSynchronize_v2
+
+
+Exception raised from ~AllocationRef at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/symm_mem/CUDASymmetricMemory.cu:53 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x7642b0b5e60d in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0xc4f4 (0x7642de9a84f4 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libc10_cuda.so)
+frame #2: <unknown function> + 0x132c6e3 (0x7642229c76e3 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #3: c10::intrusive_ptr<c10d::symmetric_memory::AllocationRef, c10::detail::intrusive_target_default_null_type<c10d::symmetric_memory::AllocationRef> >::reset_not_null_(c10d::symmetric_memory::AllocationRef*) + 0x7e (0x7642229cdcbe in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::symmetric_memory::CUDAPeerAllocInfo::~CUDAPeerAllocInfo() + 0x7d (0x7642229cdffd in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::symmetric_memory::CUDASymmetricMemory::~CUDASymmetricMemory() + 0x20 (0x7642229cd7e0 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xfe80f1 (0x76425269b0f1 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #7: <unknown function> + 0x4050f1 (0x764251ab80f1 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #8: <unknown function> + 0x405a8e (0x764251ab8a8e in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #9: <unknown function> + 0x24d27c (0x5a3a65eae27c in /root/miniconda3/envs/deepep/bin/python)
+frame #10: <unknown function> + 0x22fa77 (0x5a3a65e90a77 in /root/miniconda3/envs/deepep/bin/python)
+frame #11: <unknown function> + 0x22e7fa (0x5a3a65e8f7fa in /root/miniconda3/envs/deepep/bin/python)
+frame #12: <unknown function> + 0x22e7f3 (0x5a3a65e8f7f3 in /root/miniconda3/envs/deepep/bin/python)
+frame #13: <unknown function> + 0x246926 (0x5a3a65ea7926 in /root/miniconda3/envs/deepep/bin/python)
+frame #14: <unknown function> + 0x24d546 (0x5a3a65eae546 in /root/miniconda3/envs/deepep/bin/python)
+frame #15: <unknown function> + 0x1ec5db (0x5a3a65e4d5db in /root/miniconda3/envs/deepep/bin/python)
+frame #16: <unknown function> + 0x270592 (0x5a3a65ed1592 in /root/miniconda3/envs/deepep/bin/python)
+frame #17: <unknown function> + 0x2f35f1 (0x5a3a65f545f1 in /root/miniconda3/envs/deepep/bin/python)
+frame #18: _PyEval_EvalFrameDefault + 0xc2f (0x5a3a65e6063f in /root/miniconda3/envs/deepep/bin/python)
+frame #19: PyEval_EvalCode + 0x9d (0x5a3a65f185bd in /root/miniconda3/envs/deepep/bin/python)
+frame #20: <unknown function> + 0x2f339a (0x5a3a65f5439a in /root/miniconda3/envs/deepep/bin/python)
+frame #21: <unknown function> + 0x2edfc5 (0x5a3a65f4efc5 in /root/miniconda3/envs/deepep/bin/python)
+frame #22: PyRun_StringFlags + 0x62 (0x5a3a65f4b0c2 in /root/miniconda3/envs/deepep/bin/python)
+frame #23: PyRun_SimpleStringFlags + 0x3c (0x5a3a65f4af9c in /root/miniconda3/envs/deepep/bin/python)
+frame #24: Py_RunMain + 0x462 (0x5a3a65f48282 in /root/miniconda3/envs/deepep/bin/python)
+frame #25: Py_BytesMain + 0x37 (0x5a3a65f006b7 in /root/miniconda3/envs/deepep/bin/python)
+frame #26: <unknown function> + 0x2a1ca (0x7642df5e11ca in /lib/x86_64-linux-gnu/libc.so.6)
+frame #27: __libc_start_main + 0x8b (0x7642df5e128b in /lib/x86_64-linux-gnu/libc.so.6)
+frame #28: _start + 0x2e (0x5a3a65f0052e in /root/miniconda3/envs/deepep/bin/python)
+
+
+  what():  CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+The CUDA driver logged these messages, which may provide useful details:
+Sticky error detected
+Returning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) from cuCtxSynchronize_v2
+
+
+Exception raised from ~AllocationRef at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/symm_mem/CUDASymmetricMemory.cu:53 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x794956f5e60d in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0xc4f4 (0x7949848ea4f4 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libc10_cuda.so)
+frame #2: <unknown function> + 0x132c6e3 (0x7948c8dc76e3 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #3: c10::intrusive_ptr<c10d::symmetric_memory::AllocationRef, c10::detail::intrusive_target_default_null_type<c10d::symmetric_memory::AllocationRef> >::reset_not_null_(c10d::symmetric_memory::AllocationRef*) + 0x7e (0x7948c8dcdcbe in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::symmetric_memory::CUDAPeerAllocInfo::~CUDAPeerAllocInfo() + 0x7d (0x7948c8dcdffd in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::symmetric_memory::CUDASymmetricMemory::~CUDASymmetricMemory() + 0x20 (0x7948c8dcd7e0 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xfe80f1 (0x7948f8a9b0f1 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #7: <unknown function> + 0x4050f1 (0x7948f7eb80f1 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #8: <unknown function> + 0x405a8e (0x7948f7eb8a8e in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #9: <unknown function> + 0x24d27c (0x5dda6c71627c in /root/miniconda3/envs/deepep/bin/python)
+frame #10: <unknown function> + 0x22fa77 (0x5dda6c6f8a77 in /root/miniconda3/envs/deepep/bin/python)
+frame #11: <unknown function> + 0x22e7fa (0x5dda6c6f77fa in /root/miniconda3/envs/deepep/bin/python)
+frame #12: <unknown function> + 0x22e7f3 (0x5dda6c6f77f3 in /root/miniconda3/envs/deepep/bin/python)
+frame #13: <unknown function> + 0x246926 (0x5dda6c70f926 in /root/miniconda3/envs/deepep/bin/python)
+frame #14: <unknown function> + 0x24d546 (0x5dda6c716546 in /root/miniconda3/envs/deepep/bin/python)
+frame #15: <unknown function> + 0x1ec5db (0x5dda6c6b55db in /root/miniconda3/envs/deepep/bin/python)
+frame #16: <unknown function> + 0x270592 (0x5dda6c739592 in /root/miniconda3/envs/deepep/bin/python)
+frame #17: <unknown function> + 0x2f35f1 (0x5dda6c7bc5f1 in /root/miniconda3/envs/deepep/bin/python)
+frame #18: _PyEval_EvalFrameDefault + 0xc2f (0x5dda6c6c863f in /root/miniconda3/envs/deepep/bin/python)
+frame #19: PyEval_EvalCode + 0x9d (0x5dda6c7805bd in /root/miniconda3/envs/deepep/bin/python)
+frame #20: <unknown function> + 0x2f339a (0x5dda6c7bc39a in /root/miniconda3/envs/deepep/bin/python)
+frame #21: <unknown function> + 0x2edfc5 (0x5dda6c7b6fc5 in /root/miniconda3/envs/deepep/bin/python)
+frame #22: PyRun_StringFlags + 0x62 (0x5dda6c7b30c2 in /root/miniconda3/envs/deepep/bin/python)
+frame #23: PyRun_SimpleStringFlags + 0x3c (0x5dda6c7b2f9c in /root/miniconda3/envs/deepep/bin/python)
+frame #24: Py_RunMain + 0x462 (0x5dda6c7b0282 in /root/miniconda3/envs/deepep/bin/python)
+frame #25: Py_BytesMain + 0x37 (0x5dda6c7686b7 in /root/miniconda3/envs/deepep/bin/python)
+frame #26: <unknown function> + 0x2a1ca (0x794985a041ca in /lib/x86_64-linux-gnu/libc.so.6)
+frame #27: __libc_start_main + 0x8b (0x794985a0428b in /lib/x86_64-linux-gnu/libc.so.6)
+frame #28: _start + 0x2e (0x5dda6c76852e in /root/miniconda3/envs/deepep/bin/python)
+
+terminate called after throwing an instance of 'c10::AcceleratorError'
+[rank7]:[E1021 04:28:12.012441097 ProcessGroupNCCL.cpp:2192] [PG ID 0 PG GUID 0(default_pg) Rank 7] Process group watchdog thread terminated with exception: CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+
+Exception raised from query at /__w/pytorch/pytorch/c10/cuda/CUDAEvent.h:111 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x78e36575e60d in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0xc4f4 (0x78e3935664f4 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libc10_cuda.so)
+frame #2: c10d::ProcessGroupNCCL::WorkNCCL::finishedGPUExecutionInternal() const + 0x6a (0x78e2d74f619a in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #3: c10d::ProcessGroupNCCL::WorkNCCL::isCompleted() + 0x68 (0x78e2d7500178 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::ProcessGroupNCCL::Watchdog::runLoop() + 0xab0 (0x78e2d750b990 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::ProcessGroupNCCL::Watchdog::run() + 0x157 (0x78e2d750d707 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xdf0e6 (0x78e3930ea0e6 in /root/miniconda3/envs/deepep/bin/../lib/libstdc++.so.6)
+frame #7: <unknown function> + 0x9cb84 (0x78e394211b84 in /lib/x86_64-linux-gnu/libc.so.6)
+frame #8: <unknown function> + 0x129ecc (0x78e39429eecc in /lib/x86_64-linux-gnu/libc.so.6)
+
+terminate called recursively
+terminate called after throwing an instance of 'c10::AcceleratorError'
+[rank0]:[E1021 04:28:12.037141506 ProcessGroupNCCL.cpp:2192] [PG ID 0 PG GUID 0(default_pg) Rank 0] Process group watchdog thread terminated with exception: CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+
+Exception raised from query at /__w/pytorch/pytorch/c10/cuda/CUDAEvent.h:111 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x7e502135e60d in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0xc4f4 (0x7e504e7444f4 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libc10_cuda.so)
+frame #2: c10d::ProcessGroupNCCL::WorkNCCL::finishedGPUExecutionInternal() const + 0x6a (0x7e4f930f619a in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #3: c10d::ProcessGroupNCCL::WorkNCCL::isCompleted() + 0x68 (0x7e4f93100178 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::ProcessGroupNCCL::Watchdog::runLoop() + 0xab0 (0x7e4f9310b990 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::ProcessGroupNCCL::Watchdog::run() + 0x157 (0x7e4f9310d707 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xdf0e6 (0x7e504ecea0e6 in /root/miniconda3/envs/deepep/bin/../lib/libstdc++.so.6)
+frame #7: <unknown function> + 0x9cb84 (0x7e504fcdfb84 in /lib/x86_64-linux-gnu/libc.so.6)
+frame #8: <unknown function> + 0x129ecc (0x7e504fd6cecc in /lib/x86_64-linux-gnu/libc.so.6)
+
+terminate called after throwing an instance of 'c10::DistBackendError'
+  what():  CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+The CUDA driver logged these messages, which may provide useful details:
+Sticky error detected
+Returning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) from cuCtxSynchronize_v2
+
+
+Exception raised from ~AllocationRef at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/symm_mem/CUDASymmetricMemory.cu:53 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x7d9f67b5e60d in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0xc4f4 (0x7d9f959514f4 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libc10_cuda.so)
+frame #2: <unknown function> + 0x132c6e3 (0x7d9ed99c76e3 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #3: c10::intrusive_ptr<c10d::symmetric_memory::AllocationRef, c10::detail::intrusive_target_default_null_type<c10d::symmetric_memory::AllocationRef> >::reset_not_null_(c10d::symmetric_memory::AllocationRef*) + 0x7e (0x7d9ed99cdcbe in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::symmetric_memory::CUDAPeerAllocInfo::~CUDAPeerAllocInfo() + 0x7d (0x7d9ed99cdffd in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::symmetric_memory::CUDASymmetricMemory::~CUDASymmetricMemory() + 0x20 (0x7d9ed99cd7e0 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xfe80f1 (0x7d9f0969b0f1 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #7: <unknown function> + 0x4050f1 (0x7d9f08ab80f1 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #8: <unknown function> + 0x405a8e (0x7d9f08ab8a8e in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #9: <unknown function> + 0x24d27c (0x648d6e27327c in /root/miniconda3/envs/deepep/bin/python)
+frame #10: <unknown function> + 0x22fa77 (0x648d6e255a77 in /root/miniconda3/envs/deepep/bin/python)
+frame #11: <unknown function> + 0x22e7fa (0x648d6e2547fa in /root/miniconda3/envs/deepep/bin/python)
+frame #12: <unknown function> + 0x22e7f3 (0x648d6e2547f3 in /root/miniconda3/envs/deepep/bin/python)
+frame #13: <unknown function> + 0x246926 (0x648d6e26c926 in /root/miniconda3/envs/deepep/bin/python)
+frame #14: <unknown function> + 0x24d546 (0x648d6e273546 in /root/miniconda3/envs/deepep/bin/python)
+frame #15: <unknown function> + 0x1ec5db (0x648d6e2125db in /root/miniconda3/envs/deepep/bin/python)
+frame #16: <unknown function> + 0x270592 (0x648d6e296592 in /root/miniconda3/envs/deepep/bin/python)
+frame #17: <unknown function> + 0x2f35f1 (0x648d6e3195f1 in /root/miniconda3/envs/deepep/bin/python)
+frame #18: _PyEval_EvalFrameDefault + 0xc2f (0x648d6e22563f in /root/miniconda3/envs/deepep/bin/python)
+frame #19: PyEval_EvalCode + 0x9d (0x648d6e2dd5bd in /root/miniconda3/envs/deepep/bin/python)
+frame #20: <unknown function> + 0x2f339a (0x648d6e31939a in /root/miniconda3/envs/deepep/bin/python)
+frame #21: <unknown function> + 0x2edfc5 (0x648d6e313fc5 in /root/miniconda3/envs/deepep/bin/python)
+frame #22: PyRun_StringFlags + 0x62 (0x648d6e3100c2 in /root/miniconda3/envs/deepep/bin/python)
+frame #23: PyRun_SimpleStringFlags + 0x3c (0x648d6e30ff9c in /root/miniconda3/envs/deepep/bin/python)
+frame #24: Py_RunMain + 0x462 (0x648d6e30d282 in /root/miniconda3/envs/deepep/bin/python)
+frame #25: Py_BytesMain + 0x37 (0x648d6e2c56b7 in /root/miniconda3/envs/deepep/bin/python)
+frame #26: <unknown function> + 0x2a1ca (0x7d9f9658a1ca in /lib/x86_64-linux-gnu/libc.so.6)
+frame #27: __libc_start_main + 0x8b (0x7d9f9658a28b in /lib/x86_64-linux-gnu/libc.so.6)
+frame #28: _start + 0x2e (0x648d6e2c552e in /root/miniconda3/envs/deepep/bin/python)
+
+  what():  [PG ID 0 PG GUID 0(default_pg) Rank 0] Process group watchdog thread terminated with exception: CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+
+Exception raised from query at /__w/pytorch/pytorch/c10/cuda/CUDAEvent.h:111 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x7e502135e60d in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0xc4f4 (0x7e504e7444f4 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libc10_cuda.so)
+frame #2: c10d::ProcessGroupNCCL::WorkNCCL::finishedGPUExecutionInternal() const + 0x6a (0x7e4f930f619a in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #3: c10d::ProcessGroupNCCL::WorkNCCL::isCompleted() + 0x68 (0x7e4f93100178 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::ProcessGroupNCCL::Watchdog::runLoop() + 0xab0 (0x7e4f9310b990 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::ProcessGroupNCCL::Watchdog::run() + 0x157 (0x7e4f9310d707 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xdf0e6 (0x7e504ecea0e6 in /root/miniconda3/envs/deepep/bin/../lib/libstdc++.so.6)
+frame #7: <unknown function> + 0x9cb84 (0x7e504fcdfb84 in /lib/x86_64-linux-gnu/libc.so.6)
+frame #8: <unknown function> + 0x129ecc (0x7e504fd6cecc in /lib/x86_64-linux-gnu/libc.so.6)
+
+Exception raised from run at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:2198 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x7e502135e60d in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x7e502135f5e2 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: c10::DistBackendError::DistBackendError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x72 (0x7e502135f712 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #3: <unknown function> + 0x97f04a (0x7e4f9281a04a in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: <unknown function> + 0xdf0e6 (0x7e504ecea0e6 in /root/miniconda3/envs/deepep/bin/../lib/libstdc++.so.6)
+frame #5: <unknown function> + 0x9cb84 (0x7e504fcdfb84 in /lib/x86_64-linux-gnu/libc.so.6)
+frame #6: <unknown function> + 0x129ecc (0x7e504fd6cecc in /lib/x86_64-linux-gnu/libc.so.6)
+
+terminate called after throwing an instance of 'c10::AcceleratorError'
+  what():  CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+The CUDA driver logged these messages, which may provide useful details:
+Sticky error detected
+Returning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) from cuCtxSynchronize_v2
+
+
+Exception raised from ~AllocationRef at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/symm_mem/CUDASymmetricMemory.cu:53 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x75f8add5e60d in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0xc4f4 (0x75f8dbbc04f4 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libc10_cuda.so)
+frame #2: <unknown function> + 0x132c6e3 (0x75f81fbc76e3 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #3: c10::intrusive_ptr<c10d::symmetric_memory::AllocationRef, c10::detail::intrusive_target_default_null_type<c10d::symmetric_memory::AllocationRef> >::reset_not_null_(c10d::symmetric_memory::AllocationRef*) + 0x7e (0x75f81fbcdcbe in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: c10d::symmetric_memory::CUDAPeerAllocInfo::~CUDAPeerAllocInfo() + 0x7d (0x75f81fbcdffd in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: c10d::symmetric_memory::CUDASymmetricMemory::~CUDASymmetricMemory() + 0x20 (0x75f81fbcd7e0 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xfe80f1 (0x75f84f89b0f1 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #7: <unknown function> + 0x4050f1 (0x75f84ecb80f1 in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #8: <unknown function> + 0x405a8e (0x75f84ecb8a8e in /root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #9: <unknown function> + 0x24d27c (0x5cc4189d227c in /root/miniconda3/envs/deepep/bin/python)
+frame #10: <unknown function> + 0x22fa77 (0x5cc4189b4a77 in /root/miniconda3/envs/deepep/bin/python)
+frame #11: <unknown function> + 0x22e7fa (0x5cc4189b37fa in /root/miniconda3/envs/deepep/bin/python)
+frame #12: <unknown function> + 0x22e7f3 (0x5cc4189b37f3 in /root/miniconda3/envs/deepep/bin/python)
+frame #13: <unknown function> + 0x246926 (0x5cc4189cb926 in /root/miniconda3/envs/deepep/bin/python)
+frame #14: <unknown function> + 0x24d546 (0x5cc4189d2546 in /root/miniconda3/envs/deepep/bin/python)
+frame #15: <unknown function> + 0x1ec5db (0x5cc4189715db in /root/miniconda3/envs/deepep/bin/python)
+frame #16: <unknown function> + 0x270592 (0x5cc4189f5592 in /root/miniconda3/envs/deepep/bin/python)
+frame #17: <unknown function> + 0x2f35f1 (0x5cc418a785f1 in /root/miniconda3/envs/deepep/bin/python)
+frame #18: _PyEval_EvalFrameDefault + 0xc2f (0x5cc41898463f in /root/miniconda3/envs/deepep/bin/python)
+frame #19: PyEval_EvalCode + 0x9d (0x5cc418a3c5bd in /root/miniconda3/envs/deepep/bin/python)
+frame #20: <unknown function> + 0x2f339a (0x5cc418a7839a in /root/miniconda3/envs/deepep/bin/python)
+frame #21: <unknown function> + 0x2edfc5 (0x5cc418a72fc5 in /root/miniconda3/envs/deepep/bin/python)
+frame #22: PyRun_StringFlags + 0x62 (0x5cc418a6f0c2 in /root/miniconda3/envs/deepep/bin/python)
+frame #23: PyRun_SimpleStringFlags + 0x3c (0x5cc418a6ef9c in /root/miniconda3/envs/deepep/bin/python)
+frame #24: Py_RunMain + 0x462 (0x5cc418a6c282 in /root/miniconda3/envs/deepep/bin/python)
+frame #25: Py_BytesMain + 0x37 (0x5cc418a246b7 in /root/miniconda3/envs/deepep/bin/python)
+frame #26: <unknown function> + 0x2a1ca (0x75f8dc7f91ca in /lib/x86_64-linux-gnu/libc.so.6)
+frame #27: __libc_start_main + 0x8b (0x75f8dc7f928b in /lib/x86_64-linux-gnu/libc.so.6)
+frame #28: _start + 0x2e (0x5cc418a2452e in /root/miniconda3/envs/deepep/bin/python)
+
+W1021 04:28:13.379000 2578544 site-packages/torch/multiprocessing/spawn.py:165] Terminating process 2578612 via signal SIGTERM
+W1021 04:28:13.379000 2578544 site-packages/torch/multiprocessing/spawn.py:165] Terminating process 2578613 via signal SIGTERM
+W1021 04:28:13.379000 2578544 site-packages/torch/multiprocessing/spawn.py:165] Terminating process 2578614 via signal SIGTERM
+W1021 04:28:13.379000 2578544 site-packages/torch/multiprocessing/spawn.py:165] Terminating process 2578615 via signal SIGTERM
+W1021 04:28:13.379000 2578544 site-packages/torch/multiprocessing/spawn.py:165] Terminating process 2578616 via signal SIGTERM
+W1021 04:28:13.379000 2578544 site-packages/torch/multiprocessing/spawn.py:165] Terminating process 2578618 via signal SIGTERM
+W1021 04:28:13.379000 2578544 site-packages/torch/multiprocessing/spawn.py:165] Terminating process 2578619 via signal SIGTERM
+Traceback (most recent call last):
+  File "/root/DeepEP/experiments/observability-exploration/h100x8/E10-single-op-visibility/e10_run.py", line 188, in <module>
+    main()
+  File "/root/DeepEP/experiments/observability-exploration/h100x8/E10-single-op-visibility/e10_run.py", line 184, in main
+    mp.spawn(worker, args=(args.num_processes, args), nprocs=args.num_processes)
+  File "/root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/multiprocessing/spawn.py", line 340, in spawn
+    return start_processes(fn, args, nprocs, join, daemon, start_method="spawn")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/multiprocessing/spawn.py", line 296, in start_processes
+    while not context.join():
+              ^^^^^^^^^^^^^^
+  File "/root/miniconda3/envs/deepep/lib/python3.12/site-packages/torch/multiprocessing/spawn.py", line 208, in join
+    original_trace = pickle.load(fh)
+                     ^^^^^^^^^^^^^^^
+EOFError: Ran out of input
+exit=1

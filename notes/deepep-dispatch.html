@@ -179,6 +179,7 @@ table.lanes td.on { background: var(--nvl-soft); color: var(--ink); font-weight:
     <li><a href="#example">0 · Setup and running example</a></li>
     <li><a href="#map">1 · The path at a glance</a></li>
     <li><a href="#memory">1b · Memory map</a></li>
+    <li><a href="#symbols">1b · Symbols and token slot</a></li>
     <li><a href="#hbm-map">1b · HBM window map</a></li>
     <li><a href="#py">2 · Python: EPBuffer.dispatch</a></li>
     <li><a href="#host">3 · C++: EPBuffer::dispatch</a></li>
@@ -194,6 +195,7 @@ table.lanes td.on { background: var(--nvl-soft); color: var(--ink); font-weight:
     <li><a href="#copy">10 · Copy epilogue kernel</a></li>
     <li><a href="#handle">11 · What you get back</a></li>
     <li><a href="#variants">12 · Variants</a></li>
+    <li><a href="#modes">12b · Normal vs low-latency (V1)</a></li>
     <li><a href="#sf">13 · FP8 scale factors (sf)</a></li>
   </ol>
 </nav>
@@ -240,6 +242,7 @@ table.lanes td.on { background: var(--nvl-soft); color: var(--ink); font-weight:
     </tbody>
   </table></div>
   <p>Eight experts live on <b>five</b> ranks: 0, 1 (itself), 2, 5 and 6. Rank 5 holds three of them (165, 170 and 180), which are its local experts 5, 10 and 20. The counts, slots and row numbers below are made up for illustration, but every formula that produces them is the code's own.</p>
+  <div class="note"><b>"Normal" or "low-latency"?</b> Blog posts often say DeepEP has a normal mode and a low-latency mode. Those were the two kernel families of DeepEP V1. V2.5, traced here, merged them into one <code>EPBuffer.dispatch</code> and deleted the V1 code. <a href="#modes">§12b</a> explains the two V1 modes and which V2.5 options replace them. In short, this example (<code>do_cpu_sync=True</code>) plays the role of normal mode, and <code>do_cpu_sync=False</code> plays the role of low-latency mode.</div>
 </section>
 
 <!-- 1 -->
@@ -262,128 +265,223 @@ table.lanes td.on { background: var(--nvl-soft); color: var(--ink); font-weight:
   <h2>The big picture: what lives where</h2>
   <p class="sub">Before the line-by-line sections, this is the whole memory picture for one dispatch on one GPU (rank 5 as the receiver, rank 1 as the sender). Every buffer, counter and staging slot in the later sections fits into one of the boxes below.</p>
 
+
+  <h3 id="symbols">M.0 Symbols used in every memory diagram</h3>
+  <p>Each memory region on this page is written first as a <b>shape in these symbols</b>, then as the <b>value for the running example</b>. For example, the receive buffer is <code>[R][T_max] × B_tok = 8 × 4,096 × 14,464 B = 452 MiB</code>. If you change the configuration, change the symbols and recompute.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Symbol</th><th>Name in code</th><th>Value here</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>R</code></td><td><code>num_ranks</code>, <code>kNumRanks</code></td><td class="num">8</td><td>Ranks (GPUs) in the group</td></tr>
+      <tr><td><code>H</code>, <code>b</code></td><td><code>hidden</code>, <code>x.element_size()</code></td><td class="num">7,168, 2</td><td>Hidden size and bytes per element (2 for BF16, 1 for FP8)</td></tr>
+      <tr><td><code>K</code></td><td><code>num_topk</code>, <code>kNumTopk</code></td><td class="num">8</td><td>Experts chosen per token</td></tr>
+      <tr><td><code>E</code>, <code>E_loc</code></td><td><code>num_experts</code>, <code>kNumExpertsPerRank</code> = E / R</td><td class="num">256, 32</td><td>All experts, and experts on one rank</td></tr>
+      <tr><td><code>T</code>, <code>T_max</code></td><td><code>num_tokens</code>, <code>num_max_tokens_per_rank</code></td><td class="num">4,096, 4,096</td><td>Tokens this rank sends now, and the upper bound every rank agreed on</td></tr>
+      <tr><td><code>P</code></td><td><code>num_sf_packs</code>, <code>kNumSFPacks</code></td><td class="num">0</td><td>4-byte scale-factor packs per token (56 with FP8, §13)</td></tr>
+      <tr><td><code>A</code></td><td><code>expert_alignment</code></td><td class="num">128</td><td>Each local expert's row count is padded to a multiple of A</td></tr>
+      <tr><td><code>S</code>, <code>W_n</code>, <code>W_d</code></td><td><code>num_sms</code>, notify warps, dispatch warps per SM</td><td class="num">16, 4, 15</td><td>Grid and warp split of the dispatch kernel (§4)</td></tr>
+      <tr><td><code>N_recv</code>, <code>N_exp</code></td><td><code>num_recv_tokens</code>, <code>num_expanded_tokens</code></td><td class="num">21,655, 35,712</td><td>On rank 5: distinct tokens received, and rows of <code>recv_x</code> (sum of padded expert counts)</td></tr>
+      <tr><td><code>B_tok</code>, <code>B_comb</code></td><td><code>TokenLayout::get_num_bytes&lt;false&gt;()</code></td><td class="num">14,464, 14,400</td><td>Bytes of one dispatch slot and one combine slot (next figure)</td></tr>
+      <tr><td><code>R_max</code>, <code>E_max</code>, <code>C_max</code></td><td><code>kNumMaxRanks</code>, <code>kNumMaxExperts</code>, <code>kNumMaxChannels</code></td><td class="num">1,024, 2,048, 1,280</td><td>Compile-time maxima that size <code>EPSignals</code></td></tr>
+      <tr><td><code>align(x, a)</code></td><td><code>math::align</code></td><td></td><td>x rounded up to a multiple of a</td></tr>
+    </tbody>
+  </table></div>
+  <h4>One token slot: where B_tok comes from</h4>
+  <p>Every buffer row, every staging slot and every NVLink transfer of dispatch is made of this one unit. Its size is computed from the symbols by <code>TokenLayout</code> (<a class="ref" data-ref="deep_ep/include/deep_ep/layout/ep/token.cuh:10-41">token.cuh:10-41</a>):</p>
+  <figure class="fig">
+    <div class="scroll">
+<svg viewBox="0 0 900 318" role="img" aria-label="One dispatch token slot (TokenLayout): each field with its parameterized size and value; the HBM slot is B_tok bytes, the shared-memory staging slot adds a 32-byte mbarrier">
+<text x="20" y="18" class="t-md" style="font-weight:600">One dispatch token slot, TokenLayout(H·b, 4·P, K, with_metadata = true) (widths not to scale)</text>
+<rect x="20" y="32" width="250" height="64" style="fill:var(--nvl-soft);stroke:var(--nvl)"/>
+<text x="145.0" y="52" class="mono" font-size="10.5" text-anchor="middle" style="font-weight:600">hidden</text>
+<text x="145.0" y="69" class="mono" font-size="10" text-anchor="middle">align(H·b, 32)</text>
+<text x="145.0" y="86" class="mono" font-size="10" text-anchor="middle" style="fill:var(--muted)">= 14,336 B</text>
+<rect x="270" y="32" width="96" height="64" style="fill:var(--rdma-soft);stroke:var(--rdma);stroke-dasharray:4 3"/>
+<text x="318.0" y="52" class="mono" font-size="10.5" text-anchor="middle" style="font-weight:600">sf</text>
+<text x="318.0" y="69" class="mono" font-size="10" text-anchor="middle">align(4·P, 32)</text>
+<text x="318.0" y="86" class="mono" font-size="10" text-anchor="middle" style="fill:var(--muted)">= 0 B (BF16)</text>
+<rect x="366" y="32" width="80" height="64" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+<text x="406.0" y="52" class="mono" font-size="10.5" text-anchor="middle" style="font-weight:600">topk_idx</text>
+<text x="406.0" y="69" class="mono" font-size="10" text-anchor="middle">K × int32</text>
+<text x="406.0" y="86" class="mono" font-size="10" text-anchor="middle" style="fill:var(--muted)">= 32 B</text>
+<rect x="446" y="32" width="96" height="64" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+<text x="494.0" y="52" class="mono" font-size="10.5" text-anchor="middle" style="font-weight:600">topk_weights</text>
+<text x="494.0" y="69" class="mono" font-size="10" text-anchor="middle">K × f32</text>
+<text x="494.0" y="86" class="mono" font-size="10" text-anchor="middle" style="fill:var(--muted)">= 32 B</text>
+<rect x="542" y="32" width="62" height="64" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+<text x="573.0" y="52" class="mono" font-size="10.5" text-anchor="middle" style="font-weight:600">src_idx</text>
+<text x="573.0" y="69" class="mono" font-size="10" text-anchor="middle">int32</text>
+<text x="573.0" y="86" class="mono" font-size="10" text-anchor="middle" style="fill:var(--muted)">= 4 B</text>
+<rect x="604" y="32" width="72" height="64" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+<text x="640.0" y="52" class="mono" font-size="10.5" text-anchor="middle" style="font-weight:600">ll_idx</text>
+<text x="640.0" y="69" class="mono" font-size="10" text-anchor="middle">K × int32</text>
+<text x="640.0" y="86" class="mono" font-size="10" text-anchor="middle" style="fill:var(--muted)">= 32 B</text>
+<rect x="676" y="32" width="44" height="64" style="fill:var(--host-soft);stroke:var(--host)"/>
+<text x="698.0" y="52" class="mono" font-size="10.5" text-anchor="middle" style="font-weight:600">pad</text>
+<text x="698.0" y="69" class="mono" font-size="10" text-anchor="middle">to 32</text>
+<text x="698.0" y="86" class="mono" font-size="10" text-anchor="middle" style="fill:var(--muted)">28 B</text>
+<rect x="720" y="32" width="100" height="64" style="fill:var(--jit-soft);stroke:var(--jit)"/>
+<text x="770.0" y="52" class="mono" font-size="10.5" text-anchor="middle" style="font-weight:600">mbarrier</text>
+<text x="770.0" y="69" class="mono" font-size="10" text-anchor="middle">align(8, 32)</text>
+<text x="770.0" y="86" class="mono" font-size="10" text-anchor="middle" style="fill:var(--muted)">= 32 B</text>
+<path d="M367 100 V106 H719 V100" style="fill:none;stroke:var(--accent);stroke-width:1.3"/>
+<text x="543.0" y="120" class="mono" font-size="10.5" text-anchor="middle" style="fill:var(--accent)">metadata = align(4K + 4K + 4 + 4K, 32)</text>
+<text x="543.0" y="134" class="mono" font-size="10" text-anchor="middle" style="fill:var(--muted)">= align(100, 32) = 128 B</text>
+<path d="M21 146 V152 H719 V146" style="fill:none;stroke:var(--nvl);stroke-width:1.3"/>
+<text x="370.0" y="166" class="mono" font-size="10.5" text-anchor="middle" style="fill:var(--nvl)">B_tok = align(hidden + sf + metadata, 64) = align(14,336 + 0 + 128, 64) = 14,464 B</text>
+<text x="370.0" y="180" class="mono" font-size="10" text-anchor="middle" style="fill:var(--muted)">the slot in HBM: get_num_bytes&lt;false&gt;(), what one TMA store sends</text>
+<path d="M21 192 V198 H819 V192" style="fill:none;stroke:var(--jit);stroke-width:1.3"/>
+<text x="420.0" y="212" class="mono" font-size="10.5" text-anchor="middle" style="fill:var(--jit)">B_tok + align(sizeof(mbarrier), 32) = 14,464 + 32 = 14,496 B</text>
+<text x="420.0" y="226" class="mono" font-size="10" text-anchor="middle" style="fill:var(--muted)">the staging slot in shared memory: get_num_bytes&lt;true&gt;()</text>
+<text x="20" y="252" class="t-sm">FP8 (b = 1, P = 56): align(7,168, 32) + align(224, 32) + 128 = 7,520 → align(…, 64) = <tspan style="font-weight:600">B_tok = 7,552 B</tspan>, staging 7,584 B (§13).</text>
+<text x="20" y="270" class="t-sm">Combine slot, TokenLayout(H·2, 0, K, with_metadata = false): no src_idx and no ll_idx, so</text>
+<text x="20" y="288" class="t-sm"><tspan style="font-weight:600">B_comb = align(14,336 + align(8K, 32), 64) = 14,400 B</tspan>, staging slot 14,432 B.</text>
+<text x="20" y="306" class="t-sm mut">src_idx = rank × T_max + token (the "stamp"); ll_idx is the per-channel linked-list index, written only in hybrid mode. Source: token.cuh:10-81.</text>
+</svg>
+    </div>
+  </figure>
   <h3>M.1 One GPU's memory during dispatch</h3>
   <figure class="fig">
     <div class="scroll">
-    <svg viewBox="0 0 760 640" role="img" aria-label="Memory hierarchy of one GPU during dispatch: host pinned memory, SMs with shared memory, L2, HBM split into the NCCL symmetric window and PyTorch tensors, and NVLink peers">
-      <defs>
-        <marker id="mm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker>
-        <marker id="mm-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--nvl)"/></marker>
-      </defs>
-
-      <!-- host -->
-      <rect x="20" y="14" width="560" height="64" rx="6" style="fill:var(--accent-soft);stroke:var(--accent)"/>
-      <text x="32" y="34" class="t-md" style="font-weight:600">CPU host memory (pinned, cudaMallocHost … Mapped)</text>
-      <rect x="32" y="42" width="180" height="28" rx="3" style="fill:var(--surface);stroke:var(--accent)"/>
-      <text x="40" y="61" class="mono t-sm">host_workspace: EPSignals</text>
-      <text x="224" y="55" class="t-sm">15.1 MiB allocated, only 40 entries used:</text>
-      <text x="224" y="70" class="t-sm mut">8 token counts + 32 expert counts the CPU spins on</text>
-
-      <!-- GPU outline -->
-      <rect x="20" y="96" width="560" height="532" rx="8" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>
-      <text x="32" y="116" class="t-md" style="font-weight:600">GPU (rank 5): one H100</text>
-
-      <!-- SM 0 -->
-      <rect x="32" y="126" width="270" height="150" rx="5" style="fill:var(--surface);stroke:var(--line)"/>
-      <text x="42" y="144" class="t-sm" style="font-weight:600">SM 0 (CTA 0)</text>
-      <text x="42" y="160" class="t-sm mut">registers: per lane, e.g. one top-k entry</text>
-      <rect x="42" y="168" width="250" height="100" rx="3" style="fill:var(--bg);stroke:var(--line)"/>
-      <text x="50" y="184" class="t-sm" style="font-weight:600">shared memory (227 KB, private to this SM)</text>
-      <rect x="50" y="192" width="40" height="66" style="fill:var(--accent-soft);stroke:var(--accent)"/>
-      <text x="70" y="222" class="mono t-sm" text-anchor="middle">cnt</text><text x="70" y="236" class="mono t-sm" text-anchor="middle">1.5K</text>
-      <g style="fill:var(--nvl-soft);stroke:var(--nvl)">
-        <rect x="92" y="192" width="12" height="66"/><rect x="104" y="192" width="12" height="66"/><rect x="116" y="192" width="12" height="66"/><rect x="128" y="192" width="12" height="66"/><rect x="140" y="192" width="12" height="66"/><rect x="152" y="192" width="12" height="66"/><rect x="164" y="192" width="12" height="66"/><rect x="176" y="192" width="12" height="66"/><rect x="188" y="192" width="12" height="66"/><rect x="200" y="192" width="12" height="66"/><rect x="212" y="192" width="12" height="66"/><rect x="224" y="192" width="12" height="66"/><rect x="236" y="192" width="12" height="66"/><rect x="248" y="192" width="12" height="66"/><rect x="260" y="192" width="12" height="66"/>
-      </g>
-      <text x="182" y="272" class="t-sm mut" text-anchor="middle">15 token staging slots, 1 per dispatch warp</text>
-
-      <!-- SM 1-15 -->
-      <rect x="312" y="126" width="256" height="150" rx="5" style="fill:var(--surface);stroke:var(--line);stroke-dasharray:5 3"/>
-      <text x="322" y="144" class="t-sm" style="font-weight:600">SM 1 … SM 15</text>
-      <text x="322" y="164" class="t-sm">Identical layout: their own counters</text>
-      <text x="322" y="180" class="t-sm">and their own 15 staging slots.</text>
-      <text x="322" y="204" class="t-sm mut">No SM can see another SM's shared</text>
-      <text x="322" y="220" class="t-sm mut">memory, so anything that must be</text>
-      <text x="322" y="236" class="t-sm mut">combined across SMs goes through</text>
-      <text x="322" y="252" class="t-sm mut">global memory (HBM, via L2).</text>
-      <text x="322" y="268" class="t-sm mut">SMs 16 … 131 run other work.</text>
-
-      <!-- L2 -->
-      <rect x="32" y="288" width="536" height="30" rx="4" style="fill:var(--host-soft);stroke:var(--host)"/>
-      <text x="300" y="308" class="t-sm" text-anchor="middle">L2 cache: shared by all SMs. GPU-scope atomics (red_add, atomicAdd) resolve here</text>
-      <path d="M167 276 V288 M440 276 V288" style="stroke:var(--muted)"/>
-
-      <!-- HBM header -->
-      <text x="32" y="340" class="t-md" style="font-weight:600">HBM (80 GB)</text>
-
-      <!-- window -->
-      <rect x="32" y="348" width="300" height="270" rx="5" style="fill:var(--nvl-soft);stroke:var(--nvl);stroke-width:1.5"/>
-      <text x="42" y="366" class="t-sm" style="font-weight:600">NCCL symmetric window (ncclMemAlloc)</text>
-      <text x="42" y="381" class="t-sm mut">registered once; NVLink peers can map it</text>
-      <rect x="42" y="390" width="280" height="98" rx="3" style="fill:var(--surface);stroke:var(--host)"/>
-      <text x="50" y="406" class="mono t-sm" style="font-weight:600">workspace = EPSignals (16 MiB)</text>
-      <text x="50" y="422" class="mono t-sm">barrier_signals</text><text x="196" y="422" class="t-sm mut">peers add</text>
-      <text x="50" y="438" class="mono t-sm">notify_reduction</text><text x="196" y="438" class="t-sm mut">own SMs add</text>
-      <text x="50" y="454" class="mono t-sm">recv counts [8+256]</text><text x="196" y="454" class="t-sm mut">peers store</text>
-      <text x="50" y="470" class="mono t-sm">sender slot ctrs [8]</text><text x="196" y="470" class="t-sm mut">own warps add</text>
-      <text x="50" y="484" class="t-sm mut">(other fields: multi-node only)</text>
-      <rect x="42" y="494" width="280" height="96" rx="3" style="fill:var(--surface);stroke:var(--nvl)"/>
-      <text x="50" y="510" class="mono t-sm" style="font-weight:600">buffer: recv rows (452 MiB) → M.1b</text>
-      <g class="mono t-sm">
-        <rect x="50" y="516" width="264" height="12" style="fill:var(--nvl-soft)"/><text x="54" y="526">row 0: tokens from rank 0</text>
-        <rect x="50" y="530" width="264" height="12" style="fill:var(--nvl);opacity:.35"/><text x="54" y="540">row 1: tokens from rank 1</text>
-        <rect x="50" y="544" width="264" height="12" style="fill:var(--nvl-soft)"/><text x="54" y="554">… rows 2–7 (4,096 slots each)</text>
-      </g>
-      <text x="50" y="582" class="t-sm mut">written by senders, read by copy epilogue</text>
-      <rect x="42" y="596" width="280" height="16" rx="3" style="fill:var(--jit-soft);stroke:var(--jit)"/>
-      <text x="50" y="608" class="t-sm">LB region (0 B unless load balancing)</text>
-
-      <!-- torch -->
-      <rect x="342" y="348" width="226" height="270" rx="5" style="fill:var(--accent-soft);stroke:var(--accent)"/>
-      <text x="352" y="366" class="t-sm" style="font-weight:600">PyTorch tensors (caching allocator)</text>
-      <text x="352" y="381" class="t-sm mut">private to this GPU; normal lifetime</text>
-      <text x="352" y="404" class="t-sm" style="font-weight:600">Inputs (read by dispatch)</text>
-      <text x="352" y="420" class="mono t-sm">x, sf, topk_idx, topk_weights</text>
-      <text x="352" y="446" class="t-sm" style="font-weight:600">Handle tensors (kernel writes)</text>
-      <text x="352" y="462" class="mono t-sm">psum_…_per_scaleup_rank</text>
-      <text x="352" y="476" class="mono t-sm">psum_…_per_expert</text>
-      <text x="352" y="490" class="mono t-sm">dst_buffer_slot_idx</text>
-      <text x="352" y="504" class="mono t-sm">recv_src_metadata</text>
-      <text x="352" y="530" class="t-sm" style="font-weight:600">Outputs (copy epilogue writes)</text>
-      <text x="352" y="546" class="mono t-sm">recv_x  ≈ 488 MiB</text>
-      <text x="352" y="560" class="mono t-sm">recv_topk_weights, recv_sf</text>
-      <text x="352" y="590" class="t-sm mut">allocated per call by EPBuffer::</text>
-      <text x="352" y="604" class="t-sm mut">dispatch and its epilogue</text>
-
-      <!-- peers -->
-      <rect x="600" y="96" width="140" height="532" rx="8" style="fill:none;stroke:var(--nvl);stroke-dasharray:5 3"/>
-      <text x="670" y="116" class="t-md" text-anchor="middle" style="font-weight:600">Peer GPUs</text>
-      <text x="670" y="132" class="t-sm mut" text-anchor="middle">over NVLink</text>
-      <g class="mono t-sm">
-        <rect x="614" y="150" width="112" height="28" rx="3" style="fill:var(--surface);stroke:var(--nvl)"/><text x="670" y="168" text-anchor="middle">rank 0 window</text>
-        <rect x="614" y="186" width="112" height="28" rx="3" style="fill:var(--surface);stroke:var(--nvl);stroke-width:2"/><text x="670" y="204" text-anchor="middle">rank 1 window</text>
-        <rect x="614" y="222" width="112" height="28" rx="3" style="fill:var(--surface);stroke:var(--nvl)"/><text x="670" y="240" text-anchor="middle">rank 2 window</text>
-        <text x="670" y="268" text-anchor="middle">⋮</text>
-        <rect x="614" y="280" width="112" height="28" rx="3" style="fill:var(--surface);stroke:var(--nvl)"/><text x="670" y="298" text-anchor="middle">rank 7 window</text>
-      </g>
-      <text x="670" y="336" class="t-sm" text-anchor="middle">Each peer's window is</text>
-      <text x="670" y="352" class="t-sm" text-anchor="middle">mapped into this GPU's</text>
-      <text x="670" y="368" class="t-sm" text-anchor="middle">address space at</text>
-      <text x="670" y="384" class="t-sm" text-anchor="middle">registration time, so</text>
-      <text x="670" y="400" class="t-sm" text-anchor="middle">"write to peer" is a</text>
-      <text x="670" y="416" class="t-sm" text-anchor="middle">plain store / TMA store</text>
-      <text x="670" y="432" class="t-sm" text-anchor="middle">to a translated address</text>
-      <text x="670" y="448" class="t-sm mono" text-anchor="middle">(get_sym_ptr).</text>
-
-      <!-- arrows -->
-      <path d="M598 200 C 470 230, 360 470, 316 536" style="stroke:var(--nvl);stroke-width:2" fill="none" marker-end="url(#mm-n)"/>
-      <text x="470" y="236" class="t-sm" style="fill:var(--nvl)">rank 1 writes its tokens</text>
-      <text x="470" y="250" class="t-sm" style="fill:var(--nvl)">into row 1, and its counts</text>
-      <text x="470" y="264" class="t-sm" style="fill:var(--nvl)">into recv counts</text>
-      <path d="M100 140 V80" style="stroke:var(--accent);stroke-width:1.6" fill="none" marker-end="url(#mm-a)"/>
-      <text x="106" y="90" class="t-sm" style="fill:var(--accent)">phase H via PCIe</text>
-    </svg>
+    <svg viewBox="0 0 900 760" role="img" aria-label="Memory hierarchy of one GPU during dispatch, with every region given as a parameterized shape and its size: pinned host memory, per-SM shared memory, L2, the NCCL symmetric window (workspace and token buffer) and PyTorch tensors, plus NVLink peers">
+<defs><marker id="mm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker><marker id="mm-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--nvl)"/></marker></defs>
+<rect x="20" y="14" width="620" height="72" rx="6" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+<text x="32" y="34" class="t-md" style="font-weight:600">CPU host memory: pinned and mapped (cudaMallocHost, cudaHostAllocMapped)</text>
+<text x="32" y="54" class="mono t-sm">host_workspace: EPSignals, sizeof = 15,831,168 B (15.1 MiB) allocated</text>
+<text x="32" y="72" class="mono t-sm">used: scaleup_rank_expert_count[1][0 : R + E_loc] = int64 [8 + 32] = 320 B</text>
+<rect x="20" y="100" width="620" height="648" rx="8" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>
+<text x="32" y="120" class="t-md" style="font-weight:600">GPU (rank 5): one H100</text>
+<rect x="32" y="130" width="596" height="196" rx="5" style="fill:var(--surface);stroke:var(--line)"/>
+<text x="42" y="148" class="t-sm" style="font-weight:600">SM 0 (CTA 0). SMs 1 … 15 are identical; SMs 16 … 131 run other work.</text>
+<text x="42" y="166" class="t-sm" style="font-weight:600">Shared memory: 232,448 B per SM, private to the SM (drawn to scale)</text>
+<rect x="42" y="174" width="8" height="40" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+<rect x="50.0" y="174" width="35.9" height="40" style="fill:var(--nvl-soft);stroke:var(--nvl)"/>
+<rect x="84.3" y="174" width="1.6" height="40" style="fill:var(--host)"/>
+<text x="68.0" y="198" class="mono t-sm" text-anchor="middle">d0</text>
+<rect x="85.9" y="174" width="35.9" height="40" style="fill:var(--nvl-soft);stroke:var(--nvl)"/>
+<rect x="120.2" y="174" width="1.6" height="40" style="fill:var(--host)"/>
+<text x="103.9" y="198" class="mono t-sm" text-anchor="middle">d1</text>
+<rect x="121.8" y="174" width="35.9" height="40" style="fill:var(--nvl-soft);stroke:var(--nvl)"/>
+<rect x="156.2" y="174" width="1.6" height="40" style="fill:var(--host)"/>
+<text x="139.8" y="198" class="mono t-sm" text-anchor="middle">d2</text>
+<rect x="157.8" y="174" width="35.9" height="40" style="fill:var(--nvl-soft);stroke:var(--nvl)"/>
+<rect x="192.1" y="174" width="1.6" height="40" style="fill:var(--host)"/>
+<text x="175.7" y="198" class="mono t-sm" text-anchor="middle">d3</text>
+<rect x="193.7" y="174" width="35.9" height="40" style="fill:var(--nvl-soft);stroke:var(--nvl)"/>
+<rect x="228.0" y="174" width="1.6" height="40" style="fill:var(--host)"/>
+<text x="211.6" y="198" class="mono t-sm" text-anchor="middle">d4</text>
+<rect x="229.6" y="174" width="35.9" height="40" style="fill:var(--nvl-soft);stroke:var(--nvl)"/>
+<rect x="263.9" y="174" width="1.6" height="40" style="fill:var(--host)"/>
+<text x="247.6" y="198" class="mono t-sm" text-anchor="middle">d5</text>
+<rect x="265.5" y="174" width="35.9" height="40" style="fill:var(--nvl-soft);stroke:var(--nvl)"/>
+<rect x="299.8" y="174" width="1.6" height="40" style="fill:var(--host)"/>
+<text x="283.5" y="198" class="mono t-sm" text-anchor="middle">d6</text>
+<rect x="301.4" y="174" width="35.9" height="40" style="fill:var(--nvl-soft);stroke:var(--nvl)"/>
+<rect x="335.8" y="174" width="1.6" height="40" style="fill:var(--host)"/>
+<text x="319.4" y="198" class="mono t-sm" text-anchor="middle">d7</text>
+<rect x="337.4" y="174" width="35.9" height="40" style="fill:var(--nvl-soft);stroke:var(--nvl)"/>
+<rect x="371.7" y="174" width="1.6" height="40" style="fill:var(--host)"/>
+<text x="355.3" y="198" class="mono t-sm" text-anchor="middle">d8</text>
+<rect x="373.3" y="174" width="35.9" height="40" style="fill:var(--nvl-soft);stroke:var(--nvl)"/>
+<rect x="407.6" y="174" width="1.6" height="40" style="fill:var(--host)"/>
+<text x="391.2" y="198" class="mono t-sm" text-anchor="middle">d9</text>
+<rect x="409.2" y="174" width="35.9" height="40" style="fill:var(--nvl-soft);stroke:var(--nvl)"/>
+<rect x="443.5" y="174" width="1.6" height="40" style="fill:var(--host)"/>
+<text x="427.2" y="198" class="mono t-sm" text-anchor="middle">d10</text>
+<rect x="445.1" y="174" width="35.9" height="40" style="fill:var(--nvl-soft);stroke:var(--nvl)"/>
+<rect x="479.4" y="174" width="1.6" height="40" style="fill:var(--host)"/>
+<text x="463.1" y="198" class="mono t-sm" text-anchor="middle">d11</text>
+<rect x="481.0" y="174" width="35.9" height="40" style="fill:var(--nvl-soft);stroke:var(--nvl)"/>
+<rect x="515.4" y="174" width="1.6" height="40" style="fill:var(--host)"/>
+<text x="499.0" y="198" class="mono t-sm" text-anchor="middle">d12</text>
+<rect x="517.0" y="174" width="35.9" height="40" style="fill:var(--nvl-soft);stroke:var(--nvl)"/>
+<rect x="551.3" y="174" width="1.6" height="40" style="fill:var(--host)"/>
+<text x="534.9" y="198" class="mono t-sm" text-anchor="middle">d13</text>
+<rect x="552.9" y="174" width="35.9" height="40" style="fill:var(--nvl-soft);stroke:var(--nvl)"/>
+<rect x="587.2" y="174" width="1.6" height="40" style="fill:var(--host)"/>
+<text x="570.9" y="198" class="mono t-sm" text-anchor="middle">d14</text>
+<rect x="588.8" y="174" width="29.2" height="40" style="fill:var(--bg);stroke:var(--line)"/>
+<g class="mono t-sm">
+<text x="42" y="234" class="mono"><tspan style="fill:var(--accent);font-weight:600">counters</tspan> int32 [align(R + E, 128)] = 384 × 4 B = 1,536 B   (R + E = 264 used)</text>
+<text x="42" y="252" class="mono"><tspan style="fill:var(--nvl);font-weight:600">d0 … d14</tspan> W_d staging slots, one per dispatch warp: [token B_tok | mbarrier] each</text>
+<text x="42" y="270" class="mono">    = [14,464 | 32] = 14,496 B;  W_d = min((232,448 − 1,536) / 14,496, 32 − W_n) = 15</text>
+<text x="42" y="288" class="mono"><tspan style="fill:var(--muted);font-weight:600">free</tspan> 232,448 − 1,536 − 15 × 14,496 = 13,472 B</text>
+</g>
+<text x="42" y="312" class="t-sm mut">registers: per lane, e.g. one top-k entry, its destination rank and its slot index</text>
+<rect x="32" y="336" width="596" height="28" rx="4" style="fill:var(--host-soft);stroke:var(--host)"/>
+<text x="330" y="355" class="t-sm" text-anchor="middle">L2 cache, shared by all SMs: GPU-scope atomics (red_add, atomicAdd) are applied here</text>
+<text x="32" y="386" class="t-md" style="font-weight:600">HBM (80 GB)</text>
+<rect x="272" y="394" width="356" height="346" rx="5" style="fill:var(--nvl-soft);stroke:var(--nvl);stroke-width:1.5"/>
+<text x="282" y="412" class="t-sm" style="font-weight:600">NCCL symmetric window (ncclMemAlloc)</text>
+<rect x="282" y="420" width="336" height="128" rx="3" style="fill:var(--surface);stroke:var(--host)"/>
+<text x="290" y="436" class="mono t-sm" style="font-weight:600">workspace = EPSignals</text>
+<text x="290" y="452" class="mono t-sm">align(15,831,168 B, 2 MiB) = 16 MiB</text>
+<g class="mono" font-size="10.5">
+<text x="290" y="470" class="mono">barrier_signals {u64, int32[2]}</text><text x="610" y="470" text-anchor="end" style="fill:var(--muted)">peers add</text>
+<text x="290" y="487" class="mono">notify_reduction int64[R_max+E_max]</text><text x="610" y="487" text-anchor="end" style="fill:var(--muted)">own SMs add</text>
+<text x="290" y="504" class="mono">scaleup_rank_expert_count[1]</text><text x="610" y="504" text-anchor="end" style="fill:var(--muted)">peers store</text>
+<text x="290" y="521" class="mono">scaleup_atomic_sender_count</text><text x="610" y="521" text-anchor="end" style="fill:var(--muted)">own warps add</text>
+</g>
+<text x="290" y="540" class="t-sm mut">other fields: hybrid and load balancing only (M.1b)</text>
+<rect x="282" y="556" width="336" height="150" rx="3" style="fill:var(--surface);stroke:var(--nvl)"/>
+<text x="290" y="572" class="mono t-sm" style="font-weight:600">buffer = workspace + 16 MiB (dispatch view)</text>
+<text x="290" y="588" class="mono t-sm">recv: [R rows][T_max slots] × B_tok</text>
+<text x="290" y="604" class="mono t-sm">    = 8 × 4,096 × 14,464 B = 452 MiB</text>
+<g class="mono t-sm">
+<rect x="290" y="612" width="320" height="13" style="fill:var(--nvl-soft)"/><text x="294" y="622" class="mono">row 0: tokens from rank 0</text>
+<rect x="290" y="627" width="320" height="13" style="fill:var(--nvl);opacity:.35"/><text x="294" y="637" class="mono">row 1: tokens from rank 1</text>
+<rect x="290" y="642" width="320" height="13" style="fill:var(--nvl-soft)"/><text x="294" y="652" class="mono">rows 2 … R−1 (T_max slots each)</text>
+</g>
+<text x="290" y="676" class="mono t-sm">send: [is_nvlink ? 0 : 1][T_max] × B_tok = 0 B</text>
+<text x="290" y="696" class="t-sm mut">written by senders, read by the copy epilogue</text>
+<rect x="282" y="714" width="336" height="18" rx="3" style="fill:var(--jit-soft);stroke:var(--jit)"/>
+<text x="290" y="727" class="mono t-sm">LB region: num_lb_buffer_bytes = 0 B</text>
+<rect x="32" y="394" width="230" height="346" rx="5" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+<text x="40" y="412" class="t-sm" style="font-weight:600">PyTorch tensors (per call)</text>
+<g class="mono" font-size="10.5">
+<text x="40" y="436" style="font-size:11.5px;font-weight:600">Inputs (read by dispatch)</text>
+<text x="40" y="455" class="mono">x [T, H] bf16</text>
+<text x="40" y="474" class="mono" style="fill:var(--muted)">  = 4,096 × 14,336 B = 56 MiB</text>
+<text x="40" y="493" class="mono">topk_idx [T, K] int64</text>
+<text x="40" y="512" class="mono">topk_weights [T, K] f32</text>
+<text x="40" y="535" style="font-size:11.5px;font-weight:600">Handle tensors (kernel writes)</text>
+<text x="40" y="554" class="mono">psum per rank [R] i32</text>
+<text x="40" y="573" class="mono">psum per expert [E_loc+1] i32</text>
+<text x="40" y="592" class="mono">dst_buffer_slot_idx [T, K] i32</text>
+<text x="40" y="615" style="font-size:11.5px;font-weight:600">Outputs (copy epilogue)</text>
+<text x="40" y="634" class="mono">recv_x [N_exp, H] bf16</text>
+<text x="40" y="653" class="mono" style="fill:var(--muted)">  = 35,712 × 14,336 B = 488 MiB</text>
+<text x="40" y="672" class="mono">recv_topk_weights [N_exp] f32</text>
+<text x="40" y="691" class="mono">recv_src_metadata</text>
+<text x="40" y="710" class="mono" style="fill:var(--muted)">  [N_recv, K + 2] i32</text>
+</g>
+<rect x="656" y="100" width="224" height="648" rx="8" style="fill:none;stroke:var(--nvl);stroke-dasharray:5 3"/>
+<text x="768" y="120" class="t-md" text-anchor="middle" style="font-weight:600">Peer GPUs over NVLink</text>
+<g class="mono t-sm">
+<rect x="704" y="136" width="128" height="26" rx="3" style="fill:var(--surface);stroke:var(--nvl);stroke-width:1"/><text x="768" y="153" text-anchor="middle">rank 0 window</text>
+<rect x="704" y="170" width="128" height="26" rx="3" style="fill:var(--surface);stroke:var(--nvl);stroke-width:2"/><text x="768" y="187" text-anchor="middle">rank 1 window</text>
+<rect x="704" y="204" width="128" height="26" rx="3" style="fill:var(--surface);stroke:var(--nvl);stroke-width:1"/><text x="768" y="221" text-anchor="middle">rank 2 window</text>
+<rect x="704" y="256" width="128" height="26" rx="3" style="fill:var(--surface);stroke:var(--nvl);stroke-width:1"/><text x="768" y="273" text-anchor="middle">rank 7 window</text>
+<text x="768" y="248" text-anchor="middle">⋮</text>
+</g>
+<text x="768" y="306" class="t-sm" text-anchor="middle">Every window has the same</text>
+<text x="768" y="322" class="t-sm" text-anchor="middle">layout and size, so offset X</text>
+<text x="768" y="338" class="t-sm" text-anchor="middle">means the same field or slot</text>
+<text x="768" y="354" class="t-sm" text-anchor="middle">on every GPU. A peer's</text>
+<text x="768" y="370" class="t-sm" text-anchor="middle">window is mapped into this</text>
+<text x="768" y="386" class="t-sm" text-anchor="middle">GPU's address space, so</text>
+<text x="768" y="402" class="t-sm" text-anchor="middle">"write to peer" is a plain store</text>
+<text x="768" y="418" class="t-sm" text-anchor="middle">or TMA store to the address</text>
+<text x="768" y="434" class="t-sm" text-anchor="middle">that get_sym_ptr returns.</text>
+<path d="M702 183 C 650 200, 650 600, 612 634" style="stroke:var(--nvl);stroke-width:2" fill="none" marker-end="url(#mm-n)"/>
+<text x="668" y="560" class="t-sm" style="fill:var(--nvl)">rank 1 writes its tokens</text>
+<text x="668" y="576" class="t-sm" style="fill:var(--nvl)">into row 1 (B_tok each)</text>
+<text x="668" y="592" class="t-sm" style="fill:var(--nvl)">and its 1 + E_loc counts</text>
+<text x="668" y="608" class="t-sm" style="fill:var(--nvl)">into workspace</text>
+<path d="M612 130 V88" style="stroke:var(--accent);stroke-width:1.6" fill="none" marker-end="url(#mm-a)"/>
+<text x="604" y="122" class="t-sm" text-anchor="end" style="fill:var(--accent)">phase H writes 320 B over PCIe</text>
+</svg>
     </div>
-    <figcaption>Shared memory sizes are to scale only within each SM box. The NCCL window is allocated once in <code>EPBuffer(...)</code> (§5); the PyTorch tensors are allocated on every call (§3, §9); the host copy is allocated once next to the window.</figcaption>
+    <figcaption>The shared-memory bar is drawn to scale; the HBM boxes are not. Symbols are defined in M.0. The NCCL window is allocated once in <code>EPBuffer(...)</code> (§5); the PyTorch tensors are allocated on every call (§3, §9); the host copy is allocated once next to the window.</figcaption>
   </figure>
   <p>Four rules explain almost every design choice in the kernels:</p>
   <ol>
@@ -400,30 +498,61 @@ table.lanes td.on { background: var(--nvl-soft); color: var(--ink); font-weight:
   <div class="tbl"><table>
     <thead><tr><th>Name in code</th><th>What it is</th><th>Where</th></tr></thead>
     <tbody>
-      <tr><td><code>context-&gt;workspace</code><br>(kernel parameter <code>workspace</code>)</td><td><b>The start of the window.</b> The first 16 MiB hold one <code>EPSignals</code> struct: every counter and flag. No token data lives here.</td><td>window byte 0 (<a class="ref" data-ref="csrc/kernels/comm/context.cpp:202">context.cpp:202</a>)</td></tr>
+      <tr><td><code>context-&gt;workspace</code><br>(kernel parameter <code>workspace</code>)</td><td><b>The start of the window.</b> The first 16 MiB hold one <code>EPSignals</code> struct: every counter and flag. No token data lives here.</td><td>window byte 0 (<a class="ref" data-ref="csrc/kernels/comm/context.cpp:200">context.cpp:200</a>)</td></tr>
       <tr><td><code>num_workspace_bytes</code></td><td><code>align(sizeof(EPSignals) = 15,831,168, 2 MiB)</code> = <b>16 MiB</b></td><td><a class="ref" data-ref="csrc/buffers/ep.hpp:70-71">ep.hpp:70-71</a></td></tr>
       <tr><td><code>workspace_layout</code></td><td>A view (<code>EPWorkspaceLayout</code>) that interprets <code>workspace</code> as <code>EPSignals</code> and provides the accessors (<code>get_notify_reduction_workspace_ptr()</code>, …)</td><td>registers, in each kernel</td></tr>
-      <tr><td><code>context-&gt;buffer</code><br>(kernel parameter <code>buffer</code>)</td><td><b>The token area.</b> Dispatch and combine both lay their token slots out here.</td><td><code>workspace + 16 MiB</code> (<a class="ref" data-ref="csrc/kernels/comm/context.cpp:203">context.cpp:203</a>)</td></tr>
+      <tr><td><code>context-&gt;buffer</code><br>(kernel parameter <code>buffer</code>)</td><td><b>The token area.</b> Dispatch and combine both lay their token slots out here.</td><td><code>workspace + 16 MiB</code> (<a class="ref" data-ref="csrc/kernels/comm/context.cpp:201">context.cpp:201</a>)</td></tr>
       <tr><td><code>num_buffer_bytes</code></td><td>Size of the token area: the larger of the dispatch and combine layouts, rounded to 2 MiB. <b>452 MiB</b> in our run.</td><td><a class="ref" data-ref="csrc/buffers/ep.hpp:255-283">ep.hpp:255-283</a></td></tr>
       <tr><td><code>lb_storage</code></td><td>Optional region for redundant-expert weights and gradients; 0 B unless load balancing is configured</td><td><code>buffer + num_buffer_bytes</code></td></tr>
       <tr><td><code>host_workspace</code> / <code>mapped_host_workspace</code></td><td>A <i>second</i> <code>EPSignals</code> in pinned <b>host</b> memory (not in the window); 40 entries used</td><td>CPU RAM (§5)</td></tr>
+    </tbody>
+  </table></div>
+  <h4>Where the code puts <code>workspace</code>: four lines decide the whole layout</h4>
+  <div class="code-h"><span>csrc/buffers/ep.hpp and csrc/kernels/comm/context.cpp (trimmed)</span><span><a class="ref" data-ref="csrc/buffers/ep.hpp:70-86">ep.hpp:70-86</a> · <a class="ref" data-ref="csrc/kernels/comm/context.cpp:186-205">context.cpp:186-205</a></span></div>
+<pre><span class="c">// EPBuffer::EPBuffer (once per buffer)</span>
+num_workspace_bytes = align(sizeof(EPSignals), 2 MiB);                     <span class="c">// align(15,831,168, 2 MiB) = 16 MiB</span>   <span class="mk">1</span>
+context = Context(…, num_workspace_bytes,
+                  num_buffer_bytes + num_lb_buffer_bytes,                    <span class="c">// 452 MiB + 0</span>
+                  0 <span class="c">/* num_rdma_storage_bytes */</span>, …);
+<span class="c">// Context::Context</span>
+symmetric_memory = symmetric::alloc(num_workspace_bytes + num_gpu_buffer_bytes, 0, …);   <span class="c">// ONE ncclMemAlloc of 468 MiB</span>   <span class="mk">2</span>
+ncclCommWindowRegister(comm, raw_window_ptr, num_sym_bytes, &amp;window, …);     <span class="c">// collective: all ranks map each other's 468 MiB</span>
+ncclGetLsaDevicePointer(window, <b>0</b>, nvl_rank_idx, &amp;workspace);            <span class="c">// workspace = byte 0 of MY window</span>   <span class="mk">3</span>
+buffer = workspace + num_workspace_bytes;                                    <span class="c">// buffer    = byte 16 MiB</span>              <span class="mk">4</span>
+cudaMemset(workspace, 0, num_workspace_bytes);                               <span class="c">// all EPSignals start at 0</span>
+<span class="c">// back in EPBuffer::EPBuffer</span>
+workspace_as_EPSignals.barrier_signals → context-&gt;set_barrier_signals(…);
+lb_storage = from_blob(buffer, num_buffer_bytes + num_lb_buffer_bytes).narrow(0, num_buffer_bytes, num_lb_buffer_bytes);   <span class="c">// LB = after the 452 MiB</span></pre>
+  <ol class="anno">
+    <li>The workspace size is fixed by the struct, not by your shapes: <code>EPSignals</code> is sized for <code>R_max</code>, <code>E_max</code> and <code>C_max</code>.</li>
+    <li>There is no separate allocation for the workspace. Workspace, token buffer and LB region are <b>one</b> <code>ncclMemAlloc</code> on this GPU, registered as <b>one</b> NCCL window. The RDMA storage argument is 0, so no extra region exists.</li>
+    <li><code>workspace</code> is the pointer NCCL returns for <b>offset 0</b> of this rank's own window, through the NVLink (LSA) mapping. It addresses the same physical bytes as the <code>ncclMemAlloc</code> pointer, possibly through a different virtual address, and every kernel receives it as its <code>workspace</code> argument. Host code turns any address into a peer's address by the offset from <code>workspace</code> (<a class="ref" data-ref="csrc/kernels/comm/context.cpp:229">context.cpp:229</a>); kernels do the same with <code>gin.get_sym_ptr</code>.</li>
+    <li><code>buffer</code> is just <code>workspace + 16 MiB</code>. Dispatch and combine lay their token slots out from here; the bytes in front of it belong to <code>EPSignals</code>.</li>
+  </ol>
+  <div class="tbl"><table>
+    <thead><tr><th>Window offset (any rank)</th><th>Region</th><th>Shape and size</th><th>Used by in direct mode</th></tr></thead>
+    <tbody>
+      <tr><td class="num">0 … 15,831,167</td><td><code>workspace</code>: one <code>EPSignals</code></td><td><code>sizeof(EPSignals)</code> = 15,831,168 B</td><td>dispatch kernel (barrier, notify, slot counters); combine kernel (barrier only); copy and reduce epilogues: not at all</td></tr>
+      <tr><td class="num">15,831,168 … 16,777,215</td><td>padding</td><td>align(…, 2 MiB) − sizeof = 946,048 B</td><td>nobody</td></tr>
+      <tr><td class="num">16,777,216 … +452 MiB</td><td><code>buffer</code>: token area</td><td>max(dispatch layout, combine layout) = 452 MiB</td><td>dispatch: <code>[R][T_max] × B_tok</code>; combine: <code>[min(R, K)][T_max] × B_comb</code></td></tr>
+      <tr><td class="num">after that</td><td><code>lb_storage</code></td><td><code>num_lb_buffer_bytes</code> = 0 B here</td><td>load balancing only</td></tr>
     </tbody>
   </table></div>
 
   <figure class="fig">
     <div class="scroll">
     <svg viewBox="0 0 760 120" role="img" aria-label="The whole window: 16 MiB workspace, 452 MiB token buffer, optional LB region">
-      <text x="20" y="18" class="t-md" style="font-weight:600">Rank 5's window: 468 MiB in total (widths not to scale)</text>
+      <text x="20" y="18" class="t-md" style="font-weight:600">Rank 5's window = workspace + buffer + LB = 16 MiB + 452 MiB + 0 B = 468 MiB (widths not to scale)</text>
       <rect x="20" y="30" width="150" height="44" style="fill:var(--host-soft);stroke:var(--host);stroke-width:2"/>
       <rect x="170" y="30" width="500" height="44" style="fill:var(--nvl-soft);stroke:var(--nvl);stroke-width:2"/>
       <rect x="670" y="30" width="70" height="44" style="fill:var(--jit-soft);stroke:var(--jit);stroke-dasharray:4 3"/>
       <g class="mono t-sm">
-        <text x="95" y="50" text-anchor="middle" style="font-weight:600">workspace</text><text x="95" y="65" text-anchor="middle">EPSignals · 16 MiB</text>
-        <text x="420" y="50" text-anchor="middle" style="font-weight:600">buffer</text><text x="420" y="65" text-anchor="middle">token area · 452 MiB</text>
+        <text x="95" y="50" text-anchor="middle" style="font-weight:600">workspace</text><text x="95" y="65" text-anchor="middle">EPSignals → 16 MiB</text>
+        <text x="420" y="50" text-anchor="middle" style="font-weight:600">buffer</text><text x="420" y="65" text-anchor="middle">max(dispatch layout, combine layout) = 452 MiB</text>
         <text x="705" y="50" text-anchor="middle">LB</text><text x="705" y="65" text-anchor="middle">0 B</text>
       </g>
       <g class="mono t-sm mut">
-        <text x="20" y="92">+0</text><text x="170" y="92">+16 MiB (16,777,216)</text><text x="600" y="92" text-anchor="end">+468 MiB</text>
+        <text x="20" y="92">+0</text><text x="170" y="92">+align(sizeof(EPSignals), 2 MiB) = 16 MiB</text><text x="600" y="92" text-anchor="end">+468 MiB</text>
       </g>
       <text x="20" y="112" class="t-sm mut">Every rank has this exact layout, so "window offset X" means the same field or slot on every GPU.</text>
     </svg>
@@ -434,61 +563,69 @@ table.lanes td.on { background: var(--nvl-soft); color: var(--ink); font-weight:
   <p>Offsets below were taken with <code>offsetof</code> from the upstream headers. The struct is sized for the largest supported configuration (1,024 ranks, 2,048 experts, 1,280 channels), so most of it is unused in an 8-GPU run.</p>
   <figure class="fig">
     <div class="scroll">
-    <svg viewBox="0 0 760 470" role="img" aria-label="EPSignals field layout with byte offsets, sizes and which kernels use each field; scaleup_rank_expert_count expanded into send and receive halves">
-      <text x="20" y="18" class="t-md" style="font-weight:600">workspace = EPSignals (15,831,168 B, padded to 16 MiB)</text>
-      <g class="mono t-sm">
-        <text x="20" y="44" class="mut">offset</text><text x="120" y="44" class="mut">field</text><text x="430" y="44" class="mut">size</text><text x="540" y="44" class="mut">used by direct dispatch?</text>
-      </g>
-      <line x1="20" y1="50" x2="740" y2="50" style="stroke:var(--line)"/>
-
-      <g class="mono t-sm">
-        <rect x="110" y="56" width="310" height="24" rx="3" style="fill:var(--host-soft);stroke:var(--host)"/>
-        <text x="20" y="72">0</text><text x="118" y="72">barrier_signals</text><text x="430" y="72">64 B</text><text x="540" y="72" style="fill:var(--nvl)">yes: both barriers (§5, §8)</text>
-
-        <rect x="110" y="84" width="310" height="24" rx="3" style="fill:var(--accent-soft);stroke:var(--accent)"/>
-        <text x="20" y="100">64</text><text x="118" y="100">notify_reduction[3072]  i64</text><text x="430" y="100">24 KiB</text><text x="540" y="100" style="fill:var(--nvl)">yes: entries 0–263 (§6.2)</text>
-
-        <rect x="110" y="112" width="310" height="24" rx="3" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/>
-        <text x="20" y="128">24,640</text><text x="118" y="128">scaleup_rank_expert_count[2][3072]</text><text x="430" y="128">48 KiB</text><text x="540" y="128" style="fill:var(--nvl)">yes: receive half (below)</text>
-
-        <rect x="110" y="140" width="310" height="24" rx="3" style="fill:var(--accent-soft);stroke:var(--accent)"/>
-        <text x="20" y="156">73,792</text><text x="118" y="156">scaleup_atomic_sender_count[1024]</text><text x="430" y="156">4 KiB</text><text x="540" y="156" style="fill:var(--nvl)">yes: entries 0–7 (§7.2)</text>
-
-        <rect x="110" y="168" width="310" height="24" rx="3" style="fill:var(--bg);stroke:var(--line)"/>
-        <text x="20" y="184" class="mut">77,888</text><text x="118" y="184" class="mut">scaleout_rank_expert_count[2][3072]</text><text x="430" y="184" class="mut">24 KiB</text><text x="540" y="184" class="mut">no: hybrid only</text>
-
-        <rect x="110" y="196" width="310" height="24" rx="3" style="fill:var(--bg);stroke:var(--line)"/>
-        <text x="20" y="212" class="mut">102,464</text><text x="118" y="212" class="mut">scaleout_channel_signaled_tail[1280][1024]</text><text x="430" y="212" class="mut">10 MiB</text><text x="540" y="212" class="mut">no: hybrid only</text>
-
-        <rect x="110" y="224" width="310" height="24" rx="3" style="fill:var(--bg);stroke:var(--line)"/>
-        <text x="20" y="240" class="mut">10,588,224</text><text x="118" y="240" class="mut">channel_scaleup_tail[1280][1024]</text><text x="430" y="240" class="mut">5 MiB</text><text x="540" y="240" class="mut">no: hybrid only</text>
-
-        <rect x="110" y="252" width="310" height="24" rx="3" style="fill:var(--bg);stroke:var(--line)"/>
-        <text x="20" y="268" class="mut">15,831,104</text><text x="118" y="268" class="mut">lb_chunk_idx_counter</text><text x="430" y="268" class="mut">4 B</text><text x="540" y="268" class="mut">no: load balancing only</text>
-
-        <text x="20" y="296" class="mut">15,831,168 … 16 MiB: padding</text>
-      </g>
-
-      <text x="20" y="330" class="t-sm" style="font-weight:600">scaleup_rank_expert_count, expanded (int64 entries)</text>
-      <g class="mono t-sm">
-        <rect x="20" y="340" width="230" height="40" style="fill:var(--bg);stroke:var(--line)"/>
-        <text x="135" y="356" text-anchor="middle" class="mut">[0] "send" half @ 24,640</text>
-        <text x="135" y="372" text-anchor="middle" class="mut">RDMA staging only; unused here</text>
-        <rect x="250" y="340" width="70" height="40" style="fill:var(--accent-soft);stroke:var(--accent)"/>
-        <text x="285" y="356" text-anchor="middle">[1][0..7]</text><text x="285" y="372" text-anchor="middle">tokens</text>
-        <rect x="320" y="340" width="300" height="40" style="fill:var(--nvl-soft);stroke:var(--nvl)"/>
-        <text x="470" y="356" text-anchor="middle">[1][8 + 32·sender + local_expert]</text>
-        <text x="470" y="372" text-anchor="middle">8 senders × 32 experts</text>
-        <rect x="620" y="340" width="120" height="40" style="fill:var(--bg);stroke:var(--line)"/>
-        <text x="680" y="364" text-anchor="middle" class="mut">rest unused</text>
-      </g>
-      <g class="t-sm mut">
-        <text x="250" y="398">"receive" half starts @ 49,216: peers write here with put_value (§6.3); own SM 0 reads, decodes and zeroes (§6.4).</text>
-        <text x="250" y="414">Rank 5, slot "tokens from rank 1"   = workspace + 49,216 + 8·1          = +49,224</text>
-        <text x="250" y="430">Rank 5, slot "rank 1 → local expert 5" = workspace + 49,216 + 8·(8 + 32·1 + 5) = +49,576</text>
-      </g>
-      <text x="20" y="460" class="t-sm">Accessor names: <tspan class="mono">get_scaleup_rank_expert_count_ptr&lt;false&gt;()</tspan> returns half [1] (the receive half); <tspan class="mono">&lt;true&gt;</tspan> returns half [0] (<a class="ref" data-ref="deep_ep/include/deep_ep/layout/ep/workspace.cuh:62-80">workspace.cuh:62-80</a>).</text>
-    </svg>
+    <svg viewBox="0 0 900 480" role="img" aria-label="EPSignals field layout: each field as a parameterized shape, its byte size computed from the shape, its offset, and whether direct dispatch uses it; scaleup_rank_expert_count expanded into send and receive halves">
+<text x="20" y="18" class="t-md" style="font-weight:600">workspace = EPSignals: sizeof = 15,831,168 B, padded to align(…, 2 MiB) = 16 MiB</text>
+<text x="20" y="36" class="t-sm mut">Shapes use the compile-time maxima R_max = kNumMaxRanks = 1,024, E_max = kNumMaxExperts = 2,048, C_max = kNumMaxChannels = 1,280.</text>
+<text x="20" y="60" class="t-sm mut" style="font-weight:600">offset</text>
+<text x="112" y="60" class="t-sm mut" style="font-weight:600">field: element type [shape]</text>
+<text x="470" y="60" class="t-sm mut" style="font-weight:600">size = shape × element</text>
+<text x="720" y="60" class="t-sm mut" style="font-weight:600">used by direct dispatch</text>
+<line x1="20" y1="66" x2="880" y2="66" style="stroke:var(--line)"/>
+<rect x="106" y="74" width="356" height="24" rx="3" style="fill:var(--host-soft);stroke:var(--host)"/>
+<text x="20" y="90" class="mono t-sm">0</text>
+<text x="112" y="90" class="mono" font-size="10.5">barrier_signals: {u64 counter, int32 signals[2]}</text>
+<text x="470" y="90" class="mono t-sm">alignas(64) → 64 B</text>
+<text x="720" y="90" class="t-sm" style="fill:var(--nvl)">yes: both barriers (§8.1)</text>
+<rect x="106" y="102" width="356" height="24" rx="3" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+<text x="20" y="118" class="mono t-sm">64</text>
+<text x="112" y="118" class="mono" font-size="10.5">notify_reduction: int64 [R_max + E_max]</text>
+<text x="470" y="118" class="mono t-sm">3,072 × 8 = 24,576 B</text>
+<text x="720" y="118" class="t-sm" style="fill:var(--nvl)">yes: [0, R + E) = 264 (§6.2)</text>
+<rect x="106" y="130" width="356" height="24" rx="3" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+<text x="20" y="146" class="mono t-sm">24,640</text>
+<text x="112" y="146" class="mono" font-size="10.5">scaleup_rank_expert_count: int64 [2][R_max + E_max]</text>
+<text x="470" y="146" class="mono t-sm">2 × 3,072 × 8 = 49,152 B</text>
+<text x="720" y="146" class="t-sm" style="fill:var(--nvl)">yes: half [1], 264 entries</text>
+<rect x="106" y="158" width="356" height="24" rx="3" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+<text x="20" y="174" class="mono t-sm">73,792</text>
+<text x="112" y="174" class="mono" font-size="10.5">scaleup_atomic_sender_count: int32 [R_max]</text>
+<text x="470" y="174" class="mono t-sm">1,024 × 4 = 4,096 B</text>
+<text x="720" y="174" class="t-sm" style="fill:var(--nvl)">yes: [0, R) = 8 (§7.2)</text>
+<rect x="106" y="186" width="356" height="24" rx="3" style="fill:var(--bg);stroke:var(--line)"/>
+<text x="20" y="202" class="mono t-sm mut">77,888</text>
+<text x="112" y="202" class="mono mut" font-size="10.5">scaleout_rank_expert_count: int32 [2][R_max + E_max]</text>
+<text x="470" y="202" class="mono t-sm mut">2 × 3,072 × 4 = 24,576 B</text>
+<text x="720" y="202" class="t-sm mut">no: hybrid only</text>
+<rect x="106" y="214" width="356" height="24" rx="3" style="fill:var(--bg);stroke:var(--line)"/>
+<text x="20" y="230" class="mono t-sm mut">102,464</text>
+<text x="112" y="230" class="mono mut" font-size="10.5">scaleout_channel_signaled_tail: int64 [C_max][R_max]</text>
+<text x="470" y="230" class="mono t-sm mut">1,280 × 1,024 × 8 = 10 MiB</text>
+<text x="720" y="230" class="t-sm mut">no: hybrid only</text>
+<rect x="106" y="242" width="356" height="24" rx="3" style="fill:var(--bg);stroke:var(--line)"/>
+<text x="20" y="258" class="mono t-sm mut">10,588,224</text>
+<text x="112" y="258" class="mono mut" font-size="10.5">channel_scaleup_tail: int32 [C_max][R_max]</text>
+<text x="470" y="258" class="mono t-sm mut">1,280 × 1,024 × 4 = 5 MiB</text>
+<text x="720" y="258" class="t-sm mut">no: hybrid only</text>
+<rect x="106" y="270" width="356" height="24" rx="3" style="fill:var(--bg);stroke:var(--line)"/>
+<text x="20" y="286" class="mono t-sm mut">15,831,104</text>
+<text x="112" y="286" class="mono mut" font-size="10.5">lb_chunk_idx_counter: int32</text>
+<text x="470" y="286" class="mono t-sm mut">4 B (+ 60 B tail padding)</text>
+<text x="720" y="286" class="t-sm mut">no: load balancing only</text>
+<text x="20" y="312" class="mono t-sm mut">15,831,168 … 16,777,215: padding to 16 MiB</text>
+<text x="20" y="338" class="t-sm" style="font-weight:600">scaleup_rank_expert_count, expanded: int64 [2][R_max + E_max] = 2 halves of 3,072 entries</text>
+<rect x="20" y="348" width="200" height="44" style="fill:var(--bg);stroke:var(--line)"/>
+<text x="120" y="366" class="mono t-sm mut" text-anchor="middle">[0][·] "send" half</text><text x="120" y="382" class="t-sm mut" text-anchor="middle">RDMA staging; unused here</text>
+<rect x="220" y="348" width="110" height="44" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+<text x="275" y="366" class="mono t-sm" text-anchor="middle">[1][0, R)</text><text x="275" y="382" class="t-sm" text-anchor="middle">tokens from j</text>
+<rect x="330" y="348" width="370" height="44" style="fill:var(--nvl-soft);stroke:var(--nvl)"/>
+<text x="515" y="366" class="mono t-sm" text-anchor="middle">[1][R + E_loc·j + e]: sender j → my expert e</text><text x="515" y="382" class="mono t-sm" text-anchor="middle">R × E_loc = 8 × 32 = 256 entries</text>
+<rect x="700" y="348" width="180" height="44" style="fill:var(--bg);stroke:var(--line)"/>
+<text x="790" y="366" class="t-sm mut" text-anchor="middle">rest of [1]: unused</text><text x="790" y="382" class="mono t-sm mut" text-anchor="middle">3,072 − 264 = 2,808</text>
+<text x="20" y="412" class="t-sm mut">Receive half [1] starts at 24,640 + 3,072 × 8 = 49,216. Peers write it with put_value (§6.3); own SM 0 reads, decodes and zeroes it (§6.4).</text>
+<text x="20" y="429" class="t-sm mut">Address of entry i = workspace + 49,216 + 8·i.  Rank 5, "tokens from rank 1": i = 1 → +49,224.</text>
+<text x="20" y="446" class="t-sm mut">Rank 5, "rank 1 → local expert 5": i = R + E_loc·1 + 5 = 8 + 32 + 5 = 45 → +49,576.</text>
+<text x="20" y="469" class="t-sm">Accessors: <tspan class="mono">get_scaleup_rank_expert_count_ptr&lt;false&gt;()</tspan> returns half [1] (receive); <tspan class="mono">&lt;true&gt;</tspan> returns half [0] (workspace.cuh:61-74).</text>
+</svg>
     </div>
   </figure>
 
@@ -498,7 +635,7 @@ table.lanes td.on { background: var(--nvl-soft); color: var(--ink); font-weight:
     <div class="scroll">
     <svg viewBox="0 0 760 560" role="img" aria-label="Token buffer of rank 5 split by source rank into receive rows, the send row after it, and the combine view of the same bytes">
       <text x="20" y="18" class="t-md" style="font-weight:600">Rank 5: buffer = workspace + 16 MiB, dispatch view</text>
-      <text x="20" y="36" class="t-sm mut">recv_buffer = BufferLayout(token, 8 rows, 4,096 slots, buffer); each slot 14,464 B; each row 59,244,544 B (56.5 MiB)</text>
+      <text x="20" y="36" class="t-sm mut">recv_buffer: [R rows][T_max slots] × B_tok = [8][4,096] × 14,464 B; one row = T_max × B_tok = 59,244,544 B (56.5 MiB)</text>
 
       <g class="mono t-sm">
         <text x="20" y="64">row 0</text><rect x="80" y="50" width="520" height="20" style="fill:var(--surface);stroke:var(--line)"/><rect x="80" y="50" width="342" height="20" style="fill:var(--nvl-soft)"/><text x="610" y="64">from rank 0</text>
@@ -517,23 +654,23 @@ table.lanes td.on { background: var(--nvl-soft); color: var(--ink); font-weight:
       <text x="20" y="290" class="t-sm">Filled part = slots 0 … count−1, written densely by that sender (§7.2). Row 5 is filled by rank 5's own local stores. The rest of each row is unused this step.</text>
 
       <g class="mono t-sm">
-        <text x="20" y="320">send</text><rect x="80" y="306" width="520" height="20" style="fill:var(--rdma-soft);stroke:var(--rdma);stroke-dasharray:5 3"/><text x="88" y="320">send_buffer: 1 row × 4,096 slots, indexed by token_idx</text>
+        <text x="20" y="320">send</text><rect x="80" y="306" width="520" height="20" style="fill:var(--rdma-soft);stroke:var(--rdma);stroke-dasharray:5 3"/><text x="88" y="320">send_buffer: [is_nvlink ? 0 : 1][T_max] × B_tok, indexed by token_idx</text>
       </g>
       <g class="t-sm">
         <text x="80" y="344" style="fill:var(--rdma)">NVLink-only (this box): 0 rows reserved. The address points just past row 7, but it is never dereferenced.</text>
-        <text x="80" y="360" style="fill:var(--rdma)">Direct mode across nodes: 1 row (56.5 MiB) reserved; tokens for non-NVLink peers are staged here for gin.put (§7.0).</text>
+        <text x="80" y="360" style="fill:var(--rdma)">Across nodes (direct mode): 1 row = T_max × B_tok = 56.5 MiB, staging for non-NVLink peers (§7.0).</text>
       </g>
-      <g class="mono t-sm mut"><text x="80" y="380">buffer +0</text><text x="600" y="380" text-anchor="end">+473,956,352 = 452 MiB = end of row 7</text></g>
+      <g class="mono t-sm mut"><text x="80" y="380">buffer +0</text><text x="600" y="380" text-anchor="end">+R·T_max·B_tok = 473,956,352 B = 452 MiB</text></g>
 
       <line x1="20" y1="396" x2="740" y2="396" style="stroke:var(--line)"/>
       <text x="20" y="418" class="t-md" style="font-weight:600">The same bytes, combine view (combine is covered on the 8×H100 overview page)</text>
-      <text x="20" y="436" class="t-sm mut">combine token = 14,400 B (BF16 hidden + top-k weights, no metadata); rows = min(8 ranks, top-8) = 8, indexed by the rank that sends the result back</text>
+      <text x="20" y="436" class="t-sm mut">combine slot B_comb = 14,400 B (M.0); rows = min(R, K) = 8 with allow_multiple_reduction, one per sending rank</text>
       <g class="mono t-sm">
-        <rect x="80" y="446" width="514" height="20" style="fill:var(--accent-soft);stroke:var(--accent)"/><text x="88" y="460">8 rows × 4,096 × 14,400 B = 450 MiB (+ 0 send rows on NVLink)</text>
+        <rect x="80" y="446" width="514" height="20" style="fill:var(--accent-soft);stroke:var(--accent)"/><text x="88" y="460">[min(R, K)][T_max] × B_comb = 8 × 4,096 × 14,400 B = 450 MiB (+ 0 send rows)</text>
       </g>
       <text x="20" y="490" class="t-sm">Dispatch and combine reuse the same 452 MiB: <tspan style="font-weight:600">num_buffer_bytes = max(dispatch layout, combine layout)</tspan>.</text>
       <text x="20" y="508" class="t-sm">They never overlap in time: each kernel opens with a barrier across all ranks, so no peer writes a new layout into this area while the previous one is still being read.</text>
-      <text x="20" y="534" class="t-sm mut">FP8 dispatch shrinks the dispatch view (7,552 B tokens, at most 256 MiB with worst-case scale sizing), but the BF16 combine view still needs 450 MiB (§13.2).</text>
+      <text x="20" y="534" class="t-sm mut">FP8: B_tok = 7,552 B; sizing assumes P = ⌈H/32⌉ = 224, so 256 MiB. The BF16 combine view still needs 450 MiB (§13.2).</text>
     </svg>
     </div>
     <figcaption>Row and slot address: <code>buffer + row × 4,096 × 14,464 + slot × 14,464</code>. Token 37 of rank 1, slot 14 on rank 5 = <code>buffer + 59,447,040</code> = window byte 76,224,256. Layout code: <a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/dispatch.cuh:265-267">dispatch.cuh:265-267</a>; sizing: <a class="ref" data-ref="csrc/buffers/ep.hpp:183-232">ep.hpp:183-232</a>.</figcaption>
@@ -568,8 +705,8 @@ table.lanes td.on { background: var(--nvl-soft); color: var(--ink); font-weight:
         <text x="49.8" y="78" text-anchor="middle">w4</text><text x="93.4" y="78" text-anchor="middle">w5</text><text x="137" y="78" text-anchor="middle">w6</text><text x="180.6" y="78" text-anchor="middle">w7</text><text x="224.2" y="78" text-anchor="middle">w8</text><text x="267.8" y="78" text-anchor="middle">w9</text><text x="311.4" y="78" text-anchor="middle">w10</text><text x="355" y="78" text-anchor="middle">w11</text><text x="398.6" y="78" text-anchor="middle">w12</text><text x="442.2" y="78" text-anchor="middle">w13</text><text x="485.8" y="78" text-anchor="middle">w14</text><text x="529.4" y="78" text-anchor="middle">w15</text><text x="573" y="78" text-anchor="middle">w16</text><text x="616.6" y="78" text-anchor="middle">w17</text><text x="660.2" y="78" text-anchor="middle">w18</text>
       </g>
       <text x="701" y="78" class="t-sm mut" text-anchor="middle">free</text>
-      <text x="20" y="112" class="t-sm"><tspan style="fill:var(--accent);font-weight:600">1,536 B counters</tspan>: 264 ints. Shared by warps 0–3 (the notify warps): atomicAdd_block, synchronised with bar.sync 1, 128.</text>
-      <text x="20" y="128" class="t-sm"><tspan style="fill:var(--nvl);font-weight:600">15 × 14,496 B slots</tspan>: slot k belongs to warp 4+k only. Warps 0–3 own no slot; 13,472 B are left unused.</text>
+      <text x="20" y="112" class="t-sm"><tspan style="fill:var(--accent);font-weight:600">counters: int32 [align(R + E, 128)] = 384 × 4 = 1,536 B</tspan>, R + E = 264 used; shared by the 4 notify warps.</text>
+      <text x="20" y="128" class="t-sm"><tspan style="fill:var(--nvl);font-weight:600">W_d slots × (B_tok + 32) = 15 × 14,496 B</tspan>: slot k belongs to warp 4 + k only; 13,472 B unused.</text>
 
       <text x="20" y="166" class="t-sm" style="font-weight:600">dispatch_copy_epilogue_impl (132 SMs, 16 warps each)</text>
       <g style="fill:var(--nvl-soft);stroke:var(--nvl)">
@@ -578,16 +715,16 @@ table.lanes td.on { background: var(--nvl-soft); color: var(--ink); font-weight:
       <g class="mono t-sm">
         <text x="41.8" y="198" text-anchor="middle">w0</text><text x="85.4" y="198" text-anchor="middle">w1</text><text x="129" y="198" text-anchor="middle">w2</text><text x="172.6" y="198" text-anchor="middle">w3</text><text x="216.2" y="198" text-anchor="middle">w4</text><text x="259.8" y="198" text-anchor="middle">w5</text><text x="303.4" y="198" text-anchor="middle">w6</text><text x="347" y="198" text-anchor="middle">w7</text><text x="390.6" y="198" text-anchor="middle">w8</text><text x="434.2" y="198" text-anchor="middle">w9</text><text x="477.8" y="198" text-anchor="middle">w10</text><text x="521.4" y="198" text-anchor="middle">w11</text><text x="565" y="198" text-anchor="middle">w12</text><text x="608.6" y="198" text-anchor="middle">w13</text><text x="652.2" y="198" text-anchor="middle">w14</text><text x="695.8" y="198" text-anchor="middle">w15</text>
       </g>
-      <text x="20" y="232" class="t-sm">No counters; 16 × 14,496 B slots, one per warp. 512 B unused.</text>
+      <text x="20" y="232" class="t-sm">No counters; W = min(232,448 / (B_tok + 32), 32) = 16 slots × 14,496 B, one per warp; 232,448 − 231,936 = 512 B unused.</text>
 
       <text x="20" y="268" class="t-sm" style="font-weight:600">Inside one slot (the same TokenLayout as a token in the HBM buffer, plus an mbarrier)</text>
       <rect x="20" y="276" width="600" height="34" style="fill:var(--nvl-soft);stroke:var(--nvl)"/>
       <rect x="620" y="276" width="60" height="34" style="fill:var(--accent-soft);stroke:var(--accent)"/>
       <rect x="680" y="276" width="40" height="34" style="fill:var(--host-soft);stroke:var(--host)"/>
-      <text x="320" y="298" class="mono t-sm" text-anchor="middle">hidden: 14,336 B (or 7,168 FP8 + 224 B sf)</text>
+      <text x="320" y="298" class="mono t-sm" text-anchor="middle">hidden align(H·b, 32) = 14,336 B  (+ sf align(4·P, 32) = 0 B)</text>
       <text x="650" y="298" class="mono t-sm" text-anchor="middle">meta 128</text>
       <text x="700" y="298" class="mono t-sm" text-anchor="middle">mbar</text>
-      <text x="20" y="326" class="t-sm mut">Because the slot has the exact byte layout of a buffer token, one TMA store moves the whole thing to a peer, and one TMA load brings it back.</text>
+      <text x="20" y="326" class="t-sm mut">[B_tok = 14,464 | mbarrier 32] (fields: M.0). One TMA store moves the whole slot to a peer.</text>
     </svg>
     </div>
     <figcaption>Layout code: <a class="ref" data-ref="csrc/kernels/ep/dispatch.hpp:62-85">dispatch.hpp:62-85</a> and <a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/dispatch.cuh:57-61">dispatch.cuh:57-61</a> (dispatch kernel); <a class="ref" data-ref="csrc/kernels/ep/dispatch.hpp:187-190">dispatch.hpp:187-190</a> and <a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/dispatch_copy_epilogue.cuh:46-49">dispatch_copy_epilogue.cuh:46-49</a> (copy epilogue).</figcaption>
@@ -614,7 +751,7 @@ table.lanes td.on { background: var(--nvl-soft); color: var(--ink); font-weight:
       </g>
       <line x1="20" y1="52" x2="740" y2="52" style="stroke:var(--line)"/>
 
-      <text x="20" y="74" class="t-sm" style="font-weight:600;fill:var(--nvl)">Token data (one token, 14,464 B)</text>
+      <text x="20" y="74" class="t-sm" style="font-weight:600;fill:var(--nvl)">Token data (one slot, B_tok = 14,464 B)</text>
       <g class="mono t-sm">
         <rect x="20" y="84" width="128" height="40" rx="4" style="fill:var(--accent-soft);stroke:var(--accent)"/><text x="84" y="101" text-anchor="middle">x[37]</text><text x="84" y="116" text-anchor="middle">torch</text>
         <rect x="168" y="84" width="128" height="40" rx="4" style="fill:var(--nvl-soft);stroke:var(--nvl)"/><text x="232" y="101" text-anchor="middle">slot of warp 6</text><text x="232" y="116" text-anchor="middle">on SM 5</text>
@@ -653,20 +790,20 @@ table.lanes td.on { background: var(--nvl-soft); color: var(--ink); font-weight:
   <div class="tbl"><table>
     <thead><tr><th>Region</th><th>Where</th><th>Allocated</th><th>Size on rank 5</th><th>Written by</th><th>Read by</th></tr></thead>
     <tbody>
-      <tr><td>Notify counters</td><td>SM shared memory</td><td>Each kernel launch</td><td class="num">1,536 B × 16 SMs</td><td>Own notify warps</td><td>Own notify warps</td></tr>
-      <tr><td>Staging slots</td><td>SM shared memory</td><td>Each kernel launch</td><td class="num">14,496 B × 15 per SM</td><td>Owning warp (TMA load, metadata)</td><td>Owning warp (TMA store)</td></tr>
-      <tr><td><code>barrier_signals</code></td><td>Window (HBM)</td><td><code>EPBuffer(...)</code></td><td class="num">64 B</td><td>All 8 ranks (NVLink adds)</td><td>Own SM 0</td></tr>
-      <tr><td><code>notify_reduction</code></td><td>Window (HBM)</td><td><code>EPBuffer(...)</code></td><td class="num">24 KiB (2 KiB used)</td><td>Own 16 SMs (<code>red_add</code>)</td><td>Own SM 0</td></tr>
-      <tr><td>Receive counts</td><td>Window (HBM)</td><td><code>EPBuffer(...)</code></td><td class="num">264 × 8 B used</td><td>Peers' SM 0 (NVLink stores)</td><td>Own SM 0</td></tr>
-      <tr><td>Sender slot counters</td><td>Window (HBM)</td><td><code>EPBuffer(...)</code></td><td class="num">8 × 4 B used</td><td>Own dispatch warps (<code>atomicAdd</code>)</td><td>Own dispatch warps</td></tr>
-      <tr><td>Token buffer</td><td>Window (HBM)</td><td><code>EPBuffer(...)</code></td><td class="num">452 MiB</td><td>Senders' dispatch warps (NVLink TMA)</td><td>Own copy epilogue</td></tr>
-      <tr><td>Inputs <code>x</code>, <code>topk_idx</code>, …</td><td>PyTorch (HBM)</td><td>By your model</td><td class="num">≈ 56 MiB</td><td>Your code</td><td>Notify and dispatch warps</td></tr>
-      <tr><td>Handle tensors</td><td>PyTorch (HBM)</td><td>Each <code>dispatch()</code></td><td class="num">≈ 1 MiB</td><td>Notify SM 0, dispatch warps, copy epilogue</td><td>Copy epilogue, combine, cached dispatch</td></tr>
-      <tr><td>Outputs <code>recv_x</code>, …</td><td>PyTorch (HBM)</td><td>Each epilogue</td><td class="num">≈ 488 MiB</td><td>Copy epilogue</td><td>Your expert GEMMs</td></tr>
-      <tr><td>Host counts</td><td>Pinned host memory</td><td><code>EPBuffer(...)</code></td><td class="num">15.1 MiB (320 B used)</td><td>Own SM 0 (over PCIe)</td><td>CPU (host epilogue)</td></tr>
+      <tr><td>Notify counters</td><td>SM shared memory</td><td>Each kernel launch</td><td class="num">int32 [align(R + E, 128)] = 1,536 B, × S = 16 SMs</td><td>Own notify warps</td><td>Own notify warps</td></tr>
+      <tr><td>Staging slots</td><td>SM shared memory</td><td>Each kernel launch</td><td class="num">W_d × (B_tok + 32) = 15 × 14,496 B per SM</td><td>Owning warp (TMA load, metadata)</td><td>Owning warp (TMA store)</td></tr>
+      <tr><td><code>barrier_signals</code></td><td>Window (HBM)</td><td><code>EPBuffer(...)</code></td><td class="num">{u64, int32[2]}, alignas(64) = 64 B</td><td>All 8 ranks (NVLink adds)</td><td>Own SM 0</td></tr>
+      <tr><td><code>notify_reduction</code></td><td>Window (HBM)</td><td><code>EPBuffer(...)</code></td><td class="num">int64 [R_max + E_max] = 24 KiB; [R + E] × 8 = 2,112 B used</td><td>Own 16 SMs (<code>red_add</code>)</td><td>Own SM 0</td></tr>
+      <tr><td>Receive counts</td><td>Window (HBM)</td><td><code>EPBuffer(...)</code></td><td class="num">int64 [R + R·E_loc] = 264 × 8 = 2,112 B used</td><td>Peers' SM 0 (NVLink stores)</td><td>Own SM 0</td></tr>
+      <tr><td>Sender slot counters</td><td>Window (HBM)</td><td><code>EPBuffer(...)</code></td><td class="num">int32 [R] = 8 × 4 = 32 B used</td><td>Own dispatch warps (<code>atomicAdd</code>)</td><td>Own dispatch warps</td></tr>
+      <tr><td>Token buffer</td><td>Window (HBM)</td><td><code>EPBuffer(...)</code></td><td class="num">[R][T_max] × B_tok = 8 × 4,096 × 14,464 B = 452 MiB</td><td>Senders' dispatch warps (NVLink TMA)</td><td>Own copy epilogue</td></tr>
+      <tr><td>Inputs <code>x</code>, <code>topk_idx</code>, …</td><td>PyTorch (HBM)</td><td>By your model</td><td class="num">x [T, H] bf16 = 56 MiB; topk_idx [T, K] i64 = 256 KiB; topk_weights [T, K] f32 = 128 KiB</td><td>Your code</td><td>Notify and dispatch warps</td></tr>
+      <tr><td>Handle tensors</td><td>PyTorch (HBM)</td><td>Each <code>dispatch()</code></td><td class="num">dst_buffer_slot_idx [T, K] i32 = 128 KiB; recv_src_metadata [N_recv, K+2] i32 = 846 KiB; psums [R] + [E_loc+1] i32</td><td>Notify SM 0, dispatch warps, copy epilogue</td><td>Copy epilogue, combine, cached dispatch</td></tr>
+      <tr><td>Outputs <code>recv_x</code>, …</td><td>PyTorch (HBM)</td><td>Each epilogue</td><td class="num">recv_x [N_exp, H] bf16 = 35,712 × 14,336 B = 488 MiB; recv_topk_weights [N_exp] f32 = 140 KiB</td><td>Copy epilogue</td><td>Your expert GEMMs</td></tr>
+      <tr><td>Host counts</td><td>Pinned host memory</td><td><code>EPBuffer(...)</code></td><td class="num">sizeof(EPSignals) = 15.1 MiB; [R + E_loc] × 8 = 320 B used</td><td>Own SM 0 (over PCIe)</td><td>CPU (host epilogue)</td></tr>
     </tbody>
   </table></div>
-  <p style="font-size:13px;color:var(--muted)">Sizes are for the running example: BF16, 4,096 tokens per rank, 35,712 expanded rows on rank 5. Detailed views: the EPSignals fields and their creation (§5), the token buffer rows (§7.3), the count arrays (§6.3), the expanded output layout (§10).</p>
+  <p style="font-size:13px;color:var(--muted)">Sizes use the symbols of M.0 and the running example: BF16, T = 4,096, N_recv = 21,655 and N_exp = 35,712 on rank 5. Detailed views: the EPSignals fields and their creation (§5), the token buffer rows (§7.3), the count arrays (§6.3), the expanded output layout (§10).</p>
 </section>
 
 <!-- 2 -->
@@ -767,10 +904,10 @@ dst_buffer_slot_idx = torch::empty({num_tokens, num_topk}, …kInt);            
   <div class="tbl"><table>
     <thead><tr><th>Tensor</th><th>Shape on each rank</th><th>Written by</th><th>Read by</th></tr></thead>
     <tbody>
-      <tr><td><code>psum_num_recv_tokens_per_scaleup_rank</code></td><td><code>[8]</code> int32</td><td>Notify warp 0 (<a href="#notify">§6.5</a>)</td><td>Copy epilogue (to find which sender a buffered token came from) and combine</td></tr>
-      <tr><td><code>psum_num_recv_tokens_per_expert</code></td><td><code>[33]</code> int32</td><td>Notify warp 1</td><td>Copy epilogue, which uses it as an <code>atomicAdd</code> cursor; your GEMM in decode mode</td></tr>
-      <tr><td><code>num_unaligned_recv_tokens_per_expert</code></td><td><code>[32]</code> int32</td><td>Notify SM 0</td><td>The zero-padding pass in the copy epilogue</td></tr>
-      <tr><td><code>dst_buffer_slot_idx</code></td><td><code>[T, 8]</code> int32</td><td>Dispatch warps (<a href="#send">§7</a>)</td><td>Cached dispatch, i.e. the backward pass of combine</td></tr>
+      <tr><td><code>psum_num_recv_tokens_per_scaleup_rank</code></td><td><code>[R]</code> = <code>[8]</code> int32</td><td>Notify warp 0 (<a href="#notify">§6.5</a>)</td><td>Copy epilogue (to find which sender a buffered token came from) and combine</td></tr>
+      <tr><td><code>psum_num_recv_tokens_per_expert</code></td><td><code>[E_loc + 1]</code> = <code>[33]</code> int32</td><td>Notify warp 1</td><td>Copy epilogue, which uses it as an <code>atomicAdd</code> cursor; your GEMM in decode mode</td></tr>
+      <tr><td><code>num_unaligned_recv_tokens_per_expert</code></td><td><code>[E_loc]</code> = <code>[32]</code> int32</td><td>Notify SM 0</td><td>The zero-padding pass in the copy epilogue</td></tr>
+      <tr><td><code>dst_buffer_slot_idx</code></td><td><code>[T, K]</code> = <code>[4,096, 8]</code> int32</td><td>Dispatch warps (<a href="#send">§7</a>)</td><td>Cached dispatch, i.e. the backward pass of combine</td></tr>
     </tbody>
   </table></div>
   <div class="code-h"><span>Size check and host workspace reset</span><a class="ref" data-ref="csrc/buffers/ep.hpp:543-557">ep.hpp:543-557</a></div>
@@ -809,15 +946,15 @@ func_name = std::format(<span class="s">"dispatch_impl&lt;{}, {}, …&gt;"</span
       <text x="20" y="18" class="t-md" style="font-weight:600">Shared memory of one SM (232,448 B available)</text>
       <rect x="20" y="30" width="22" height="44" style="fill:var(--host-soft);stroke:var(--host)"/>
       <g class="mono t-sm">
-        <rect x="42" y="30" width="45" height="44" style="fill:var(--nvl-soft);stroke:var(--nvl)"/><text x="64" y="57" text-anchor="middle">w0</text>
-        <rect x="87" y="30" width="45" height="44" style="fill:var(--nvl-soft);stroke:var(--nvl)"/><text x="109" y="57" text-anchor="middle">w1</text>
-        <rect x="132" y="30" width="45" height="44" style="fill:var(--nvl-soft);stroke:var(--nvl)"/><text x="154" y="57" text-anchor="middle">w2</text>
-        <rect x="177" y="30" width="45" height="44" style="fill:var(--nvl-soft);stroke:var(--nvl)"/><text x="199" y="57" text-anchor="middle">w3</text>
-        <rect x="222" y="30" width="450" height="44" style="fill:var(--nvl-soft);stroke:var(--nvl)"/><text x="447" y="57" text-anchor="middle">⋯ token staging for dispatch warps 4 – 14 ⋯</text>
+        <rect x="42" y="30" width="45" height="44" style="fill:var(--nvl-soft);stroke:var(--nvl)"/><text x="64" y="57" text-anchor="middle">d0</text>
+        <rect x="87" y="30" width="45" height="44" style="fill:var(--nvl-soft);stroke:var(--nvl)"/><text x="109" y="57" text-anchor="middle">d1</text>
+        <rect x="132" y="30" width="45" height="44" style="fill:var(--nvl-soft);stroke:var(--nvl)"/><text x="154" y="57" text-anchor="middle">d2</text>
+        <rect x="177" y="30" width="45" height="44" style="fill:var(--nvl-soft);stroke:var(--nvl)"/><text x="199" y="57" text-anchor="middle">d3</text>
+        <rect x="222" y="30" width="450" height="44" style="fill:var(--nvl-soft);stroke:var(--nvl)"/><text x="447" y="57" text-anchor="middle">⋯ d4 … d14 ⋯</text>
         <rect x="672" y="30" width="68" height="44" style="fill:var(--bg);stroke:var(--line)"/><text x="706" y="57" text-anchor="middle" class="mut">unused</text>
       </g>
-      <text x="20" y="94" class="t-sm mut">1,536 B notify counters, then 15 × 14,496 B: [hidden 14,336 | metadata 128 | mbarrier 32].</text>
-      <text x="20" y="110" class="t-sm mut">Each dispatch warp owns one slot and stages one token at a time through it.</text>
+      <text x="20" y="94" class="t-sm mut">int32 [align(R + E, 128)] = 1,536 B of notify counters, then W_d = 15 slots of [B_tok = 14,464 | mbarrier 32] = 14,496 B.</text>
+      <text x="20" y="110" class="t-sm mut">Slot d belongs to dispatch warp d = warp 4 + d, which stages one token at a time through it (B_tok formula in §1b M.0).</text>
     </svg>
     </div>
   </figure>
@@ -883,21 +1020,21 @@ comm::gpu_barrier&lt;kIsScaleupNVLink, 1, kNumRanks, …, comm::kDispatchTag0, <
       <rect x="130" y="32" width="520" height="44" style="fill:var(--nvl-soft);stroke:var(--nvl)"/>
       <rect x="650" y="32" width="90" height="44" style="fill:var(--jit-soft);stroke:var(--jit)"/>
       <g class="mono t-sm">
-        <text x="75" y="52" text-anchor="middle">EPSignals</text><text x="75" y="68" text-anchor="middle" class="mut">16 MiB slot</text>
-        <text x="390" y="58" text-anchor="middle">EP token buffer (452 MiB)</text>
+        <text x="75" y="52" text-anchor="middle">EPSignals</text><text x="75" y="68" text-anchor="middle" class="mut">→ 16 MiB</text>
+        <text x="390" y="58" text-anchor="middle">token buffer: [R][T_max] × B_tok = 452 MiB</text>
         <text x="695" y="58" text-anchor="middle">LB region</text>
       </g>
       <text x="20" y="92" class="t-sm mut mono">↑ workspace = ncclGetLsaDevicePointer(window, 0, nvl_rank_idx)</text>
-      <text x="400" y="92" class="t-sm mut mono">buffer = workspace + 16 MiB</text>
-      <text x="20" y="110" class="t-sm mut">Peers on the NVLink domain map the same window, so offset k here equals offset k in their address space.</text>
+      <text x="20" y="108" class="t-sm mut mono">  buffer = workspace + align(sizeof(EPSignals), 2 MiB) = workspace + 16 MiB</text>
+      <text x="20" y="128" class="t-sm mut">Peers on the NVLink domain map the same window, so offset k here equals offset k in their address space.</text>
 
       <text x="20" y="150" class="t-md" style="font-weight:600">Host memory: pinned, mapped (cudaMallocHost with cudaHostAllocMapped)</text>
       <rect x="20" y="162" width="110" height="44" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/>
-      <g class="mono t-sm"><text x="75" y="182" text-anchor="middle">EPSignals</text><text x="75" y="198" text-anchor="middle" class="mut">15.1 MiB</text></g>
+      <g class="mono t-sm"><text x="75" y="182" text-anchor="middle">EPSignals</text><text x="75" y="198" text-anchor="middle" class="mut">sizeof: 15.1 MiB</text></g>
       <rect x="20" y="162" width="16" height="44" style="fill:var(--accent);opacity:.45"/>
       <text x="146" y="180" class="t-sm mono">host_workspace         ← the CPU reads it</text>
       <text x="146" y="198" class="t-sm mono">mapped_host_workspace  ← the GPU writes it (over PCIe)</text>
-      <text x="20" y="224" class="t-sm mut">Only the shaded 40 entries are used: the receive half of scaleup_rank_expert_count (8 token counts + 32 padded expert counts).</text>
+      <text x="20" y="224" class="t-sm mut">Only the shaded R + E_loc = 40 int64 entries (320 B) are used: 8 token counts and 32 padded expert counts.</text>
       <text x="20" y="242" class="t-sm mut">No peer can see this area. It exists so that do_cpu_sync can learn output sizes without waiting for the whole kernel to finish.</text>
     </svg>
     </div>
@@ -909,8 +1046,8 @@ comm::gpu_barrier&lt;kIsScaleupNVLink, 1, kNumRanks, …, comm::kDispatchTag0, <
     <li><span class="tag cpp">C++</span><div class="hop"><span class="fn">EPBuffer::EPBuffer: num_workspace_bytes = align(sizeof(EPSignals), 2 MiB)</span><a class="ref" data-ref="csrc/buffers/ep.hpp:70-77">ep.hpp:70-77</a><div class="d">15.1 MiB rounds up to 16 MiB. The <code>Context</code> is asked for one block of <code>16 MiB + token buffer + LB</code> bytes.</div></div></li>
     <li><span class="tag cpp">C++</span><div class="hop"><span class="fn">comm::Context: ncclCommQueryProperties → ncclDevCommCreate</span><a class="ref" data-ref="csrc/kernels/comm/context.cpp:115-164">context.cpp:115-164</a><div class="d">Creates the device communicator (<code>dev_comm</code>) that every kernel receives by value. It requests Gin QPs and signals unless <code>EP_DISABLE_GIN=1</code>. No memory has been allocated yet.</div></div></li>
     <li><span class="tag cpp">C++</span><div class="hop"><span class="fn">symmetric::alloc → GPUSymmetricMemory → ncclMemAlloc</span><a class="ref" data-ref="csrc/kernels/comm/symmetric.hpp:120-126">symmetric.hpp:120-126</a><div class="d">EP passes <code>num_rdma_storage_bytes = 0</code>, so <code>alloc</code> (<a class="ref" data-ref="csrc/kernels/comm/symmetric.hpp:302-330">symmetric.hpp:302-330</a>) takes the plain-GPU branch. The memory is on the local GPU, 2 MiB-aligned, and allocated by NCCL so peers can map it.</div></div></li>
-    <li><span class="tag net">NCCL</span><div class="hop"><span class="fn">ncclCommWindowRegister(comm, ptr, bytes, &amp;window, NCCL_WIN_STRICT_ORDERING)</span><a class="ref" data-ref="csrc/kernels/comm/context.cpp:197-201">context.cpp:197-201</a><div class="d"><b>Collective.</b> Every rank blocks here until all have registered. Afterwards each rank's window contains its NVLink peers' allocations, so <code>ncclGetLsaPointer(window, offset, peer)</code> works inside kernels.</div></div></li>
-    <li><span class="tag cpp">C++</span><div class="hop"><span class="fn">ncclGetLsaDevicePointer(window, 0, nvl_rank_idx, &amp;workspace); buffer = workspace + 16 MiB</span><a class="ref" data-ref="csrc/kernels/comm/context.cpp:202-204">context.cpp:202-204</a><div class="d"><code>workspace</code> is this rank's address for offset 0. <b>This is where the GPU <code>EPSignals</code> lives.</b></div></div></li>
+    <li><span class="tag net">NCCL</span><div class="hop"><span class="fn">ncclCommWindowRegister(comm, ptr, bytes, &amp;window, NCCL_WIN_STRICT_ORDERING)</span><a class="ref" data-ref="csrc/kernels/comm/context.cpp:199">context.cpp:199</a><div class="d"><b>Collective.</b> Every rank blocks here until all have registered. Afterwards each rank's window contains its NVLink peers' allocations, so <code>ncclGetLsaPointer(window, offset, peer)</code> works inside kernels.</div></div></li>
+    <li><span class="tag cpp">C++</span><div class="hop"><span class="fn">ncclGetLsaDevicePointer(window, 0, nvl_rank_idx, &amp;workspace); buffer = workspace + 16 MiB</span><a class="ref" data-ref="csrc/kernels/comm/context.cpp:200-201">context.cpp:200-201</a><div class="d"><code>workspace</code> is this rank's address for offset 0. <b>This is where the GPU <code>EPSignals</code> lives.</b></div></div></li>
     <li><span class="tag gpu">GPU</span><div class="hop"><span class="fn">cudaMemset(workspace, 0, num_workspace_bytes)</span><a class="ref" data-ref="csrc/kernels/comm/context.cpp:205-206">context.cpp:205-206</a><div class="d">All signals start at 0. Under the <code>-v-1</code> encoding, 0 means "not arrived". Only the main context does this; Bucket contexts that share memory skip it.</div></div></li>
     <li><span class="tag cpp">C++</span><div class="hop"><span class="fn">context-&gt;set_barrier_signals(&amp;workspace.barrier_signals)</span><a class="ref" data-ref="csrc/buffers/ep.hpp:79-80">ep.hpp:79-80</a><div class="d">This lets host-launched barriers (for example in <code>destroy()</code>) find the barrier fields.</div></div></li>
     <li><span class="tag cpp">C++</span><div class="hop"><span class="fn">cudaMallocHost(&amp;host_workspace, sizeof(EPSignals), cudaHostAllocMapped)</span><a class="ref" data-ref="csrc/buffers/ep.hpp:88-91">ep.hpp:88-91</a><div class="d">The host copy: 15.1 MiB of pinned, per-rank memory with no NCCL involvement. <code>cudaHostGetDevicePointer</code> returns <code>mapped_host_workspace</code>, the address kernels use for the same bytes. A <code>memset</code> to 0 follows.</div></div></li>
@@ -1009,7 +1146,7 @@ comm::gpu_barrier&lt;kIsScaleupNVLink, 1, kNumRanks, …, comm::kDispatchTag0, <
     <rect x="18" y="116" width="164" height="50" rx="4" style="fill:var(--host-soft);stroke:var(--host)"/>
     <text x="26" y="131" style="font-weight:600;fill:var(--ink)">A–B · count (every SM)</text>
     <text x="26" y="145" style="fill:var(--ink)">1 warp = 1 token, dedup</text>
-    <text x="26" y="159" class="mono" font-size="10" style="fill:var(--muted)">smem rank_expert_count[264]</text>
+    <text x="26" y="159" class="mono" font-size="10" style="fill:var(--muted)">smem int32 [R + E] = [264]</text>
 
     <rect x="18" y="178" width="164" height="50" rx="4" style="fill:var(--accent-soft);stroke:var(--accent)"/>
     <text x="26" y="193" style="font-weight:600;fill:var(--ink)">C · publish partials</text>
@@ -1058,7 +1195,7 @@ comm::gpu_barrier&lt;kIsScaleupNVLink, 1, kNumRanks, …, comm::kDispatchTag0, <
     <text x="222" y="322" font-size="10" style="fill:var(--muted)">token bytes are in smem</text>
 
     <rect x="214" y="338" width="152" height="52" rx="4" style="fill:var(--nvl-soft);stroke:var(--nvl)"/>
-    <text x="222" y="353" style="fill:var(--ink)">⑤ TMA store 14,464 B</text>
+    <text x="222" y="353" style="fill:var(--ink)">⑤ TMA store B_tok bytes</text>
     <text x="222" y="367" style="fill:var(--ink)">to each chosen rank</text>
     <text x="222" y="382" font-size="10" style="fill:var(--muted)">straight into its buffer row</text>
     <text x="290" y="412" text-anchor="middle" font-size="10" style="fill:var(--muted)">never reads a notify result</text>
@@ -1071,20 +1208,20 @@ comm::gpu_barrier&lt;kIsScaleupNVLink, 1, kNumRanks, …, comm::kDispatchTag0, <
     <text x="644" y="459" class="mono" font-size="10" style="fill:var(--ink)">scaleup_rank_expert_count</text>
     <text x="644" y="473" class="mono" font-size="10" style="fill:var(--ink)">[1] ← 2,715 (enc.)</text>
     <text x="644" y="487" class="mono" font-size="10" style="fill:var(--ink)">[8+32·1+e] ← expert e</text>
-    <text x="644" y="500" font-size="10" style="fill:var(--muted)">264 slots, one per sender</text>
+    <text x="644" y="500" font-size="10" style="fill:var(--muted)">int64 [R + R·E_loc] = [264]</text>
   </g>
   <g data-s="2">
     <path d="M182 372 H195 V448 H600 C 615 448, 620 467, 634 467" style="stroke:var(--nvl);stroke-width:2" fill="none" marker-end="url(#co-n)"/>
-    <text x="540" y="440" text-anchor="middle" font-size="10.5" style="fill:var(--nvl);font-weight:600">33 × 8-byte stores</text>
+    <text x="540" y="440" text-anchor="middle" font-size="10.5" style="fill:var(--nvl);font-weight:600">1 + E_loc = 33 int64 stores</text>
   </g>
   <g data-s="3" font-size="11">
     <rect x="636" y="318" width="158" height="62" rx="4" style="fill:var(--nvl-soft);stroke:var(--nvl)"/>
-    <text x="644" y="333" style="font-weight:600;fill:var(--ink)">buffer rows [8][4096]</text>
+    <text x="644" y="333" style="font-weight:600;fill:var(--ink)">buffer [R][T_max] slots</text>
     <text x="644" y="347" style="fill:var(--ink)">row 1, slots 0 … 2,714</text>
     <text x="644" y="361" style="fill:var(--ink)">token 37 → slot 14</text>
     <text x="644" y="374" font-size="10" style="fill:var(--muted)">rows 0, 2–7: other senders</text>
     <path d="M366 364 C 480 364, 560 350, 634 350" style="stroke:var(--nvl);stroke-width:2.4" fill="none" marker-end="url(#co-n)"/>
-    <text x="540" y="340" text-anchor="middle" font-size="10.5" style="fill:var(--nvl);font-weight:600">2,715 tokens × 14,464 B</text>
+    <text x="540" y="340" text-anchor="middle" font-size="10.5" style="fill:var(--nvl);font-weight:600">2,715 × B_tok bytes</text>
   </g>
 
   <!-- rank 5 notify SM 0 -->
@@ -1489,7 +1626,7 @@ ptx::named_barrier&lt;kNumNotifyThreads&gt;(kNotifyBarrierIndex);</pre>
     <li><span class="tag py">PY</span><div class="hop"><span class="fn">EPBuffer.__init__ → _C.EPBuffer(...)</span><a class="ref" data-ref="deep_ep/buffers/ep.py:338-345">ep.py:338-345</a><div class="d">Once per buffer.</div></div></li>
     <li><span class="tag cpp">C++</span><div class="hop"><span class="fn">EPBuffer::EPBuffer: num_workspace_bytes = align(sizeof(EPSignals), 2 MiB)</span><a class="ref" data-ref="csrc/buffers/ep.hpp:70-77">ep.hpp:70-77</a><div class="d">15.1 MiB rounds up to 16 MiB, and this becomes the first part of the window.</div></div></li>
     <li><span class="tag cpp">C++</span><div class="hop"><span class="fn">comm::Context → symmetric::alloc → GPUSymmetricMemory → ncclMemAlloc</span><a class="ref" data-ref="csrc/kernels/comm/symmetric.hpp:120-126">symmetric.hpp:120-126</a><div class="d">Physical memory on <b>this</b> GPU. NCCL allocates it so peers can map it, with read/write access for the local device.</div></div></li>
-    <li><span class="tag net">NCCL</span><div class="hop"><span class="fn">ncclCommWindowRegister → ncclGetLsaDevicePointer(window, 0, nvl_rank_idx, &amp;workspace)</span><a class="ref" data-ref="csrc/kernels/comm/context.cpp:200-202">context.cpp:200-202</a><div class="d"><code>context-&gt;workspace</code> is this GPU's own virtual address for byte 0 of the window. EPSignals, and therefore <code>notify_reduction</code>, starts there.</div></div></li>
+    <li><span class="tag net">NCCL</span><div class="hop"><span class="fn">ncclCommWindowRegister → ncclGetLsaDevicePointer(window, 0, nvl_rank_idx, &amp;workspace)</span><a class="ref" data-ref="csrc/kernels/comm/context.cpp:199-200">context.cpp:199-200</a><div class="d"><code>context-&gt;workspace</code> is this GPU's own virtual address for byte 0 of the window. EPSignals, and therefore <code>notify_reduction</code>, starts there.</div></div></li>
     <li><span class="tag gpu">GPU</span><div class="hop"><span class="fn">cudaMemset(workspace, 0, num_workspace_bytes)</span><a class="ref" data-ref="csrc/kernels/comm/context.cpp:205-206">context.cpp:205-206</a><div class="d">All 3,072 words start at 0: no SMs arrived, count 0.</div></div></li>
     <li><span class="tag cpp">C++</span><div class="hop"><span class="fn">EPBuffer::dispatch → launch_dispatch(…, context-&gt;workspace, mapped_host_workspace, …)</span><a class="ref" data-ref="csrc/buffers/ep.hpp:560-584">ep.hpp:560-584</a><div class="d">Runs on every call. The same pointer value is passed each time.</div></div></li>
     <li><span class="tag jit">JIT</span><div class="hop"><span class="fn">jit-&gt;launch(kernel, {grid = 16, cooperative = true, …}, …, workspace, …)</span><a class="ref" data-ref="csrc/kernels/ep/dispatch.hpp:123-147">dispatch.hpp:123-147</a><div class="d">The pointer becomes a kernel parameter. Every CTA (SM) receives the identical value.</div></div></li>
@@ -1502,13 +1639,13 @@ ptx::named_barrier&lt;kNumNotifyThreads&gt;(kNotifyBarrierIndex);</pre>
       <text x="20" y="18" class="t-md" style="font-weight:600">Rank 1's window, first bytes (context-&gt;workspace = byte 0)</text>
       <g class="mono t-sm">
         <rect x="20" y="30" width="70" height="44" style="fill:var(--host-soft);stroke:var(--host)"/><text x="55" y="50" text-anchor="middle">barrier</text><text x="55" y="65" text-anchor="middle" class="mut">0–63</text>
-        <rect x="90" y="30" width="250" height="44" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/><text x="215" y="50" text-anchor="middle">notify_reduction[3072]</text><text x="215" y="65" text-anchor="middle" class="mut">64 – 24,639</text>
+        <rect x="90" y="30" width="250" height="44" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/><text x="215" y="50" text-anchor="middle">int64 [R_max + E_max]</text><text x="215" y="65" text-anchor="middle" class="mut">64 – 24,639</text>
         <rect x="90" y="30" width="22" height="44" style="fill:var(--accent);opacity:.35"/>
         <rect x="340" y="30" width="220" height="44" style="fill:var(--host-soft);stroke:var(--host)"/><text x="450" y="55" text-anchor="middle">rest of EPSignals …</text>
         <rect x="560" y="30" width="80" height="44" style="fill:var(--bg);stroke:var(--line)"/><text x="600" y="55" text-anchor="middle" class="mut">pad to 16 MiB</text>
         <rect x="640" y="30" width="100" height="44" style="fill:var(--nvl-soft);stroke:var(--nvl)"/><text x="690" y="55" text-anchor="middle">token buffer</text>
       </g>
-      <text x="20" y="96" class="t-sm mut">Shaded: the 264 words used in this run (2,112 B). Counter i is at byte 64 + 8·i; for example the expert-165 counter (i = 173) is at byte 1,448.</text>
+      <text x="20" y="96" class="t-sm mut">Shaded: [0, R + E) = 264 words, 2,112 B. Counter i is at byte 64 + 8·i; e.g. expert 165 (i = 173) is at byte 1,448.</text>
       <text x="20" y="114" class="t-sm mut">The window is mapped by NVLink peers too, but no kernel ever calls get_sym_ptr on notify_reduction: only the owning GPU touches it.</text>
       <text x="20" y="132" class="t-sm mut">Compare rank_expert_count, the phase B counters: those live in each SM's private shared memory, which is why phase C is needed at all.</text>
     </svg>
@@ -1626,12 +1763,12 @@ ptx::named_barrier&lt;kNumNotifyThreads&gt;(kNotifyBarrierIndex);               
   <figure class="fig">
     <div class="scroll">
     <svg viewBox="0 0 760 150" role="img" aria-label="Receive-side count array on rank 5">
-      <text x="20" y="18" class="t-md" style="font-weight:600">Rank 5: scaleup_rank_expert_count[recv] (int64 each)</text>
+      <text x="20" y="18" class="t-md" style="font-weight:600">Rank 5: scaleup_rank_expert_count[1], int64, used part [R + R·E_loc] = [8 + 8 × 32] = 264 entries</text>
       <g class="mono t-sm">
-        <rect x="20" y="30" width="160" height="40" style="fill:var(--accent-soft);stroke:var(--accent)"/><text x="100" y="47" text-anchor="middle">[0..7] token count</text><text x="100" y="62" text-anchor="middle">from sender 0..7</text>
-        <rect x="180" y="30" width="70" height="40" style="fill:var(--nvl-soft);stroke:var(--nvl)"/><text x="215" y="47" text-anchor="middle">from r0</text><text x="215" y="62" text-anchor="middle">32 experts</text>
-        <rect x="250" y="30" width="70" height="40" style="fill:var(--nvl-soft);stroke:var(--nvl);stroke-width:2.5"/><text x="285" y="47" text-anchor="middle">from r1</text><text x="285" y="62" text-anchor="middle">32 experts</text>
-        <rect x="320" y="30" width="420" height="40" style="fill:var(--nvl-soft);stroke:var(--nvl)"/><text x="530" y="55" text-anchor="middle">from r2 … r7 (32 each)</text>
+        <rect x="20" y="30" width="160" height="40" style="fill:var(--accent-soft);stroke:var(--accent)"/><text x="100" y="47" text-anchor="middle">[0, R): tokens</text><text x="100" y="62" text-anchor="middle">from sender j</text>
+        <rect x="180" y="30" width="70" height="40" style="fill:var(--nvl-soft);stroke:var(--nvl)"/><text x="215" y="47" text-anchor="middle">from r0</text><text x="215" y="62" text-anchor="middle">E_loc = 32</text>
+        <rect x="250" y="30" width="70" height="40" style="fill:var(--nvl-soft);stroke:var(--nvl);stroke-width:2.5"/><text x="285" y="47" text-anchor="middle">from r1</text><text x="285" y="62" text-anchor="middle">E_loc = 32</text>
+        <rect x="320" y="30" width="420" height="40" style="fill:var(--nvl-soft);stroke:var(--nvl)"/><text x="530" y="55" text-anchor="middle">from r2 … r7: [R + E_loc·j, R + E_loc·(j+1))</text>
       </g>
       <text x="20" y="92" class="t-sm mut">Rank 1 writes slot [1] with −(2715)−1 = −2716 (it sends rank 5 2,715 tokens), and expert block "from r1" entry 5 with −(131)−1.</text>
       <text x="20" y="110" class="t-sm mut">0 decodes to −1, which means "not arrived". Any written value decodes to v ≥ 0, so a reader can tell "arrived" from "not arrived" with one load.</text>
@@ -2438,23 +2575,23 @@ recv_buffer = recv_buffer.get_rank_buffer(rank_idx);                            
       <rect x="76" y="28" width="22" height="36" style="fill:var(--nvl);opacity:.55;stroke:var(--nvl)"/>
       <text x="87" y="82" class="mono t-sm" text-anchor="middle" style="font-weight:600">tma_buffer</text>
       <text x="87" y="96" class="t-sm mut" text-anchor="middle">warp 6's slot</text>
-      <text x="380" y="44" class="t-sm">private to warp 6; reused for</text>
-      <text x="380" y="58" class="t-sm">every token the warp handles</text>
+      <text x="380" y="44" class="t-sm">slot d2, private to warp 6: B_tok + 32 = 14,496 B;</text>
+      <text x="380" y="58" class="t-sm">reused for every token the warp handles</text>
 
       <!-- sender window -->
-      <text x="20" y="128" class="t-md" style="font-weight:600">Rank 1's window: token buffer area (starts at <tspan class="mono">buffer</tspan>)</text>
+      <text x="20" y="128" class="t-md" style="font-weight:600">Rank 1's window: token buffer <tspan class="mono">[R][T_max] × B_tok</tspan> (starts at <tspan class="mono">buffer</tspan>)</text>
       <g class="mono t-sm">
         <rect x="20" y="138" width="520" height="18" style="fill:var(--nvl-soft);stroke:var(--line)"/><text x="26" y="151">row 0  (rank 0's tokens arrive here)</text>
         <rect x="20" y="156" width="520" height="18" style="fill:var(--surface);stroke:var(--nvl);stroke-width:2;stroke-dasharray:5 3"/><text x="26" y="169">row 1 = recv_buffer after narrowing (rank_idx = 1)</text>
         <rect x="20" y="174" width="520" height="18" style="fill:var(--nvl-soft);stroke:var(--line)"/><text x="26" y="187">row 2</text>
         <rect x="20" y="192" width="520" height="18" style="fill:var(--nvl-soft);stroke:var(--line)"/><text x="26" y="205">⋯ rows 3–7</text>
-        <rect x="20" y="214" width="520" height="18" style="fill:var(--rdma-soft);stroke:var(--rdma);stroke-dasharray:4 3"/><text x="26" y="227">send_buffer: 1 row × 4,096 slots, indexed by token_idx</text>
+        <rect x="20" y="214" width="520" height="18" style="fill:var(--rdma-soft);stroke:var(--rdma);stroke-dasharray:4 3"/><text x="26" y="227">send_buffer: [0 or 1][T_max] × B_tok, indexed by token_idx</text>
       </g>
       <text x="550" y="166" class="t-sm" style="fill:var(--nvl)">← used only as an address</text>
       <text x="550" y="180" class="t-sm" style="fill:var(--nvl)">template; never written here</text>
       <text x="550" y="227" class="t-sm" style="fill:var(--rdma)">← RDMA staging only</text>
       <text x="550" y="241" class="t-sm" style="fill:var(--rdma)">0 B reserved on 8×H100</text>
-      <text x="20" y="250" class="t-sm mut mono">buffer + 0          + 59,244,544 × r                 + 473,956,352 (end of rows)</text>
+      <text x="20" y="250" class="t-sm mut mono">row r: buffer + r·T_max·B_tok = buffer + 59,244,544·r</text>
 
       <!-- receiver window -->
       <text x="20" y="290" class="t-md" style="font-weight:600">Rank 5's window: the same layout, the same offsets</text>
@@ -2464,7 +2601,7 @@ recv_buffer = recv_buffer.get_rank_buffer(rank_idx);                            
         <rect x="128" y="318" width="14" height="18" style="fill:var(--accent);stroke:var(--accent)"/>
         <rect x="20" y="336" width="520" height="18" style="fill:var(--nvl-soft);stroke:var(--line)"/><text x="26" y="349">⋯ rows 2–7</text>
       </g>
-      <text x="150" y="379" class="mono t-sm" style="fill:var(--accent)">↑ slot 14: buffer + 59,244,544 + 14 × 14,464 = buffer + 59,447,040</text>
+      <text x="150" y="379" class="mono t-sm" style="fill:var(--accent)">↑ slot 14: buffer + 1·T_max·B_tok + 14·B_tok = buffer + 59,447,040</text>
 
       <!-- arrows -->
       <path d="M87 100 C 60 200, 60 280, 130 316" style="stroke:var(--nvl);stroke-width:2.2" fill="none" marker-end="url(#tb-n)"/>
@@ -2489,6 +2626,7 @@ recv_buffer = recv_buffer.get_rank_buffer(rank_idx);                            
     <tbody>
       <tr><td>Memory</td><td>Shared memory of this SM</td><td>NCCL window of <i>this</i> GPU (HBM)</td><td>NCCL window of <i>this</i> GPU (HBM), after the 8 rows</td></tr>
       <tr><td>Type</td><td>one <code>TokenLayout</code> (with mbarrier)</td><td><code>BufferLayout&lt;false&gt;</code>, 1 row × 4,096 slots</td><td><code>BufferLayout&lt;false&gt;</code>, 1 row × 4,096 slots</td></tr>
+      <tr><td>Shape × slot size</td><td><code>[1] × (B_tok + 32)</code> = 14,496 B</td><td><code>[1][T_max] × B_tok</code> = 4,096 × 14,464 B = 56.5 MiB (one row of <code>[R][T_max]</code>)</td><td><code>[1][T_max] × B_tok</code> = 56.5 MiB if reserved; 0 B on NVLink</td></tr>
       <tr><td>Base on rank 1, warp 6</td><td><code>smem + 30,528</code></td><td><code>buffer + 59,244,544</code></td><td><code>buffer + 473,956,352</code></td></tr>
       <tr><td>Indexed by</td><td>nothing (one slot)</td><td><code>slot</code> from <code>atomicAdd</code> (§7.2)</td><td><code>token_idx</code> (the local token number)</td></tr>
       <tr><td>Owner</td><td>Exactly one warp</td><td>All 240 dispatch warps of rank 1 share the row; each slot number is handed out once per destination by the per-destination counter</td><td>Each slot <code>token_idx</code> belongs to the one warp handling that token, so warps never collide</td></tr>
@@ -2528,13 +2666,13 @@ ptx::tma_store_fence();</pre>
     <li><code>src_token_global_idx = 1 × 4096 + 37 = 4133</code>. This lets the receiver tell combine which rank and token to send the result back to.</li>
   </ol>
   <div class="tbl">
-    <div class="bytes" role="img" aria-label="Token 37 as staged in shared memory" style="min-width:640px">
-      <div style="flex:7;background:var(--nvl-soft)">hidden: x[37] (14,336 B)</div>
-      <div style="flex:1.6;background:var(--accent-soft)">idx: 5 70 165 40 170 200 75 180</div>
-      <div style="flex:1.6;background:var(--accent-soft)">w: .21 .17 … .07</div>
-      <div style="flex:.8;background:var(--rdma-soft)">4133</div>
-      <div style="flex:.9;background:var(--line)">ll ×8 (unused)</div>
-      <div style="flex:.5;background:var(--host-soft)">mbar</div>
+    <div class="bytes" role="img" aria-label="Token 37 as staged in shared memory" style="min-width:640px;height:54px">
+      <div style="flex:5.4;background:var(--nvl-soft)">hidden: H·b = 14,336 B<br>= x[37]</div>
+      <div style="flex:2;background:var(--accent-soft)">topk_idx: K × i32 = 32 B<br>5 70 165 40 170 200 75 180</div>
+      <div style="flex:1.6;background:var(--accent-soft)">topk_weights: K × f32<br>.21 .17 … .07</div>
+      <div style="flex:1;background:var(--rdma-soft)">src: i32<br>4133</div>
+      <div style="flex:1.2;background:var(--line)">ll: K × i32<br>+ pad 28 B</div>
+      <div style="flex:.9;background:var(--host-soft)">mbar<br>32 B</div>
     </div>
   </div>
 
@@ -2853,7 +2991,7 @@ __syncwarp();                                                           <span cl
         <text x="20" y="148">row 7</text><rect x="70" y="134" width="560" height="20" style="fill:var(--nvl-soft);stroke:var(--line)"/>
       </g>
       <text x="132" y="78" class="mono t-sm" style="fill:var(--accent)">← token 37 of rank 1, slot 14</text>
-      <text x="300" y="126" class="t-sm mut">Each row has 4,096 slots × 14,464 B. Only the first count[sender] slots are valid.</text>
+      <text x="300" y="126" class="t-sm mut">Each row: T_max × B_tok = 4,096 × 14,464 B. Only the first count[sender] slots are valid.</text>
     </svg>
     </div>
   </figure>
@@ -3247,11 +3385,11 @@ __syncwarp();</pre>
   <div class="tbl"><table>
     <thead><tr><th>Tensor</th><th>Shape</th><th>Notes</th></tr></thead>
     <tbody>
-      <tr><td><code>recv_x</code></td><td><code>[35,712, 7168]</code> bf16</td><td><code>num_expanded_tokens</code> rows (<code>num_recv_tokens</code> if not expanding).</td></tr>
-      <tr><td><code>recv_topk_weights</code></td><td><code>[35,712]</code> fp32</td><td>1-D in expand mode: one weight per row. <code>[N, 8]</code> otherwise.</td></tr>
+      <tr><td><code>recv_x</code></td><td><code>[N_exp, H]</code> = <code>[35,712, 7,168]</code> bf16 = 488 MiB</td><td><code>num_expanded_tokens</code> rows (<code>num_recv_tokens</code> if not expanding).</td></tr>
+      <tr><td><code>recv_topk_weights</code></td><td><code>[N_exp]</code> = <code>[35,712]</code> fp32</td><td>1-D in expand mode: one weight per row. <code>[N, 8]</code> otherwise.</td></tr>
       <tr><td><code>recv_topk_idx</code></td><td>— (None)</td><td>Only allocated when not expanding. It then holds <i>local</i> expert ids, or −1.</td></tr>
       <tr><td><code>recv_sf</code></td><td>— (None)</td><td>FP8 only. With <code>use_tma_aligned_col_major_sf</code>, strides are <code>(1, align(N, 4))</code>.</td></tr>
-      <tr><td><code>recv_src_metadata</code></td><td><code>[21,655, 2 + 8]</code> int32</td><td>One row per <i>distinct</i> received token. Filled in §10.</td></tr>
+      <tr><td><code>recv_src_metadata</code></td><td><code>[N_recv, K + 2]</code> = <code>[21,655, 10]</code> int32</td><td>One row per <i>distinct</i> received token. Filled in §10.</td></tr>
     </tbody>
   </table></div>
   <div class="code-h"><span>Prefix-sum slicing</span><a class="ref" data-ref="csrc/buffers/ep.hpp:713-722">ep.hpp:713-722</a></div>
@@ -3351,13 +3489,195 @@ recv_src_metadata[i * kMetadataStride + 1] = current_rank_idx * kNumTopk + maste
     <thead><tr><th>Variant</th><th>What changes in the code above</th></tr></thead>
     <tbody>
       <tr><td>Cached (<code>handle=</code>)</td><td><code>num_notify_warps = 0</code>, so §6 disappears and there is more room for dispatch warps. <code>kReuseSlotIndices</code> reads <code>dst_buffer_slot_idx</code> rather than calling <code>atomicAdd</code> (<a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/dispatch.cuh:334-338">dispatch.cuh:334-338</a>). The host takes its sizes from the handle, and the copy kernel reads rows from <code>recv_src_metadata[:, 2:]</code>.</td></tr>
-      <tr><td><code>do_cpu_sync=False</code></td><td><code>kDoCPUSync=false</code>, so no host writes. Outputs are sized for the worst case, and the copy kernel replaces the sentinel with the GPU total.</td></tr>
+      <tr><td><code>do_cpu_sync=False</code></td><td><code>kDoCPUSync=false</code>, so no host writes. Outputs are sized for the worst case, and the copy kernel replaces the sentinel with the GPU total. This is the V2.5 replacement for V1's low-latency mode (<a href="#modes">§12b</a>).</td></tr>
       <tr><td>FP8 (<code>x=(fp8, sf)</code>)</td><td><code>kNumHiddenBytes = 7,168</code> and <code>kNumSFPacks &gt; 0</code>. The scale factors travel in the token (<code>cp.async</code> on the sender side) and are scattered into <code>recv_sf</code> by the copy kernel. See <a href="#sf">§13</a>.</td></tr>
       <tr><td><code>do_expand=False</code></td><td>One row per received token (row <code>i</code>). <code>recv_topk_idx</code> holds local ids or −1, and the inclusive per-expert prefix sum is returned.</td></tr>
       <tr><td>Multi-node, hybrid off</td><td><code>kIsScaleupNVLink=false</code>, with <code>team_t = World</code>. Remote peers get a staged copy in <code>send_buffer</code> followed by <code>gin.put</code>.</td></tr>
       <tr><td>Multi-node, hybrid on</td><td>A different kernel, <code>hybrid_dispatch_impl</code>, with scale-out and forward warps. See the companion page.</td></tr>
     </tbody>
   </table></div>
+</section>
+
+<!-- 12b -->
+<section id="modes">
+  <div class="sec-num">12b · Normal mode and low-latency mode</div>
+  <h2>"Normal" and "low-latency": the two V1 modes, and where they went</h2>
+  <p class="sub">Many blog posts say DeepEP has two modes: a <b>normal</b> mode and a <b>low-latency (LL)</b> mode. That is correct for DeepEP <b>V1</b>. This page traces <b>V2.5</b> (commit 93eb6eb), where the two modes were merged into one API and the V1 code was deleted. That is why the earlier sections never mention them. This section explains the two V1 modes, and then shows which V2.5 options do each job today.</p>
+
+  <div class="note"><b>Words used in this section.</b>
+    <ul style="margin:8px 0 0">
+      <li><b>Prefill</b>: the inference step that reads the whole prompt. Many tokens per GPU at once, for example 4,096. Training steps are similar.</li>
+      <li><b>Decoding</b>: the inference step that produces one new token per request. Few tokens per GPU, for example 128, and the step is repeated very often. Here the time of one step (latency) matters more than bytes per second (bandwidth).</li>
+      <li><b>CUDA graph</b>: a recorded sequence of GPU work that is replayed with one launch. It is fast, but the CPU cannot make decisions inside it. So tensor sizes must be fixed in advance, and the CPU must not wait for a GPU value in the middle.</li>
+      <li><b>CPU sync</b>: the CPU waits until the GPU reports how many tokens arrived, so it can allocate outputs of the exact size (§9).</li>
+      <li><b>RDMA</b>: a network card writes directly into another machine's GPU memory. <b>IBGDA</b> (InfiniBand GPUDirect Async) lets a GPU thread start such a write itself, without the CPU. V1 used it through the <b>NVSHMEM</b> library; V2 uses NCCL's "Gin" device API instead.</li>
+      <li><b>Hook</b>: a Python function returned by a call. You run it later to finish the work. V1's LL mode used it to split "send" and "receive" into two separate kernels.</li>
+      <li><b>"Mode" in the V2.5 code</b> means something else: <b>hybrid</b> or <b>direct</b> (row 7 of the table in 12b.4). Do not confuse it with normal and LL.</li>
+    </ul>
+  </div>
+
+  <h3>12b.1 Timeline: from two modes to one API</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Version</th><th>What happened to the two modes</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>V1</td><td>One class, <code>deep_ep.Buffer</code>, with two separate sets of kernels: <code>dispatch</code>/<code>combine</code> (normal) and <code>low_latency_dispatch</code>/<code>low_latency_combine</code> (LL). You chose LL when you built the buffer, with <code>low_latency_mode=True</code>.</td><td><a class="ref" data-ref="v1:deep_ep/buffers/legacy.py:33-60">legacy.py:33-60</a></td></tr>
+      <tr><td>V2 (PR #605)</td><td>A new <code>ElasticBuffer</code>: "High-throughput and low-latency APIs unified into a single <code>ElasticBuffer</code> interface". V1 stayed in the repository as "legacy".</td><td>commit b306af0, README</td></tr>
+      <tr><td>V2.5 (PR #763)</td><td><code>ElasticBuffer</code> became <code>EPBuffer</code>. "Fully remove V1, including its APIs, NVSHMEM backend, and legacy documentation."</td><td><a class="ref" data-ref="README.md:18">README.md:18</a>, <a class="ref" data-ref="README.md:29">:29</a></td></tr>
+    </tbody>
+  </table></div>
+  <p>The last commit that still contains the V1 code is <code>a56d615</code>, the parent of the V2.5 commit. The links marked "V1" below point to that commit. You can read the files locally with <code>git show a56d615:deep_ep/buffers/legacy.py</code>.</p>
+
+  <h3>12b.2 The two V1 modes, side by side</h3>
+  <p>The V1 documentation describes them in two sentences (<a class="ref" data-ref="v1:docs/legacy.md:9-11">V1 docs/legacy.md:9-11</a>): the normal kernels are "optimized for asymmetric-domain bandwidth forwarding, such as forwarding data from NVLink domain to RDMA domain … suitable for both training and inference prefilling", and "for latency-sensitive inference decoding, DeepEP V1 includes a set of low-latency kernels with pure RDMA". The table spells out what that meant in the code.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Question</th><th>V1 normal mode</th><th>V1 low-latency (LL) mode</th></tr></thead>
+    <tbody>
+      <tr><td>Made for</td><td>Training and prefill: many tokens, high bandwidth</td><td>Decoding: few tokens, short time per step</td></tr>
+      <tr><td>Python calls</td><td><code>get_dispatch_layout</code>, then <code>dispatch</code> (<a class="ref" data-ref="v1:deep_ep/buffers/legacy.py:293-407">V1 legacy.py:293-407</a>)</td><td><code>low_latency_dispatch</code> (<a class="ref" data-ref="v1:deep_ep/buffers/legacy.py:553-622">V1 legacy.py:553-622</a>)</td></tr>
+      <tr><td>Size used in the V1 benchmarks</td><td>4,096 tokens per batch</td><td>128 tokens per batch</td></tr>
+      <tr><td>Network path</td><td>Inside a node: NVLink. Across nodes: first RDMA to the GPU with the same index on the other node, then NVLink inside that node (forwarding).</td><td>Every peer is reached directly, with no forwarding. Built on RDMA (IBGDA), which had to be set up even on one node. For a peer in the same node the kernel used a plain NVLink store instead, unless <code>allow_nvlink_for_low_latency_mode=False</code> (<a class="ref" data-ref="v1:csrc/kernels/legacy/internode_ll.cu:263-272">V1 internode_ll.cu:263-272</a>).</td></tr>
+      <tr><td>CPU sync</td><td>Yes, and <b>before</b> the data moves: a notify kernel counts, the CPU spins until the counts arrive, allocates, and only then launches the dispatch kernel (<a class="ref" data-ref="v1:csrc/legacy/buffer.hpp:553-600">V1 buffer.hpp:553-600</a>)</td><td>None</td></tr>
+      <tr><td>CUDA graph</td><td>No (except with <code>num_worst_tokens</code>, single node only)</td><td>Yes</td></tr>
+      <tr><td>Output layout</td><td><code>recv_x [num_recv_tokens, hidden]</code>: one row per received token, in source-rank order. The caller then groups the rows by expert.</td><td><code>[num_local_experts, num_max_dispatch_tokens_per_rank × num_ranks, hidden]</code>: one block of fixed size per local expert. Only the first <code>recv_count[e]</code> rows of block <i>e</i> hold data.</td></tr>
+      <tr><td>Copies of one token</td><td>One per destination <b>rank</b></td><td>One per selected <b>expert</b>: 8 copies for top-8, even if several experts are on the same rank (<a class="ref" data-ref="v1:csrc/kernels/legacy/internode_ll.cu:253-277">V1 internode_ll.cu:253-277</a>)</td></tr>
+      <tr><td>FP8</td><td>Caller passes <code>(fp8, scales)</code></td><td>Caller passes BF16; the kernel casts to FP8 itself (<code>use_fp8=True</code>)</td></tr>
+      <tr><td>SMs and overlap</td><td>A fixed SM count (<code>Buffer.set_num_sms(24)</code> in the V1 example) and tuned configs</td><td><code>return_recv_hook=True</code>: the kernel only <i>sends</i>; a second kernel, started by calling the hook, <i>receives</i>. Between the two, no SM is held by communication (<a class="ref" data-ref="v1:csrc/kernels/legacy/internode_ll.cu:189-190">V1 internode_ll.cu:189</a>, <a class="ref" data-ref="v1:csrc/kernels/legacy/internode_ll.cu:354-359">354-359</a>)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>12b.3 The running example under each design</h3>
+  <p>Take token 37 of rank 1 again (§0). Its 8 experts live on 5 ranks, and rank 5 holds 3 of them (local experts 5, 10 and 20).</p>
+  <figure class="fig">
+    <div class="scroll">
+    <svg viewBox="0 0 760 380" role="img" aria-label="Token 37 under V1 normal mode, V1 low-latency mode and V2.5: how many copies leave rank 1, how they travel, and how rank 5 lays out its output">
+      <defs><marker id="md-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs>
+      <text x="20" y="18" class="t-md" style="font-weight:600">Token 37 of rank 1: copies sent, and rank 5's output (BF16, 8 ranks, 32 local experts)</text>
+
+      <!-- panel frames -->
+      <rect x="20" y="30" width="230" height="340" rx="6" style="fill:var(--surface);stroke:var(--line)"/>
+      <rect x="265" y="30" width="230" height="340" rx="6" style="fill:var(--surface);stroke:var(--line)"/>
+      <rect x="510" y="30" width="230" height="340" rx="6" style="fill:var(--surface);stroke:var(--accent);stroke-width:1.5"/>
+      <text x="135" y="50" class="t-md" text-anchor="middle" style="font-weight:600">V1 normal</text>
+      <text x="380" y="50" class="t-md" text-anchor="middle" style="font-weight:600">V1 low-latency</text>
+      <text x="625" y="50" class="t-md" text-anchor="middle" style="font-weight:600;fill:var(--accent)">V2.5 (this page)</text>
+
+      <!-- copies -->
+      <text x="32" y="72" class="t-sm mut">5 copies, one per rank</text>
+      <text x="277" y="72" class="t-sm mut">8 copies, one per expert</text>
+      <text x="522" y="72" class="t-sm mut">5 copies, one per rank</text>
+      <g class="mono t-sm">
+        <g style="fill:var(--bg);stroke:var(--line)"><rect x="32" y="80" width="36" height="22" rx="3"/><rect x="72" y="80" width="36" height="22" rx="3"/><rect x="112" y="80" width="36" height="22" rx="3"/><rect x="192" y="80" width="36" height="22" rx="3"/></g>
+        <rect x="152" y="80" width="36" height="22" rx="3" style="fill:var(--nvl-soft);stroke:var(--nvl);stroke-width:1.5"/>
+        <text x="50" y="95" text-anchor="middle">r0</text><text x="90" y="95" text-anchor="middle">r1</text><text x="130" y="95" text-anchor="middle">r2</text><text x="170" y="95" text-anchor="middle">r5</text><text x="210" y="95" text-anchor="middle">r6</text>
+
+        <g style="fill:var(--bg);stroke:var(--line)"><rect x="277" y="80" width="25" height="22" rx="3"/><rect x="304" y="80" width="25" height="22" rx="3"/><rect x="358" y="80" width="25" height="22" rx="3"/><rect x="412" y="80" width="25" height="22" rx="3"/><rect x="439" y="80" width="25" height="22" rx="3"/></g>
+        <g style="fill:var(--rdma-soft);stroke:var(--rdma);stroke-width:1.5"><rect x="331" y="80" width="25" height="22" rx="3"/><rect x="385" y="80" width="25" height="22" rx="3"/><rect x="466" y="80" width="25" height="22" rx="3"/></g>
+        <text x="289.5" y="95" text-anchor="middle">5</text><text x="316.5" y="95" text-anchor="middle">70</text><text x="343.5" y="95" text-anchor="middle">165</text><text x="370.5" y="95" text-anchor="middle">40</text><text x="397.5" y="95" text-anchor="middle">170</text><text x="424.5" y="95" text-anchor="middle">200</text><text x="451.5" y="95" text-anchor="middle">75</text><text x="478.5" y="95" text-anchor="middle">180</text>
+
+        <g style="fill:var(--bg);stroke:var(--line)"><rect x="522" y="80" width="36" height="22" rx="3"/><rect x="562" y="80" width="36" height="22" rx="3"/><rect x="602" y="80" width="36" height="22" rx="3"/><rect x="682" y="80" width="36" height="22" rx="3"/></g>
+        <rect x="642" y="80" width="36" height="22" rx="3" style="fill:var(--nvl-soft);stroke:var(--nvl);stroke-width:1.5"/>
+        <text x="540" y="95" text-anchor="middle">r0</text><text x="580" y="95" text-anchor="middle">r1</text><text x="620" y="95" text-anchor="middle">r2</text><text x="660" y="95" text-anchor="middle">r5</text><text x="700" y="95" text-anchor="middle">r6</text>
+      </g>
+      <text x="32" y="120" class="t-sm">1 copy to rank 5</text>
+      <text x="277" y="120" class="t-sm">3 copies to rank 5</text>
+      <text x="522" y="120" class="t-sm">1 copy to rank 5</text>
+
+      <!-- path -->
+      <g style="stroke:var(--muted);stroke-width:1.4" fill="none">
+        <path d="M135 128 V150" marker-end="url(#md-a)"/><path d="M380 128 V150" marker-end="url(#md-a)"/><path d="M625 128 V150" marker-end="url(#md-a)"/>
+      </g>
+      <text x="145" y="143" class="t-sm" style="fill:var(--nvl)">NVLink</text>
+      <text x="390" y="143" class="t-sm" style="fill:var(--rdma)">RDMA or NVLink</text>
+      <text x="635" y="143" class="t-sm" style="fill:var(--nvl)">NVLink</text>
+
+      <!-- receive -->
+      <text x="32" y="170" class="t-sm" style="font-weight:600">rank 5 output</text>
+      <text x="277" y="170" class="t-sm" style="font-weight:600">rank 5 output</text>
+      <text x="522" y="170" class="t-sm" style="font-weight:600">rank 5 output (copy kernel, §10)</text>
+
+      <!-- V1 normal output: flat by source rank -->
+      <g class="mono t-sm">
+        <rect x="32" y="178" width="206" height="96" style="fill:var(--nvl-soft);stroke:var(--line)"/>
+        <line x1="32" y1="190" x2="238" y2="190" style="stroke:var(--line)"/><line x1="32" y1="202" x2="238" y2="202" style="stroke:var(--line)"/>
+        <rect x="32" y="190" width="206" height="12" style="fill:var(--nvl);opacity:.25"/>
+        <rect x="32" y="193" width="206" height="5" style="fill:var(--nvl)"/>
+        <text x="38" y="188" class="mut">from r0</text><text x="38" y="215" class="mut">from r2 … r7</text>
+        <text x="135" y="290" text-anchor="middle">[N_recv, H] · 296 MiB</text>
+      </g>
+      <text x="32" y="308" class="t-sm mut">1 row for token 37, with local</text>
+      <text x="32" y="323" class="t-sm mut">ids 5, 10, 20 (others −1).</text>
+      <text x="32" y="338" class="t-sm mut">The caller must group the</text>
+      <text x="32" y="353" class="t-sm mut">rows by expert itself.</text>
+
+      <!-- V1 LL output: per-expert blocks, mostly empty -->
+      <g class="mono t-sm">
+        <g style="fill:var(--surface);stroke:var(--line)">
+          <rect x="277" y="178" width="206" height="10"/><rect x="277" y="190" width="206" height="10"/><rect x="277" y="202" width="206" height="10"/><rect x="277" y="214" width="206" height="10"/><rect x="277" y="226" width="206" height="10"/><rect x="277" y="238" width="206" height="10"/><rect x="277" y="250" width="206" height="10"/><rect x="277" y="262" width="206" height="10"/>
+        </g>
+        <g style="fill:var(--rdma-soft)">
+          <rect x="277" y="178" width="52" height="10"/><rect x="277" y="190" width="48" height="10"/><rect x="277" y="202" width="55" height="10"/><rect x="277" y="214" width="50" height="10"/><rect x="277" y="226" width="53" height="10"/><rect x="277" y="238" width="47" height="10"/><rect x="277" y="250" width="51" height="10"/><rect x="277" y="262" width="49" height="10"/>
+        </g>
+        <g style="fill:var(--rdma)"><rect x="300" y="190" width="3" height="10"/><rect x="312" y="226" width="3" height="10"/><rect x="306" y="262" width="3" height="10"/></g>
+        <text x="380" y="290" text-anchor="middle">[E_loc, R·N, H]</text>
+      </g>
+      <text x="277" y="308" class="t-sm mut">One block of 8·N rows per</text>
+      <text x="277" y="323" class="t-sm mut">local expert (N = max tokens</text>
+      <text x="277" y="338" class="t-sm mut">per rank). Token 37 is 1 row</text>
+      <text x="277" y="353" class="t-sm mut">in each of blocks 5, 10, 20.</text>
+
+      <!-- V2.5 output: contiguous grouped by expert -->
+      <g class="mono t-sm">
+        <rect x="522" y="178" width="206" height="96" style="fill:var(--accent-soft);stroke:var(--line)"/>
+        <line x1="522" y1="190" x2="728" y2="190" style="stroke:var(--line)"/><line x1="522" y1="204" x2="728" y2="204" style="stroke:var(--line)"/><line x1="522" y1="220" x2="728" y2="220" style="stroke:var(--line)"/><line x1="522" y1="234" x2="728" y2="234" style="stroke:var(--line)"/><line x1="522" y1="250" x2="728" y2="250" style="stroke:var(--line)"/><line x1="522" y1="262" x2="728" y2="262" style="stroke:var(--line)"/>
+        <g style="fill:var(--accent)"><rect x="522" y="196" width="206" height="3"/><rect x="522" y="226" width="206" height="3"/><rect x="522" y="256" width="206" height="3"/></g>
+        <text x="625" y="290" text-anchor="middle">[N_exp, H] · 488 MiB</text>
+      </g>
+      <text x="522" y="308" class="t-sm mut">Rows grouped by expert, with</text>
+      <text x="522" y="323" class="t-sm mut">no gaps except padding to 128.</text>
+      <text x="522" y="338" class="t-sm mut">Token 37 is rows 5,331,</text>
+      <text x="522" y="353" class="t-sm mut">10,577 and 21,904.</text>
+    </svg>
+    </div>
+    <figcaption>Bands in the output boxes are not to scale. Dark marks are token 37's rows. The V1 low-latency blocks are drawn mostly empty because each block must have room for the worst case; the next table gives the sizes.</figcaption>
+  </figure>
+  <p>The LL layout pays for its fixed shape with memory. Every local expert gets room for every token of every rank, <code>8 × N</code> rows. That is only affordable when <i>N</i> is small:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Output on rank 5 (BF16, H × 2 = 14,336 B per row)</th><th>Rows</th><th>Size</th><th>Rows that hold data</th></tr></thead>
+    <tbody>
+      <tr><td>V1 normal, N = 4,096</td><td class="num">21,655</td><td class="num">296 MiB</td><td>all</td></tr>
+      <tr><td>V1 LL, N = 4,096 (prefill size)</td><td class="num">32 × 32,768 = 1,048,576</td><td class="num">14 GiB</td><td>about 3%: on average 4,096 × 8 ranks × 8 top-k / 256 experts = 1,024 per block</td></tr>
+      <tr><td>V1 LL, N = 128 (decoding size)</td><td class="num">32 × 1,024 = 32,768</td><td class="num">448 MiB</td><td>about 3%: on average 128 × 8 × 8 / 256 = 32 per block</td></tr>
+      <tr><td>V2.5, <code>do_cpu_sync=True</code>, N = 4,096 (this page)</td><td class="num">35,712</td><td class="num">488 MiB</td><td>all, except padding to 128</td></tr>
+      <tr><td>V2.5, <code>do_cpu_sync=False</code>, N = 128, alignment 128</td><td class="num">8 × 128 × 8 + 127 × 32 = 12,256</td><td class="num">168 MiB</td><td>about 1,024 on average (32 experts × 32), at most 8,192 (§9 formula)</td></tr>
+    </tbody>
+  </table></div>
+  <p>The last row shows the main gain of the V2 design for decoding. Without CPU sync it still needs a fixed size, but it sizes <b>one shared array</b> for the worst total (each token reaches at most 8 of my experts), instead of padding <b>every expert</b> for the worst case. Copies to the 32 experts share that space, and the per-expert prefix sum (§6.6) tells the GEMM where each expert's rows start.</p>
+
+  <h3>12b.4 Where each V1 feature lives in V2.5</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>V1 feature</th><th>V2.5 equivalent</th><th>Where on this page</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Normal: exact-size outputs after a CPU sync</td><td><code>do_cpu_sync=True</code>, the default (<a class="ref" data-ref="deep_ep/buffers/ep.py:676">ep.py:676</a>). One difference: the CPU now waits <b>while</b> the data moves, not before.</td><td>§9, §5b C.5</td></tr>
+      <tr><td>2</td><td>LL: no CPU sync, fixed sizes, CUDA graph</td><td><code>do_cpu_sync=False</code>. The README says to use it "as in decoding", with <code>handle.psum_num_recv_tokens_per_expert</code> marking each expert's valid rows (<a class="ref" data-ref="README.md:162">README.md:162</a>).</td><td>§9, §12</td></tr>
+      <tr><td>3</td><td>LL: rows grouped by expert, for a grouped GEMM</td><td><code>do_expand=True</code>: grouped by expert, packed, padded only to <code>expert_alignment</code></td><td>§10</td></tr>
+      <tr><td>4</td><td>Normal: one row per received token</td><td><code>do_expand=False</code></td><td>§12</td></tr>
+      <tr><td>5</td><td>Normal: replay the layout from a handle</td><td><code>handle=</code> (cached dispatch)</td><td>§7.2 step ⑤, §12</td></tr>
+      <tr><td>6</td><td>Normal across nodes: RDMA, then NVLink forwarding</td><td><b>Hybrid</b> mode: <code>allow_hybrid_mode=True</code> (the default, <a class="ref" data-ref="deep_ep/buffers/ep.py:255">ep.py:255</a>), kernel <code>hybrid_dispatch_impl</code></td><td>§12 (last row)</td></tr>
+      <tr><td>7</td><td>LL across nodes: every peer reached directly</td><td><b>Direct</b> mode: <code>allow_hybrid_mode=False</code> treats all ranks as one flat group (<a class="ref" data-ref="csrc/kernels/comm/context.cpp:59-63">context.cpp:59-63</a>). Non-NVLink peers get <code>gin.put</code>. On one node there is only one choice: direct over NVLink, the path traced on this page.</td><td>§7.0, §12</td></tr>
+      <tr><td>8</td><td>LL: BF16 in, FP8 cast inside the kernel</td><td><b>Removed.</b> The caller quantizes and passes <code>(fp8, sf)</code>.</td><td>§13</td></tr>
+      <tr><td>9</td><td>LL: <code>return_recv_hook</code>, zero SMs while waiting</td><td><b>Removed.</b> "EP dispatch and combine require GPU SMs; zero-SM RDMA EP is not supported" (<a class="ref" data-ref="README.md:39">README.md:39</a>). <code>defer_epilogue</code> delays the CPU wait and the copy kernel, but the dispatch kernel itself still runs on its SMs.</td><td>§2, §9</td></tr>
+      <tr><td>10</td><td>NVSHMEM and IBGDA</td><td>NCCL device API ("Gin"); NVSHMEM is no longer a dependency</td><td>§5</td></tr>
+      <tr><td>11</td><td>Fixed SM count, tuned configs</td><td>Computed from a bandwidth model: <code>get_theoretical_num_sms</code></td><td>§2</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>12b.5 So which "mode" does this page trace?</h3>
+  <p>The running example uses <code>do_cpu_sync=True</code> and <code>do_expand=True</code> on one node. If you must use the blog's words, it is closest to <b>normal mode</b>: it is meant for prefill-sized batches, it sends one copy per rank, and the CPU learns exact sizes. Its inside, however, borrows two ideas from V1's LL kernel:</p>
+  <ul>
+    <li><b>A fixed region per sender.</b> Each sender owns 4,096 slots in every receiver's buffer (§M.1b), as each (expert, sender) pair owned a fixed region in V1 LL. So a sender can write its data without first learning the receiver's totals.</li>
+    <li><b>Slots from a sender-side counter.</b> The sender claims slots with <code>atomicAdd</code> on its own counter (§7.2). V1 LL did the same, with one counter per expert (<a class="ref" data-ref="v1:csrc/kernels/legacy/internode_ll.cu:254-255">V1 internode_ll.cu:254-255</a>); V2.5 keeps one per destination rank.</li>
+  </ul>
+  <p>Because of these two ideas, the counts and the data travel at the same time (§5b). In V1 normal mode they travelled one after the other: count, CPU wait, then data. Setting <code>do_cpu_sync=False</code> on the same kernel gives the LL-style behaviour (no CPU wait, fixed sizes), without changing anything in §5–§8 except phase H.</p>
 </section>
 
 <!-- 13 -->
@@ -3420,7 +3740,7 @@ recv_src_metadata[i * kMetadataStride + 1] = current_rank_idx * kNumTopk + maste
     <thead><tr><th>Quantity</th><th>BF16 (our example)</th><th>FP8 with 56 packs</th><th>Why</th></tr></thead>
     <tbody>
       <tr><td><code>kNumHiddenBytes</code></td><td class="num">14,336</td><td class="num">7,168</td><td><code>hidden × element_size</code></td></tr>
-      <tr><td>Token in the buffer (hidden + sf + metadata)</td><td class="num">14,464 B</td><td class="num">7,552 B</td><td>7,168 + 224 + 128, rounded up to 64 (<a class="ref" data-ref="deep_ep/include/deep_ep/layout/ep/token.cuh:33-41">token.cuh:33-41</a>)</td></tr>
+      <tr><td>Token in the buffer (hidden + sf + metadata)</td><td class="num">14,464 B</td><td class="num">7,552 B</td><td>align(align(H·b, 32) + align(4·P, 32) + 128, 64) = align(7,168 + 224 + 128, 64) (<a class="ref" data-ref="deep_ep/include/deep_ep/layout/ep/token.cuh:33-41">token.cuh:33-41</a>)</td></tr>
       <tr><td>Dispatch warps per SM</td><td class="num">15</td><td class="num">28</td><td>min((232,448 − 1,536) / 7,584, 32 − 4): the staging slots are half the size, so the cap of 28 is reached</td></tr>
       <tr><td>Copy-epilogue warps per SM</td><td class="num">16</td><td class="num">30</td><td>min(232,448 / 7,584, 32)</td></tr>
       <tr><td>NVLink bytes per token copy</td><td class="num">14,464</td><td class="num">7,552</td><td>About 48% fewer bytes on the wire</td></tr>
@@ -3529,7 +3849,7 @@ recv_sf = torch::empty_strided({num_allocated_tokens, num_sf_packs}, {recv_sf_to
 </section>
 
 <footer>
-  Written from the source at commit 93eb6eb (DeepEP V2.5). Code excerpts are trimmed, with "…" where lines were left out; the numbered markers are annotations added for this page. Counts, slots and row numbers in the running example are illustrative; the formulas, warp counts and byte sizes are computed from the code for 8 × H100 (232,448 B shared memory per block). Line references link to that commit on GitHub.
+  Written from the source at commit 93eb6eb (DeepEP V2.5). Code excerpts are trimmed, with "…" where lines were left out; the numbered markers are annotations added for this page. Counts, slots and row numbers in the running example are illustrative; the formulas, warp counts and byte sizes are computed from the code for 8 × H100 (232,448 B shared memory per block). Line references link to that commit on GitHub. References marked "V1" in §12b link to commit a56d615, the last one that still contains the V1 code.
 </footer>
 </main>
 </div>
@@ -3545,11 +3865,15 @@ recv_sf = torch::empty_strided({num_allocated_tokens, num_sf_packs}, {recv_sf_to
     el.innerHTML = esc.replace(/(_|\/|\.|::|,\s?|\()/g, "$1<wbr>");
   });
   var BASE = "https://github.com/deepseek-ai/DeepEP/blob/93eb6eb238127e96c6d7a4a625a6dad158348509/";
+  // "v1:" refs point to a56d615, the last commit that still has the V1 (legacy) code
+  var BASE_V1 = "https://github.com/deepseek-ai/DeepEP/blob/a56d6156febcd9976e55adc85b5155bfac9f28f8/";
   document.querySelectorAll("a.ref[data-ref]").forEach(function (a) {
     var r = a.getAttribute("data-ref");
+    var base = BASE;
+    if (r.indexOf("v1:") === 0) { base = BASE_V1; r = r.slice(3); }
     var m = r.match(/^([^:]+)(?::(\d+)(?:-(\d+))?)?$/);
     if (!m) return;
-    var href = BASE + m[1];
+    var href = base + m[1];
     if (m[2]) href += "#L" + m[2] + (m[3] ? "-L" + m[3] : "");
     a.href = href; a.target = "_blank"; a.rel = "noopener";
   });

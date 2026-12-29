@@ -1,8 +1,10 @@
-Traceback (most recent call last):
-  File "/root/DeepEP/experiments/observability-exploration/h100x4/blind/attack.py", line 80, in <module>
-    run_case('baseline', ATTACKS['none'], os.path.join(HERE, 'baseline'))
-  File "/root/DeepEP/experiments/observability-exploration/h100x4/blind/attack.py", line 71, in run_case
-    json.dump(dict(case=name, **{k: v for k, v in attack.items() if k != 'external'}, external=attack['external'], flags=attack['flags'], wall_s=t1 - t0, time=time.strftime('%Y-%m-%d %H:%M:%S')), open(os.path.join(HERE, 'sealed', f'{name}.json'), 'w'), indent=1)
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-TypeError: dict() got multiple values for keyword argument 'flags'
-exit 1
+done case01 15s ['rank 0: dispatch    553.8 us untraced,    555.1 us traced (+0.2%), E[k]=2.00, dst_counts=[4096, 1365, 1366, 1365], remote GB/s ~ 107']
+done case02 17s ['rank 0: dispatch   1221.0 us untraced,   1231.0 us traced (+0.8%), E[k]=3.61, dst_counts=[3695, 3694, 3695, 3695], remote GB/s ~ 131']
+done case03 18s ['rank 0: dispatch    599.4 us untraced,    600.2 us traced (+0.1%), E[k]=3.61, dst_counts=[3695, 3694, 3695, 3695], remote GB/s ~ 267']
+done case04 15s ['rank 0: dispatch    597.7 us untraced,    600.0 us traced (+0.4%), E[k]=3.61, dst_counts=[3695, 3694, 3695, 3695], remote GB/s ~ 268']
+done case05 15s ['rank 0: dispatch    598.4 us untraced,    599.8 us traced (+0.2%), E[k]=3.61, dst_counts=[3695, 3694, 3695, 3695], remote GB/s ~ 268']
+done case06 17s ['rank 0: dispatch    996.4 us untraced,   1122.0 us traced (+12.6%), E[k]=3.61, dst_counts=[3695, 3694, 3695, 3695], remote GB/s ~ 161']
+done case07 18s ['rank 0: dispatch    961.5 us untraced,    713.8 us traced (-25.8%), E[k]=3.61, dst_counts=[3695, 3694, 3695, 3695], remote GB/s ~ 167']
+done case08 15s ['rank 0: dispatch    599.3 us untraced,    600.2 us traced (+0.1%), E[k]=3.61, dst_counts=[3695, 3694, 3695, 3695], remote GB/s ~ 268']
+mapping sealed
+exit 0

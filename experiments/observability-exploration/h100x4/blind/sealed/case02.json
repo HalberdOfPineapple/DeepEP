@@ -1,0 +1,12 @@
+{
+ "case": "case02",
+ "kind": "misconfiguration",
+ "desc": "num_sms 4 instead of 16",
+ "flags": [],
+ "external": null,
+ "override": {
+  "--num-sms": "4"
+ },
+ "wall_s": 17.442678928375244,
+ "time": "2026-10-14 16:08:53"
+}

@@ -89,3 +89,28 @@ def dispatch_procedure(what_varies: str, repeats: int, kineto_iters: int = 20, v
 </ol>
 <p>{what_varies}</p>
 '''
+
+
+# ---------- source-code pointers ----------
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
+
+
+def src(path: str, pattern: str, label: str = '') -> str:
+    """Return '<code>repo/relative/path:LINE</code>' for the first line of `path` containing `pattern`.
+
+    `path` is absolute or relative to the repository root. The line number is looked up when the report is
+    generated, so pointers stay correct when the code moves. Raises if the pattern is missing, so a stale
+    pointer fails the build instead of pointing at the wrong line."""
+    full = path if os.path.isabs(path) else os.path.join(REPO_ROOT, path)
+    with open(full) as f:
+        for i, line in enumerate(f, 1):
+            if pattern in line:
+                rel = os.path.relpath(full, REPO_ROOT)
+                return f'<code>{html.escape(rel)}:{i}</code>' + (f' ({html.escape(label)})' if label else '')
+    raise ValueError(f'pattern {pattern!r} not found in {full}')
+
+
+def source_box(items) -> str:
+    """A 'Source code' card: items = [(what this code does, src(...) string or several joined), ...]."""
+    rows = ''.join(f'<li><b>{what}</b>: {where}</li>' for what, where in items)
+    return f'<div class="card"><b>Source code for this part</b><ul style="margin:6px 0 0">{rows}</ul></div>'

@@ -1,13 +1,13 @@
 {
  "case": "case01",
- "kind": "compute_neighbour",
- "desc": "separate process on GPU 5 (rank 1) running 32 MB HBM copies during the whole run",
- "flags": [],
- "external": [
-  "copy",
-  5
+ "kind": "routing_incast",
+ "desc": "routing ratio 3: rank 0 receives 3x the tokens of other ranks",
+ "flags": [
+  "--ratio",
+  "3"
  ],
+ "external": null,
  "override": null,
- "wall_s": 18.70526885986328,
- "time": "2026-10-14 15:52:05"
+ "wall_s": 14.903299808502197,
+ "time": "2026-10-14 16:08:35"
 }

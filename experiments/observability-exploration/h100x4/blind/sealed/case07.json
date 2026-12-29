@@ -1,0 +1,13 @@
+{
+ "case": "case07",
+ "kind": "foreign_traffic",
+ "desc": "separate 4-process NCCL all_to_all (64 MB) job on GPUs 4-7 during the whole run",
+ "flags": [],
+ "external": [
+  "nccl",
+  64
+ ],
+ "override": null,
+ "wall_s": 18.285415649414062,
+ "time": "2026-10-14 16:10:48"
+}

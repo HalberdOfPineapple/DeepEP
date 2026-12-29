@@ -1,0 +1,23 @@
+patched /root/DeepEP/experiments/observability-exploration/h100x4/common/pkg/deep_ep/include/deep_ep/impls/ep/dispatch.cuh: trace=1 wait_read=False pad_counters=False relocate_recv=0 serial_issue=True
+=== serial_sms16_tok4096 Wed Oct 21 04:39:03 AM UTC 2026
+exit 0 Wed Oct 21 04:39:30 AM UTC 2026
+rank 0: kernel off 1028.0 us, trace 1030.0 us, watch 949.5 us, poison_only 1031.0 us, spin_only 1032.0 us, off_again 1028.0 us; recv [2714, 2711, 2708, 2702, 2713, 2710, 2702, 2701]; watched 1776
+saved results/serial_sms16_tok4096.pt
+=== serial_sms32_tok4096 Wed Oct 21 04:39:30 AM UTC 2026
+exit 0 Wed Oct 21 04:39:57 AM UTC 2026
+rank 0: kernel off 1053.0 us, trace 1057.0 us, watch 1002.0 us, poison_only 1053.0 us, spin_only 1055.0 us, off_again 1052.0 us; recv [2714, 2711, 2708, 2702, 2713, 2710, 2702, 2701]; watched 1776
+saved results/serial_sms32_tok4096.pt
+=== serial_sms16_tok256 Wed Oct 21 04:39:57 AM UTC 2026
+exit 0 Wed Oct 21 04:40:24 AM UTC 2026
+rank 0: kernel off 97.3 us, trace 97.4 us, watch 102.1 us, poison_only 97.3 us, spin_only 97.6 us, off_again 96.6 us; recv [169, 166, 170, 168, 170, 173, 169, 170]; watched 504
+saved results/serial_sms16_tok256.pt
+=== serial_nowatch_sms16_tok4096 Wed Oct 21 04:40:24 AM UTC 2026
+exit 0 Wed Oct 21 04:40:48 AM UTC 2026
+rank 0: kernel off 1029.0 us, trace 1031.0 us, watch 1029.0 us, poison_only 1033.0 us, spin_only 1031.0 us, off_again 1030.0 us; recv [2714, 2711, 2708, 2702, 2713, 2710, 2702, 2701]; watched 0
+saved results/serial_nowatch_sms16_tok4096.pt
+patched /root/DeepEP/experiments/observability-exploration/h100x4/common/pkg/deep_ep/include/deep_ep/impls/ep/dispatch.cuh: trace=1 wait_read=False pad_counters=False relocate_recv=0 serial_issue=False
+=== nowatch_sms16_tok4096 Wed Oct 21 04:40:48 AM UTC 2026
+exit 0 Wed Oct 21 04:41:15 AM UTC 2026
+rank 0: kernel off 1027.0 us, trace 1029.0 us, watch 1028.0 us, poison_only 1029.0 us, spin_only 1029.0 us, off_again 1026.0 us; recv [2714, 2711, 2708, 2702, 2713, 2710, 2702, 2701]; watched 0
+saved results/nowatch_sms16_tok4096.pt
+ALL DONE Wed Oct 21 04:41:15 AM UTC 2026

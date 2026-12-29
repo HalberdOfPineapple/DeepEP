@@ -1,0 +1,1090 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepEP Combine, Line by Line</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky table of contents on the left, one reading column on the right; diagrams scroll sideways inside their own frames on phones. Same system as the dispatch page. */
+:root {
+  --bg: #f3f5f6;
+  --surface: #ffffff;
+  --ink: #15212b;
+  --muted: #586773;
+  --line: #d3dbe0;
+  --code-bg: #eaeef1;
+  --accent: #1d5bb8;
+  --nvl: #0d8564;
+  --rdma: #b8650f;
+  --jit: #7246b8;
+  --host: #4b5d6e;
+  --nvl-soft: rgba(13,133,100,.12);
+  --rdma-soft: rgba(184,101,15,.12);
+  --jit-soft: rgba(114,70,184,.12);
+  --accent-soft: rgba(29,91,184,.10);
+  --host-soft: rgba(75,93,110,.10);
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e141a; --surface: #141c24; --ink: #e2e8ed; --muted: #94a2ae; --line: #2a3641; --code-bg: #1a242e;
+    --accent: #78a9ff; --nvl: #3fcf9e; --rdma: #f0a24f; --jit: #b694f2; --host: #a3b3c2;
+    --nvl-soft: rgba(63,207,158,.14); --rdma-soft: rgba(240,162,79,.14); --jit-soft: rgba(182,148,242,.14); --accent-soft: rgba(120,169,255,.12); --host-soft: rgba(163,179,194,.10);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e141a; --surface: #141c24; --ink: #e2e8ed; --muted: #94a2ae; --line: #2a3641; --code-bg: #1a242e;
+  --accent: #78a9ff; --nvl: #3fcf9e; --rdma: #f0a24f; --jit: #b694f2; --host: #a3b3c2;
+  --nvl-soft: rgba(63,207,158,.14); --rdma-soft: rgba(240,162,79,.14); --jit-soft: rgba(182,148,242,.14); --accent-soft: rgba(120,169,255,.12); --host-soft: rgba(163,179,194,.10);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15.5px; line-height: 1.6; margin: 0; }
+.shell { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 48px; max-width: 1180px; margin: 0 auto; padding-inline: 24px; padding-block: 40px 80px; }
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; font-size: 13.5px; max-height: calc(100vh - 48px); overflow-y: auto; }
+nav.toc .k { font-family: var(--f-display); text-transform: uppercase; letter-spacing: .08em; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+nav.toc a { display: block; color: var(--muted); text-decoration: none; padding: 4px 10px; border-left: 2px solid var(--line); }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--ink); border-left-color: var(--accent); }
+nav.toc a.active { color: var(--ink); border-left-color: var(--accent); font-weight: 500; }
+main { min-width: 0; max-width: 860px; }
+header.top { padding-bottom: 28px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.eyebrow { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); }
+h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(34px, 5vw, 48px); line-height: 1.05; margin: 10px 0 14px; text-wrap: balance; letter-spacing: -.01em; }
+h2 { font-family: var(--f-display); font-weight: 600; font-size: 28px; line-height: 1.15; margin: 0 0 6px; text-wrap: balance; }
+h3 { font-family: var(--f-display); font-weight: 600; font-size: 19.5px; margin: 30px 0 8px; text-wrap: balance; }
+h4 { font-family: var(--f-body); font-weight: 600; font-size: 15px; margin: 18px 0 6px; }
+p { margin: 0 0 12px; max-width: 68ch; }
+.lede { font-size: 17px; color: var(--muted); max-width: 64ch; }
+section { padding-top: 44px; scroll-margin-top: 16px; }
+.sec-num { font-family: var(--f-mono); font-size: 12.5px; color: var(--accent); }
+.sub { color: var(--muted); margin-bottom: 18px; }
+code, .mono { font-family: var(--f-mono); font-size: .86em; }
+code, pre, .mono, a.ref, .hop .fn, .bytes, table.lanes td { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+p code, li code, td code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: break-word; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ul, ol { padding-left: 22px; margin: 0 0 12px; }
+li { margin-bottom: 4px; max-width: 68ch; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+.fig { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; margin: 18px 0 22px; }
+.fig .scroll { overflow-x: auto; padding: 14px 14px 6px; }
+.fig svg { display: block; width: 100%; min-width: 640px; height: auto; }
+.fig figcaption { font-size: 13px; color: var(--muted); padding: 8px 16px 12px; border-top: 1px solid var(--line); }
+svg text { font-family: var(--f-body); fill: var(--ink); }
+svg .mono { font-family: var(--f-mono); }
+svg .mut { fill: var(--muted); }
+svg .t-sm { font-size: 11.5px; }
+svg .t-md { font-size: 13px; }
+svg .t-lg { font-size: 15px; font-weight: 600; }
+
+/* call chain */
+.chain { list-style: none; padding: 0; margin: 14px 0 20px; position: relative; }
+.chain::before { content: ""; position: absolute; left: 21px; top: 10px; bottom: 10px; width: 2px; background: var(--line); }
+.chain li { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; margin: 0 0 12px; max-width: none; }
+.tag { position: relative; z-index: 1; font-family: var(--f-mono); font-size: 10.5px; font-weight: 500; letter-spacing: .04em; text-align: center; border-radius: 4px; padding: 3px 0; height: fit-content; margin-top: 2px; border: 1px solid currentColor; background: var(--surface); }
+.tag.py { color: var(--accent); } .tag.cpp { color: var(--host); } .tag.jit { color: var(--jit); } .tag.gpu { color: var(--nvl); } .tag.net { color: var(--rdma); }
+.hop { min-width: 0; }
+.hop .fn { font-family: var(--f-mono); font-size: 13.5px; font-weight: 500; overflow-wrap: break-word; }
+.hop .d { color: var(--muted); font-size: 14px; margin-top: 2px; }
+a.ref { font-family: var(--f-mono); font-size: 12px; color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--line); overflow-wrap: break-word; }
+a.ref:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.hop a.ref { margin-left: 8px; }
+
+pre { background: var(--code-bg); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-family: var(--f-mono); font-size: 12.8px; line-height: 1.55; margin: 12px 0 18px; }
+pre .c { color: var(--muted); font-style: italic; }
+pre .k { color: var(--jit); }
+pre .s { color: var(--nvl); }
+.code-h { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin-top: 16px; margin-bottom: -6px; }
+
+.tbl { overflow-x: auto; margin: 12px 0 20px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-display); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+td:first-child { min-width: 9.5em; }
+
+.note { border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; margin: 14px 0 18px; background: var(--surface); font-size: 14.5px; }
+.note b { font-family: var(--f-display); font-weight: 600; letter-spacing: .02em; }
+
+.bytes { display: flex; width: 100%; min-width: 600px; height: 46px; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); font-family: var(--f-mono); font-size: 11.5px; }
+.bytes div { display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 4px; border-right: 1px solid var(--line); line-height: 1.2; }
+.bytes div:last-child { border-right: none; }
+
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 14px 0 18px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; font-size: 14px; min-width: 0; }
+.card h4 { margin-top: 0; }
+.card p { margin-bottom: 6px; }
+
+footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+
+@media (max-width: 900px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 0; padding-inline: 16px; padding-block: 24px 56px; }
+  nav.toc { position: static; max-height: none; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 6px; padding: 12px; background: var(--surface); }
+  nav.toc ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid2 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) { nav.toc ol { grid-template-columns: minmax(0, 1fr); } td:first-child { white-space: normal; } }
+td.num { font-variant-numeric: tabular-nums; }
+.mk { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--accent); color: var(--surface); font-family: var(--f-mono); font-size: 11px; font-style: normal; line-height: 1; vertical-align: 1px; }
+ol.anno { list-style: none; counter-reset: a; padding: 0; margin: 4px 0 22px; display: grid; gap: 8px; }
+ol.anno > li { counter-increment: a; position: relative; padding-left: 30px; max-width: none; font-size: 14.5px; }
+ol.anno > li::before { content: counter(a); display: grid; place-items: center; width: 18px; height: 18px; border-radius: 9px; background: var(--accent); color: var(--surface); font-family: var(--f-mono); font-size: 11px; position: absolute; left: 0; top: 3px; }
+table.lanes td, table.lanes th { text-align: center; font-family: var(--f-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.lanes td:first-child, table.lanes th:first-child { text-align: left; font-family: var(--f-body); font-size: 13.5px; }
+table.lanes td.on { background: var(--nvl-soft); color: var(--ink); font-weight: 600; }
+table.lanes td.off { color: var(--muted); }
+.math { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px; margin: 14px 0 18px; font-size: 15.5px; line-height: 1.9; overflow-x: auto; }
+.math .f { font-family: "Times New Roman", Times, serif; font-size: 17px; white-space: nowrap; }
+.math .f i { font-style: italic; }
+.math .f sub, .math .f sup { font-size: 70%; }
+.math .why { color: var(--muted); font-size: 13.5px; }
+.steps4 { list-style: none; padding: 0; margin: 14px 0 18px; display: grid; gap: 10px; counter-reset: st; }
+.steps4 li { counter-increment: st; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; max-width: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font-size: 14.5px; }
+.steps4 li::before { content: counter(st); font-family: var(--f-mono); font-size: 13px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--surface); margin-top: 2px; }
+.steps4 b { font-family: var(--f-display); font-size: 15px; }
+.words { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; font-size: 14px; }
+.words dt { font-family: var(--f-mono); font-size: 12.5px; color: var(--accent); margin: 0; }
+.words dd { margin: 0; max-width: 60ch; }
+</style>
+</head>
+<body>
+
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <div class="k">Contents</div>
+  <ol>
+    <li><a href="#example">0 · Setup and running example</a></li>
+    <li><a href="#words">0b · Words used on this page</a></li>
+    <li><a href="#overview">0c · What combine computes</a></li>
+    <li><a href="#map">1 · The path at a glance</a></li>
+    <li><a href="#memory">1b · Memory map</a></li>
+    <li><a href="#py">2 · Python: EPBuffer.combine</a></li>
+    <li><a href="#host">3 · C++: EPBuffer::combine</a></li>
+    <li><a href="#launch">4 · Launcher and template</a></li>
+    <li><a href="#kernel">5 · Kernel prologue</a></li>
+    <li><a href="#split">6 · Work split across warps</a></li>
+    <li><a href="#send">7 · Per token: reduce and push</a></li>
+    <li><a href="#reduce">7.4 · combine_reduce in detail</a></li>
+    <li><a href="#end">8 · Closing barrier</a></li>
+    <li><a href="#hostepi">9 · Host epilogue</a></li>
+    <li><a href="#epi">10 · Reduce epilogue kernel</a></li>
+    <li><a href="#result">11 · What you get back</a></li>
+    <li><a href="#variants">12 · Variants</a></li>
+    <li><a href="#backward">12b · Combine as a backward pass</a></li>
+    <li><a href="#precision">13 · Precision: one or two reductions</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="top">
+  <div class="eyebrow">deepseek-ai/DeepEP · main @ 93eb6eb · direct combine on 8 × H100</div>
+  <h1>DeepEP Combine, Line by Line</h1>
+  <p class="lede">This page traces one call to <code>EPBuffer.combine</code>: how the expert outputs for one token travel from the GPUs that computed them back to the GPU that owns the token, and how they are added up on the way. It is the return trip of the companion page "DeepEP Dispatch, Line by Line", and it follows the same token. <a href="#overview">§0c</a> states the whole operation as a formula with the tensor shapes on each rank, before the code begins.</p>
+  <div class="legend" aria-label="Colour legend">
+    <span><i class="sw" style="background:var(--accent)"></i>Python</span>
+    <span><i class="sw" style="background:var(--host)"></i>Host C++</span>
+    <span><i class="sw" style="background:var(--jit)"></i>DeepJIT / template</span>
+    <span><i class="sw" style="background:var(--nvl)"></i>GPU kernel / NVLink</span>
+  </div>
+</header>
+
+<!-- 0 -->
+<section id="example">
+  <div class="sec-num">00</div>
+  <h2>Setup and the running example</h2>
+  <p class="sub">Same configuration as the dispatch page: a DeepSeek-V3-shaped layer, one process per GPU, NVLink between all eight GPUs, and the dispatch was run with <code>do_expand=True</code>.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Name in code</th><th>Value</th><th>Where it comes from</th></tr></thead>
+    <tbody>
+      <tr><td><code>num_ranks</code> / <code>kNumRanks</code></td><td class="num">8</td><td>Group size. Also the NVLink (LSA) team size, so <code>num_scaleout_ranks = 1</code> and <code>is_scaleup_nvlink = true</code>.</td></tr>
+      <tr><td><code>hidden</code></td><td class="num">7,168</td><td><code>x.shape[1]</code>. In BF16 that is <code>kNumHiddenBytes = 14,336</code>. Combine inputs are always BF16.</td></tr>
+      <tr><td><code>num_experts</code>, <code>num_topk</code></td><td class="num">256, 8</td><td>From the handle. <code>kNumExpertsPerRank = 32</code>.</td></tr>
+      <tr><td><code>num_max_tokens_per_rank</code></td><td class="num">4,096</td><td>From the handle. Fixed at buffer construction.</td></tr>
+      <tr><td><code>num_sms</code> / <code>kNumSMs</code></td><td class="num">16</td><td>Default 0 means "reuse the SM count from the dispatch handle".</td></tr>
+      <tr><td><code>allow_multiple_reduction</code></td><td>True</td><td>Buffer construction option, default True. It lets each sender add up its own expert rows before sending (<a href="#precision">§13</a>).</td></tr>
+      <tr><td><code>use_expanded_layout</code></td><td>True</td><td>Equals <code>handle.do_expand</code>. The input has one row per (token, local expert) pair.</td></tr>
+      <tr><td><code>bias</code></td><td>one tensor</td><td>The shared expert's output, <code>[4096, 7168]</code> BF16, added once at the end on the owning rank.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>The token we follow, from the other end</h3>
+  <p>On the dispatch page, token <b>37</b> of rank 1 was sent to five ranks. Rank 5 received it as its received token <b>2,712</b> and copied it into three expert rows, because three of the token's eight experts live on rank 5. The copy epilogue recorded this in one row of <code>recv_src_metadata</code>:</p>
+  <div class="tbl"><table class="lanes">
+    <thead><tr><th><code>recv_src_metadata[2712]</code></th><th>[0]</th><th>[1]</th><th>[2]</th><th>[3]</th><th>[4]</th><th>[5]</th><th>[6]</th><th>[7]</th><th>[8]</th><th>[9]</th></tr></thead>
+    <tbody>
+      <tr><td>value</td><td>4133</td><td>15</td><td class="off">−1</td><td class="off">−1</td><td class="on">5,331</td><td class="off">−1</td><td class="on">10,577</td><td class="off">−1</td><td class="off">−1</td><td class="on">21,904</td></tr>
+      <tr><td>meaning</td><td colspan="1">src rank·4096 + token</td><td>src rank·8 + master lane</td><td colspan="8">expanded row of <code>x</code> for each top-k lane (−1 if that expert is not on this rank)</td></tr>
+    </tbody>
+  </table></div>
+  <p>The expert kernels on rank 5 then wrote their outputs into those rows, and the caller multiplied each row by its router weight. So when combine starts, rank 5's input <code>x</code> has 35,712 rows, and rows 5,331, 10,577 and 21,904 hold <i>w·expert(token 37)</i> for experts 165, 170 and 180. The matching 1-D <code>topk_weights</code> holds .15, .11 and .07 at those rows.</p>
+  <p>Combine has to produce, on rank 1, one row <code>combined_x[37]</code> that equals the sum of all eight weighted expert outputs, plus the bias. Rank 5 contributes three of the eight. Four other ranks contribute the rest:</p>
+  <div class="tbl"><table class="lanes">
+    <thead><tr><th>Top-k slot (lane)</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead>
+    <tbody>
+      <tr><td><code>topk_idx[37]</code> (on rank 1)</td><td>5</td><td>70</td><td>165</td><td>40</td><td>170</td><td>200</td><td>75</td><td>180</td></tr>
+      <tr><td>Owner rank = expert / 32</td><td>0</td><td>2</td><td class="on">5</td><td>1</td><td class="on">5</td><td>6</td><td>2</td><td class="on">5</td></tr>
+      <tr><td><code>topk_weights[37]</code></td><td>.21</td><td>.17</td><td>.15</td><td>.12</td><td>.11</td><td>.09</td><td>.08</td><td>.07</td></tr>
+    </tbody>
+  </table></div>
+  <p>Ranks 0, 1, 2, 5 and 6 each send exactly one row for token 37: rank 2 and rank 5 first add their own two or three rows together. Rank 1 then adds the five arriving rows and the bias. The counts and row numbers are made up for illustration, as on the dispatch page, but every formula is the code's own.</p>
+  <div class="note"><b>Combine does not multiply by the router weights.</b> It only adds rows and forwards the weights unchanged. The caller applies the weights before calling combine (in the demo, <code>y = expert_out * recv_w</code>). The forwarded weights matter in the backward pass, where they carry gradients (<a href="#backward">§12b</a>).</div>
+</section>
+
+<!-- 0b -->
+<section id="words">
+  <div class="sec-num">00b</div>
+  <h2>Words used on this page</h2>
+  <dl class="words">
+    <dt>reduce / reduction</dt><dd>Adding several rows of numbers into one row. "Multiple reduction" means adding in two stages: first on the sender, then on the receiver.</dd>
+    <dt>expanded layout</dt><dd>The input has one row per (token, local expert) pair instead of one row per token. Dispatch produced it with <code>do_expand=True</code>.</dd>
+    <dt>slot</dt><dd>One fixed-size place for one token in the communication buffer. In combine the slot holds B_comb = 14,400 bytes: the hidden row and the top-k weights (formula in §1b M.1).</dd>
+    <dt>rank layout</dt><dd>The combine buffer on each rank is a table with one row per <i>sending rank</i> and one column per token. Rank 5 always writes into row 5.</dd>
+    <dt>warp, lane</dt><dd>A warp is a group of 32 GPU threads that execute together. A lane is one thread of the warp. Here one warp handles one token at a time, and lane <i>k</i> holds top-k entry <i>k</i>.</dd>
+    <dt>TMA</dt><dd>Tensor Memory Accelerator: a hardware copy engine. One thread asks it to move a block of bytes between shared memory and global memory (local or on a peer GPU), then the warp waits for completion.</dd>
+    <dt>mbarrier</dt><dd>A counter in shared memory that TMA updates when a copy into shared memory has finished. The warp waits on it.</dd>
+    <dt>symmetric window</dt><dd>A memory region registered with NCCL at the same offset on every GPU. A local address can be translated into the same place in a peer's memory and written over NVLink.</dd>
+    <dt>PDL</dt><dd>Programmatic Dependent Launch. The epilogue kernel is launched early and waits inside with <code>cudaGridDependencySynchronize</code> until the main kernel has finished.</dd>
+  </dl>
+</section>
+
+<!-- 0c -->
+<section id="overview">
+  <div class="sec-num">00c</div>
+  <h2>What combine computes: the operation, the shapes, the procedure</h2>
+  <p class="sub">Before the code: the whole operation as one formula, the tensors that enter and leave each rank, and the four steps every rank performs.</p>
+
+  <h3>O.0 Inputs and outputs, in plain words</h3>
+  <p><b>What dispatch left behind.</b> Dispatch took each token on its owner GPU and copied it to the GPUs that hold its chosen experts. Afterwards every GPU holds a stack of rows, <code>recv_x</code>, one row per (token, local expert) pair, grouped by expert. The expert kernels overwrite these rows in place: row <i>j</i> becomes expert(token) for whichever token and expert row <i>j</i> stands for. The caller then multiplies each row by that token's router weight for that expert.</p>
+  <p><b>Combine's input, on each GPU:</b> that same stack of rows, now holding weighted expert outputs. <code>x[j]</code> means "weight × expert output" for one (token, expert) pair that this GPU computed. The GPU cannot tell from <code>x</code> alone which token or expert row <i>j</i> belongs to. That mapping lives in the handle (<code>recv_src_metadata</code>), which is why the handle is a required argument.</p>
+  <p><b>Combine's output, on each GPU:</b> one row per token this GPU <i>owns</i>, in the order the tokens had when they were given to dispatch. <code>combined_x[t]</code> is the MoE layer's output for token <i>t</i>: the sum of its top-k weighted expert outputs, wherever those experts ran, plus the shared-expert bias if given. It is what a single-GPU MoE computes as Σ<sub><i>k</i></sub> <i>w<sub>k</sub></i> · expert<sub><i>k</i></sub>(<i>x<sub>t</sub></i>). Combine is therefore the inverse of dispatch: dispatch scatters one token into several rows on several GPUs; combine gathers those rows back into one row on the owner, adding them.</p>
+  <p><b>A tiny example.</b> Two GPUs, four experts, top-2, two tokens per GPU. Experts 0 and 1 live on GPU 0, experts 2 and 3 on GPU 1. GPU 0 owns tokens a0 and a1; GPU 1 owns b0 and b1. The router chose a0 → {0, 2}, a1 → {2, 3}, b0 → {1, 2}, b1 → {0, 1}. Write <i>w</i>·e<sub>2</sub>(a0) for "a0's weight for expert 2, times expert 2's output for a0".</p>
+  <div class="tbl"><table>
+    <thead><tr><th>GPU</th><th>Combine input <code>x</code>: one row per (token, expert) pair this GPU computed</th><th>Combine output <code>combined_x</code>: one row per token this GPU owns</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td><i>w</i>·e<sub>0</sub>(a0), <i>w</i>·e<sub>0</sub>(b1), <i>w</i>·e<sub>1</sub>(b0), <i>w</i>·e<sub>1</sub>(b1)</td><td>a0: <i>w</i>·e<sub>0</sub>(a0) + <i>w</i>·e<sub>2</sub>(a0)<br>a1: <i>w</i>·e<sub>2</sub>(a1) + <i>w</i>·e<sub>3</sub>(a1)</td></tr>
+      <tr><td>1</td><td><i>w</i>·e<sub>2</sub>(a0), <i>w</i>·e<sub>2</sub>(a1), <i>w</i>·e<sub>2</sub>(b0), <i>w</i>·e<sub>3</sub>(a1)</td><td>b0: <i>w</i>·e<sub>1</sub>(b0) + <i>w</i>·e<sub>2</sub>(b0)<br>b1: <i>w</i>·e<sub>0</sub>(b1) + <i>w</i>·e<sub>1</sub>(b1)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Read one output. Both of a1's experts live on GPU 1, so GPU 1 adds its two rows for a1 and sends one row to GPU 0, which stores it as <code>combined_x[a1]</code>. For a0, each GPU holds one row; GPU 1 sends its row over and GPU 0 adds it to its own. Every input row is used exactly once, and every output row receives exactly one row from each GPU that computed something for that token.</p>
+  <p><b>The optional inputs.</b> <code>topk_weights</code> is one number per input row. Combine does not multiply by it; it only forwards it to the owner as <code>combined_topk_weights[t, k]</code>. In the forward pass that is a round trip with no new information. It exists for the backward pass (<a href="#backward">§12b</a>), where the same call sums gradients and the "weights" are the per-copy weight gradients. <code>bias</code> is one row per owned token (the shared expert's output in the demo) and is simply added to the output row.</p>
+  <p><b>In the running example.</b> Rank 5's input is the 35,712 weighted expert rows it computed; three of them (rows 5,331, 10,577, 21,904) are for token 37 of rank 1. Rank 1's output row 37 is the sum of those three rows plus five more rows held by ranks 0, 1, 2 and 6, plus the bias.</p>
+
+  <h3>O.1 The operation in one line</h3>
+  <p>Call the number of ranks <i>R</i> = 8, the top-k count <i>K</i> = 8 and the hidden size <i>H</i> = 7,168. Rank <i>o</i> owns tokens <i>t</i> = 0 … <i>T<sub>o</sub></i> − 1. Dispatch sent each token to the <i>K</i> experts <i>e<sub>t,0</sub></i> … <i>e<sub>t,K−1</sub></i>; expert <i>e</i> lives on rank <i>r</i>(<i>e</i>) = ⌊<i>e</i> / 32⌋. On that rank the expert's output for the token, already multiplied by the router weight by the caller, sits in row <i>row</i>(<i>t</i>, <i>k</i>) of that rank's input <i>X</i><sup>(<i>r</i>)</sup>. Combine computes, for every rank <i>o</i> and every token it owns:</p>
+  <div class="math">
+    <div class="f"><i>C</i><sup>(<i>o</i>)</sup>[<i>t</i>] &nbsp;=&nbsp; <i>B</i><sup>(<i>o</i>)</sup>[<i>t</i>] &nbsp;+&nbsp; <span style="font-size:150%;vertical-align:-3px">&sum;</span><sub><i>k</i>=0…<i>K</i>−1</sub> &nbsp;<i>X</i><sup>(<i>r</i>(<i>e</i><sub><i>t,k</i></sub>))</sup>[<i>row</i>(<i>t</i>, <i>k</i>)]</div>
+    <div class="why">One output row = bias row + the sum of <i>K</i> input rows that live on up to <i>K</i> different GPUs. The sum is what the MoE layer needs: <i>y</i> = Σ<sub><i>k</i></sub> <i>w<sub>k</sub></i> · expert<sub><i>k</i></sub>(<i>x</i>), with the weights already inside <i>X</i>.</div>
+  </div>
+  <p>The kernels evaluate this in two stages, grouped by the rank that holds the rows. Rank <i>r</i> first adds the rows it holds for token <i>t</i>, then the owner adds one partial sum per contributing rank:</p>
+  <div class="math">
+    <div class="f"><i>S</i><sub><i>r</i></sub>[<i>t</i>] &nbsp;=&nbsp; bf16<span style="font-size:130%">(</span> <span style="font-size:150%;vertical-align:-3px">&sum;</span><sub><i>k</i> : <i>r</i>(<i>e</i><sub><i>t,k</i></sub>) = <i>r</i></sub> &nbsp;<i>X</i><sup>(<i>r</i>)</sup>[<i>row</i>(<i>t</i>, <i>k</i>)] <span style="font-size:130%">)</span> <span class="why" style="margin-left:18px">on the sender, §7</span></div>
+    <div class="f"><i>C</i><sup>(<i>o</i>)</sup>[<i>t</i>] &nbsp;=&nbsp; bf16<span style="font-size:130%">(</span> <i>B</i><sup>(<i>o</i>)</sup>[<i>t</i>] &nbsp;+&nbsp; <span style="font-size:150%;vertical-align:-3px">&sum;</span><sub><i>r</i> ∈ ranks(<i>t</i>)</sub> &nbsp;<i>S</i><sub><i>r</i></sub>[<i>t</i>] <span style="font-size:130%">)</span> <span class="why" style="margin-left:18px">on the owner, §10</span></div>
+    <div class="why">ranks(<i>t</i>) is the set of distinct ranks among the token's <i>K</i> experts: at most <i>K</i>, often fewer. The inner sums use fp32 and round once to BF16; the two roundings are the "multiple reduction" of §13. The weights are forwarded alongside: <i>W</i><sup>(<i>o</i>)</sup>[<i>t</i>, <i>k</i>] = <i>w</i><sup>(<i>r</i>(<i>e</i><sub><i>t,k</i></sub>))</sup>[<i>row</i>(<i>t</i>, <i>k</i>)].</div>
+  </div>
+  <p>For token 37 of rank 1, ranks(37) = {0, 1, 2, 5, 6}, so the owner adds five partial sums and the bias. Rank 5's partial sum covers <i>k</i> = 2, 4, 7 (rows 5,331, 10,577, 21,904); rank 2's covers <i>k</i> = 1, 6; the other three ranks each hold one row and their "sum" is a copy.</p>
+
+  <h3>O.2 Tensors on each rank</h3>
+  <p>Every rank is both a sender and an owner. The same call on rank <i>r</i> reads these tensors and writes these outputs. Sizes for the example are given for rank 5 (where we follow the sending side) and rank 1 (where we follow the owning side).</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Tensor on rank <i>r</i></th><th>Shape</th><th>Rank 5</th><th>Rank 1</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><code>x</code> = <i>X</i><sup>(<i>r</i>)</sup></td><td><code>[N<sub>r</sub>, H]</code> bf16</td><td class="num">[35,712, 7,168]</td><td class="num">[N<sub>1</sub>, 7,168]</td><td>Input. One row per (received token, local expert) pair, padded per expert. The rows this rank must send away.</td></tr>
+      <tr><td><code>topk_weights</code> = <i>w</i><sup>(<i>r</i>)</sup></td><td><code>[N<sub>r</sub>]</code> f32</td><td class="num">[35,712]</td><td class="num">[N<sub>1</sub>]</td><td>Input, optional. One weight per row of <code>x</code>, forwarded to the owner.</td></tr>
+      <tr><td><code>handle.recv_src_metadata</code></td><td><code>[R<sub>r</sub>, K+2]</code> i32</td><td class="num">[21,655, 10]</td><td class="num">[R<sub>1</sub>, 10]</td><td>From dispatch. For each received token: owner rank and token, and the <i>K</i> row numbers in <code>x</code>. Defines <i>row</i>(<i>t</i>, <i>k</i>).</td></tr>
+      <tr><td><code>handle.topk_idx</code></td><td><code>[T<sub>r</sub>, K]</code> int64</td><td class="num">[T<sub>5</sub>, 8]</td><td class="num">[4,096, 8]</td><td>From dispatch. The owner's own routing. Defines ranks(<i>t</i>).</td></tr>
+      <tr><td><code>bias</code> = <i>B</i><sup>(<i>r</i>)</sup></td><td><code>[T<sub>r</sub>, H]</code> bf16</td><td class="num">[T<sub>5</sub>, 7,168]</td><td class="num">[4,096, 7,168]</td><td>Input, optional (0, 1 or 2 tensors). Indexed by the owner's token.</td></tr>
+      <tr><td>communication buffer</td><td><code>[R][T_max] × B_comb</code> = 8 × 4,096 × 14,400 B</td><td class="num">450 MiB</td><td class="num">450 MiB</td><td>Internal. Slot [<i>s</i>][<i>t</i>] receives <i>S<sub>s</sub></i>[<i>t</i>] from rank <i>s</i>. Lives in the NCCL window and is written by peers.</td></tr>
+      <tr><td><code>combined_x</code> = <i>C</i><sup>(<i>r</i>)</sup></td><td><code>[T<sub>r</sub>, H]</code> bf16</td><td class="num">[T<sub>5</sub>, 7,168]</td><td class="num">[4,096, 7,168]</td><td>Output. One row per token this rank owns, in dispatch input order.</td></tr>
+      <tr><td><code>combined_topk_weights</code> = <i>W</i><sup>(<i>r</i>)</sup></td><td><code>[T<sub>r</sub>, K]</code> f32</td><td class="num">[T<sub>5</sub>, 8]</td><td class="num">[4,096, 8]</td><td>Output, only if <code>topk_weights</code> was given. The forwarded weight for each top-k slot.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Three different counts appear per rank: <i>T<sub>r</sub></i> tokens it owns (its dispatch input, at most 4,096), <i>R<sub>r</sub></i> distinct tokens it received (21,655 on rank 5), and <i>N<sub>r</sub></i> expanded rows it holds (35,712 on rank 5, which is the sum over its 32 local experts of the padded row counts). The main kernel loops over <i>R<sub>r</sub></i>; the epilogue loops over <i>T<sub>r</sub></i>; <i>N<sub>r</sub></i> only sizes <code>x</code>.</p>
+
+  <figure class="fig">
+    <div class="scroll">
+    <svg viewBox="0 0 760 300" role="img" aria-label="Operation for token 37: five ranks each add the rows they hold and push one partial sum into column 37 of rank 1's buffer; rank 1 adds the five partial sums and the bias into combined_x[37]">
+      <defs><marker id="ov-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--nvl)"/></marker></defs>
+      <text x="16" y="22" class="t-md" style="font-weight:600">Senders: X rows for token 37, summed per rank</text>
+      <g class="t-sm">
+        <rect x="16" y="34" width="250" height="36" rx="4" style="fill:var(--accent-soft);stroke:var(--accent)"/><text x="24" y="49" class="mono">rank 0: X⁽⁰⁾[row(37,0)]</text><text x="24" y="63" class="mut">1 row → S₀ = copy</text>
+        <rect x="16" y="78" width="250" height="36" rx="4" style="fill:var(--accent-soft);stroke:var(--accent)"/><text x="24" y="93" class="mono">rank 1: X⁽¹⁾[row(37,3)]</text><text x="24" y="107" class="mut">1 row → S₁ = copy (to itself)</text>
+        <rect x="16" y="122" width="250" height="36" rx="4" style="fill:var(--accent-soft);stroke:var(--accent)"/><text x="24" y="137" class="mono">rank 2: X⁽²⁾[row(37,1)] + [row(37,6)]</text><text x="24" y="151" class="mut">2 rows → S₂ = bf16 sum</text>
+        <rect x="16" y="166" width="250" height="36" rx="4" style="fill:var(--nvl-soft);stroke:var(--nvl)"/><text x="24" y="181" class="mono">rank 5: X⁽⁵⁾[5331] + [10577] + [21904]</text><text x="24" y="195" class="mut">3 rows → S₅ = bf16(fp32 sum)</text>
+        <rect x="16" y="210" width="250" height="36" rx="4" style="fill:var(--accent-soft);stroke:var(--accent)"/><text x="24" y="225" class="mono">rank 6: X⁽⁶⁾[row(37,5)]</text><text x="24" y="239" class="mut">1 row → S₆ = copy</text>
+      </g>
+      <g style="stroke:var(--nvl);stroke-width:1.5;fill:none">
+        <path d="M266 52 C 330 52, 330 72, 392 72" marker-end="url(#ov-a)"/>
+        <path d="M266 96 C 330 96, 330 90, 392 90" marker-end="url(#ov-a)"/>
+        <path d="M266 140 C 330 140, 330 108, 392 108" marker-end="url(#ov-a)"/>
+        <path d="M266 184 C 330 184, 330 162, 392 162" marker-end="url(#ov-a)"/>
+        <path d="M266 228 C 330 228, 330 180, 392 180" marker-end="url(#ov-a)"/>
+      </g>
+      <text x="330" y="262" class="t-sm" text-anchor="middle" style="fill:var(--nvl)">NVLink, 1 slot each</text>
+      <text x="400" y="22" class="t-md" style="font-weight:600">Owner rank 1: buffer column 37</text>
+      <g class="mono t-sm">
+        <rect x="400" y="62" width="150" height="16" rx="2" style="fill:var(--nvl-soft);stroke:var(--nvl)"/><text x="406" y="74">[0][37] = S₀</text>
+        <rect x="400" y="80" width="150" height="16" rx="2" style="fill:var(--nvl-soft);stroke:var(--nvl)"/><text x="406" y="92">[1][37] = S₁</text>
+        <rect x="400" y="98" width="150" height="16" rx="2" style="fill:var(--nvl-soft);stroke:var(--nvl)"/><text x="406" y="110">[2][37] = S₂</text>
+        <rect x="400" y="116" width="150" height="16" rx="2" style="fill:var(--surface);stroke:var(--line)"/><text x="406" y="128" class="mut">[3][37] unused</text>
+        <rect x="400" y="134" width="150" height="16" rx="2" style="fill:var(--surface);stroke:var(--line)"/><text x="406" y="146" class="mut">[4][37] unused</text>
+        <rect x="400" y="152" width="150" height="16" rx="2" style="fill:var(--nvl-soft);stroke:var(--nvl)"/><text x="406" y="164">[5][37] = S₅</text>
+        <rect x="400" y="170" width="150" height="16" rx="2" style="fill:var(--nvl-soft);stroke:var(--nvl)"/><text x="406" y="182">[6][37] = S₆</text>
+        <rect x="400" y="188" width="150" height="16" rx="2" style="fill:var(--surface);stroke:var(--line)"/><text x="406" y="200" class="mut">[7][37] unused</text>
+      </g>
+      <path d="M552 134 L 596 134" style="stroke:var(--muted);stroke-width:1.5;fill:none" marker-end="url(#ov-a)"/>
+      <text x="574" y="126" class="t-sm" text-anchor="middle">+ B[37]</text>
+      <rect x="600" y="104" width="148" height="60" rx="4" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+      <text x="608" y="124" class="t-sm" style="font-weight:600">combined_x[37]</text>
+      <text x="608" y="141" class="t-sm">= bf16(B + S₀ + S₁</text>
+      <text x="608" y="156" class="t-sm">&nbsp;&nbsp;&nbsp;+ S₂ + S₅ + S₆)</text>
+      <text x="400" y="232" class="t-sm mut">which rows are live comes from topk_idx[37]:</text>
+      <text x="400" y="248" class="t-sm mut">ranks {0, 2, 5, 1, 5, 6, 2, 5} → {0, 1, 2, 5, 6}</text>
+      <text x="400" y="276" class="t-sm mut">W[37, k] = the weight each sender stored at position k</text>
+    </svg>
+    </div>
+    <figcaption>The operation for one token. Each contributing rank sends exactly one slot, whatever the number of its experts the token used; the owner adds the live slots and the bias.</figcaption>
+  </figure>
+
+  <h3>O.3 The procedure, in four steps</h3>
+  <p>Every rank runs the same program. Nothing is ordered between ranks except at the two barriers.</p>
+  <ol class="steps4">
+    <li><div><b>Opening barrier (all ranks).</b> Wait until every rank has entered combine. This guarantees nobody is still reading the communication buffer under the dispatch layout. <a href="#kernel">§5</a></div></li>
+    <li><div><b>Reduce and push (main kernel, 16 SMs, as a sender).</b> For each of the <i>R<sub>r</sub></i> received tokens: read its metadata row to learn the owner (<i>o</i>, <i>t</i>) and its row numbers; load those rows of <code>x</code>; add them in fp32 and round to BF16; write the result with one TMA store into slot [<i>r</i>][<i>t</i>] of rank <i>o</i>'s buffer over NVLink; store the <i>K</i> forwarded weights next to it. <a href="#send">§7</a></div></li>
+    <li><div><b>Closing barrier (all ranks).</b> Flush all outstanding stores, then signal every rank and wait for every rank's signal. After this, every slot destined for this rank has arrived. <a href="#end">§8</a></div></li>
+    <li><div><b>Add up (epilogue kernel, all 132 SMs, as an owner).</b> For each of the <i>T<sub>r</sub></i> own tokens: read <code>topk_idx[t]</code>, derive the set of contributing ranks; load those slots of column <i>t</i> and the bias row; add in fp32, round to BF16, store <code>combined_x[t]</code>; gather the weights into <code>combined_topk_weights[t]</code>. <a href="#epi">§10</a></div></li>
+  </ol>
+  <p>Steps 2 and 4 are separate kernels so that the add-up can use every SM and start only after the barrier, while the push uses the same 16 SMs as dispatch and can overlap with compute on the rest of the GPU. No CPU is involved between the steps, and no sizes have to be learned: the output has exactly <i>T<sub>r</sub></i> rows.</p>
+</section>
+
+<!-- 1 -->
+<section id="map">
+  <div class="sec-num">01</div>
+  <h2>The path at a glance</h2>
+  <ol class="chain">
+    <li><span class="tag py">PY</span><div class="hop"><span class="fn">EPBuffer.combine(x, handle, topk_weights, bias, …)</span><a class="ref" data-ref="deep_ep/buffers/ep.py:772-845">ep.py:772-845</a><div class="d">Fills in SM and QP counts, unpacks the bias, pulls six tensors and flags out of the handle, calls C++. <a href="#py">Section 2</a></div></div></li>
+    <li><span class="tag cpp">C++</span><div class="hop"><span class="fn">EPBuffer::combine</span><a class="ref" data-ref="csrc/buffers/ep.hpp:791-983">ep.hpp:791-983</a><div class="d">Checks shapes, orders the streams, launches the main kernel, builds the epilogue lambda. <a href="#host">Section 3</a></div></div></li>
+    <li><span class="tag jit">JIT</span><div class="hop"><span class="fn">launch_combine → jit-&gt;compile / launch</span><a class="ref" data-ref="csrc/kernels/ep/combine.hpp:24-146">combine.hpp:24-146</a><div class="d">Decides the warp count from shared memory and turns every shape into a template constant. <a href="#launch">Section 4</a></div></div></li>
+    <li><span class="tag gpu">GPU</span><div class="hop"><span class="fn">combine_impl: barrier → per-token reduce and push → barrier</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/combine.cuh:16-244">combine.cuh</a><div class="d">Each warp takes a block of received tokens. For each one it adds the local expert rows and writes the sum straight into the owner's buffer over NVLink. <a href="#kernel">Sections 5–8</a></div></div></li>
+    <li><span class="tag cpp">C++</span><div class="hop"><span class="fn">epilogue lambda (now, or at .current_stream_wait())</span><a class="ref" data-ref="csrc/buffers/ep.hpp:927-966">ep.hpp:927-966</a><div class="d">Allocates <code>combined_x</code> and <code>combined_topk_weights</code>, launches the reduce kernel with PDL. <a href="#hostepi">Section 9</a></div></div></li>
+    <li><span class="tag gpu">GPU</span><div class="hop"><span class="fn">combine_reduce_epilogue_impl</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/combine_reduce_epilogue.cuh:184-315">combine_reduce_epilogue.cuh</a><div class="d">For each of this rank's own tokens: find which senders contributed, add their slots and the bias, write the output row. <a href="#epi">Section 10</a></div></div></li>
+  </ol>
+  <div class="note"><b>Where the two pages differ.</b> Dispatch needed a counting phase (notify warps) before anyone could allocate output. Combine needs no counting: every destination is already known from the handle, and every output row is fixed in advance (row <i>t</i> of <code>combined_x</code> for token <i>t</i>). So combine has no notify warps, no CPU sync and no prefix sums. Its two kernels are "push" and "add up".</div>
+</section>
+
+<!-- 1b -->
+<section id="memory">
+  <div class="sec-num">01b · Memory map</div>
+  <h2>The big picture: what lives where</h2>
+  <p class="sub">Rank 5 is the sender and rank 1 is the receiver for our token. The three memory regions that matter are the input rows on the sender, the combine buffer in the receiver's NCCL window, and the output tensor on the receiver. Every size is written as a shape in these symbols first, then its value:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Symbol</th><th>Name in code</th><th>Value here</th></tr></thead>
+    <tbody>
+      <tr><td><code>R</code>, <code>K</code>, <code>H</code></td><td><code>num_ranks</code>, <code>num_topk</code>, <code>hidden</code></td><td class="num">8, 8, 7,168</td></tr>
+      <tr><td><code>T</code>, <code>T_max</code></td><td>tokens a rank owns (<code>num_combined_tokens</code>), <code>num_max_tokens_per_rank</code></td><td class="num">4,096, 4,096</td></tr>
+      <tr><td><code>N_recv</code>, <code>N_exp</code></td><td>rows of <code>recv_src_metadata</code> and of <code>x</code> on rank 5</td><td class="num">21,655, 35,712</td></tr>
+      <tr><td><code>B_comb</code></td><td>bytes of one combine slot, <code>TokenLayout(H·2, 0, K, false).get_num_bytes&lt;false&gt;()</code> (M.1)</td><td class="num">14,400</td></tr>
+      <tr><td><code>W</code></td><td>warps per SM = min(232,448 / (B_comb + 32), 32)</td><td class="num">16</td></tr>
+    </tbody>
+  </table></div>
+
+  <figure class="fig">
+    <div class="scroll">
+    <svg viewBox="0 0 760 500" role="img" aria-label="Memory regions touched by combine for token 37: rank 5 reads three rows of x and recv_src_metadata, reduces them in shared memory, writes slot [5][37] of rank 1's combine buffer over NVLink; rank 1's epilogue reads slots [0..7][37] and bias[37] and writes combined_x[37]">
+      <defs>
+        <marker id="cm-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--nvl)"/></marker>
+        <marker id="cm-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker>
+      </defs>
+
+      <!-- sender -->
+      <rect x="16" y="14" width="340" height="470" rx="8" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>
+      <text x="28" y="36" class="t-md" style="font-weight:600">GPU rank 5 (sender)</text>
+
+      <text x="28" y="62" class="t-sm" style="font-weight:600">HBM: PyTorch tensors (inputs)</text>
+      <rect x="28" y="70" width="316" height="118" rx="4" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+      <text x="36" y="88" class="mono t-sm">x [N_exp, H] bf16 = 35,712 × 14,336 B</text>
+      <rect x="36" y="96" width="300" height="12" style="fill:var(--surface);stroke:var(--line)"/>
+      <rect x="80" y="96" width="4" height="12" style="fill:var(--nvl)"/><rect x="124" y="96" width="4" height="12" style="fill:var(--nvl)"/><rect x="220" y="96" width="4" height="12" style="fill:var(--nvl)"/>
+      <text x="36" y="124" class="t-sm mut">= 488 MiB. Rows 5,331, 10,577, 21,904: token 37</text>
+      <text x="36" y="144" class="mono t-sm">topk_weights [N_exp] f32</text><text x="210" y="144" class="t-sm mut">.15 .11 .07 at those rows</text>
+      <text x="36" y="162" class="mono t-sm">recv_src_metadata [N_recv, K+2] i32</text>
+      <text x="36" y="180" class="t-sm mut">row 2,712: owner (rank 1, token 37) + the 3 rows</text>
+
+      <text x="28" y="214" class="t-sm" style="font-weight:600">SM 15, hardware warp 12: shared memory</text>
+      <rect x="28" y="222" width="316" height="58" rx="4" style="fill:var(--surface);stroke:var(--line)"/>
+      <rect x="36" y="232" width="220" height="18" style="fill:var(--nvl-soft);stroke:var(--nvl)"/>
+      <text x="40" y="245" class="mono t-sm">sum: H·2 = 14,336 B</text>
+      <rect x="258" y="232" width="34" height="18" style="fill:var(--accent-soft);stroke:var(--accent)"/><text x="262" y="245" class="mono t-sm">w×8</text>
+      <rect x="296" y="232" width="40" height="18" style="fill:var(--host-soft);stroke:var(--host)"/><text x="300" y="245" class="mono t-sm">mbar</text>
+      <text x="36" y="270" class="t-sm mut">B_comb + 32 = 14,432 B per warp; W = 16 per SM</text>
+
+      <text x="28" y="306" class="t-sm" style="font-weight:600">HBM: NCCL window, buffer part (own combine buffer)</text>
+      <rect x="28" y="314" width="316" height="78" rx="4" style="fill:var(--nvl-soft);stroke:var(--nvl)"/>
+      <text x="36" y="332" class="t-sm">[R][T_max] × B_comb = 450 MiB</text>
+      <text x="36" y="350" class="t-sm mut">receives the contributions for rank 5's own 4,096 tokens;</text>
+      <text x="36" y="366" class="t-sm mut">not involved in sending token 37 (that goes to rank 1's window)</text>
+      <text x="36" y="384" class="t-sm mut">at buffer = workspace + 16 MiB; same bytes as dispatch</text>
+
+      <text x="28" y="420" class="t-sm" style="font-weight:600">Per-warp path for received token 2,712</text>
+      <text x="28" y="438" class="t-sm">① read 3 rows of x → add in fp32 → bf16 into tma_buffer</text>
+      <text x="28" y="454" class="t-sm">② one TMA store: tma_buffer → rank 1's window, slot [5][37]</text>
+      <text x="28" y="470" class="t-sm">③ 8 lanes store the weights next to it (plain NVLink stores)</text>
+
+      <!-- NVLink arrow -->
+      <path d="M356 250 C 400 250, 400 150, 420 150" style="fill:none;stroke:var(--nvl);stroke-width:2" marker-end="url(#cm-n)"/>
+      <text x="388" y="272" class="t-sm" text-anchor="middle" style="fill:var(--nvl);font-weight:600">NVLink</text>
+      <text x="388" y="288" class="t-sm" text-anchor="middle" style="fill:var(--nvl)">14,368 B</text>
+
+      <!-- receiver -->
+      <rect x="420" y="14" width="324" height="470" rx="8" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>
+      <text x="432" y="36" class="t-md" style="font-weight:600">GPU rank 1 (receiver, owns token 37)</text>
+
+      <text x="432" y="62" class="t-sm" style="font-weight:600">HBM: NCCL window, buffer part (rank layout)</text>
+      <rect x="432" y="70" width="300" height="190" rx="4" style="fill:var(--nvl-soft);stroke:var(--nvl)"/>
+      <text x="440" y="88" class="t-sm mut">[R: sender][T_max: token] × B_comb</text>
+      <g class="mono t-sm">
+        <text x="440" y="108">row 0</text><rect x="482" y="97" width="240" height="14" style="fill:var(--surface);stroke:var(--line)"/><rect x="500" y="97" width="6" height="14" style="fill:var(--nvl)"/><text x="690" y="108" class="mut">from 0</text>
+        <text x="440" y="126">row 1</text><rect x="482" y="115" width="240" height="14" style="fill:var(--surface);stroke:var(--line)"/><rect x="500" y="115" width="6" height="14" style="fill:var(--nvl)"/><text x="690" y="126" class="mut">from 1</text>
+        <text x="440" y="144">row 2</text><rect x="482" y="133" width="240" height="14" style="fill:var(--surface);stroke:var(--line)"/><rect x="500" y="133" width="6" height="14" style="fill:var(--nvl)"/><text x="690" y="144" class="mut">from 2</text>
+        <text x="440" y="162">row 3</text><rect x="482" y="151" width="240" height="14" style="fill:var(--surface);stroke:var(--line)"/><text x="690" y="162" class="mut">stale</text>
+        <text x="440" y="180">row 4</text><rect x="482" y="169" width="240" height="14" style="fill:var(--surface);stroke:var(--line)"/><text x="690" y="180" class="mut">stale</text>
+        <text x="440" y="198">row 5</text><rect x="482" y="187" width="240" height="14" style="fill:var(--surface);stroke:var(--line)"/><rect x="500" y="187" width="6" height="14" style="fill:var(--nvl)"/><text x="690" y="198" class="mut">from 5</text>
+        <text x="440" y="216">row 6</text><rect x="482" y="205" width="240" height="14" style="fill:var(--surface);stroke:var(--line)"/><rect x="500" y="205" width="6" height="14" style="fill:var(--nvl)"/><text x="690" y="216" class="mut">from 6</text>
+        <text x="440" y="234">row 7</text><rect x="482" y="223" width="240" height="14" style="fill:var(--surface);stroke:var(--line)"/><text x="690" y="234" class="mut">stale</text>
+      </g>
+      <text x="503" y="252" class="t-sm" text-anchor="middle" style="fill:var(--nvl)">column 37</text>
+
+      <text x="432" y="286" class="t-sm" style="font-weight:600">HBM: PyTorch tensors</text>
+      <rect x="432" y="294" width="300" height="96" rx="4" style="fill:var(--accent-soft);stroke:var(--accent)"/>
+      <text x="440" y="312" class="mono t-sm">topk_idx [T, K] (from the handle)</text>
+      <text x="440" y="328" class="t-sm mut">live rows of column 37: 0, 1, 2, 5, 6</text>
+      <text x="440" y="348" class="mono t-sm">bias [T, H] bf16 = 4,096 × 14,336 B</text>
+      <text x="440" y="368" class="mono t-sm">combined_x [T, H] bf16 (output)</text>
+      <text x="440" y="384" class="mono t-sm">combined_topk_weights [T, K] f32</text>
+
+      <text x="432" y="420" class="t-sm" style="font-weight:600">Epilogue warp for token 37 (SM 37, warp 0)</text>
+      <text x="432" y="438" class="t-sm">④ wait for the main kernel (PDL)</text>
+      <text x="432" y="454" class="t-sm">⑤ read bias[37] + the 5 live slots in fp32 → bf16 in smem</text>
+      <text x="432" y="470" class="t-sm">⑥ TMA store to combined_x[37]; lanes gather weights</text>
+    </svg>
+    </div>
+    <figcaption>Each NCCL window is [workspace: EPSignals, 16 MiB | buffer | LB]. Combine uses only <code>barrier_signals</code> from the workspace (its two barriers, §5 and §8), so only the buffer part is drawn. The NVLink arrow carries H·2 + K·4 = 14,368 B: the summed row plus the K forwarded weights. Memory touched for token 37. Rows 3, 4 and 7 of column 37 are never written and never read: the epilogue skips them using <code>topk_idx[37]</code>, so stale bytes there do no harm.</figcaption>
+  </figure>
+
+  <h3>M.1 The combine buffer, byte by byte</h3>
+  <p>Combine reuses the same 452 MiB token area that dispatch used, but with its own layout. A combine token slot is smaller than a dispatch slot because it carries no expert ids, no source index and no scale factors:</p>
+  <div class="tbl">
+    <div class="bytes" role="img" aria-label="One combine slot" style="min-width:640px;height:54px">
+      <div style="flex:6;background:var(--nvl-soft)">hidden: align(H·2, 32)<br>= 14,336 B</div>
+      <div style="flex:1.6;background:var(--line)">idx: K × i32 = 32 B<br>(unused)</div>
+      <div style="flex:1.6;background:var(--accent-soft)">weights: K × f32<br>= 32 B</div>
+    </div>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Quantity</th><th>Formula</th><th>Value here</th></tr></thead>
+    <tbody>
+      <tr><td>Slot in the window, <code>B_comb</code></td><td><code>TokenLayout(H·2, 0, K, false).get_num_bytes&lt;false&gt;()</code> = align(align(H·2, 32) + align(K·(4 + 4), 32), 64) = align(14,336 + 64, 64)</td><td class="num">14,400 B</td></tr>
+      <tr><td>Staging slot in shared memory</td><td><code>B_comb + align(sizeof(mbarrier) = 8, 32)</code></td><td class="num">14,432 B</td></tr>
+      <tr><td>Rows in the buffer</td><td><code>kNumTokensInLayout</code> = rank layout ? <code>R</code> : <code>K</code> (here min(R, K))</td><td class="num">8</td></tr>
+      <tr><td>Receive buffer</td><td><code>[kNumTokensInLayout][T_max] × B_comb</code> = 8 × 4,096 × 14,400 B</td><td class="num">450 MiB</td></tr>
+      <tr><td>Send buffer (RDMA staging)</td><td><code>[is_nvlink ? 0 : R][T_max · (multiple reduction ? 1 : K)] × B_comb</code></td><td class="num">0 B</td></tr>
+    </tbody>
+  </table></div>
+  <p style="font-size:13px;color:var(--muted)">Sizes: <a class="ref" data-ref="csrc/buffers/ep.hpp:213-229">ep.hpp:213-229</a> (host), <a class="ref" data-ref="deep_ep/include/deep_ep/layout/ep/token.cuh:34-43">token.cuh:34-43</a> (per slot), <a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/combine_utils.cuh:8-18">combine_utils.cuh:8-18</a> (rank layout rule).</p>
+
+  <h3>M.2 Rank layout or top-k layout?</h3>
+  <p>The rows of the buffer can be indexed in two ways, and the choice is a compile-time rule:</p>
+  <pre><span class="k">constexpr bool</span> use_rank_layout() {
+    <span class="k">if constexpr</span> (<span class="k">not</span> kAllowMultipleReduction) <span class="k">return false</span>;
+    <span class="k">return</span> kNumRanks &lt;= kNumTopk;          <span class="c">// 8 &lt;= 8 → true here</span>
+}</pre>
+  <ul>
+    <li><b>Rank layout</b> (our case). Row = sending rank. Each sender writes at most one slot per token, so 8 rows are enough. The receiver knows which rows are live from <code>topk_idx</code>: row <i>r</i> is live if any of the token's experts lives on rank <i>r</i>.</li>
+    <li><b>Top-k layout</b>. Row = top-k slot of the master lane (the highest lane whose expert is on the sender). Used when there are more ranks than top-k entries (a sender still writes one slot, but a rank-indexed table would be too wide), or when multiple reduction is off and every expert row travels separately (<a href="#variants">§12</a>).</li>
+  </ul>
+</section>
+
+<!-- 2 -->
+<section id="py">
+  <div class="sec-num">02</div>
+  <h2><code>EPBuffer.combine</code>: arguments and defaults</h2>
+  <div class="code-h"><span>deep_ep/buffers/ep.py</span><a class="ref" data-ref="deep_ep/buffers/ep.py:815-845">ep.py:815-845</a></div>
+<pre>check_torch_deterministic()
+num_sms = handle.num_sms <span class="k">if</span> num_sms == 0 <span class="k">else</span> align(num_sms, 2)                                  <span class="mk">1</span>
+num_qps = self.get_theoretical_num_qps(num_sms) <span class="k">if</span> num_qps == 0 <span class="k">else</span> num_qps
+bias_0, bias_1 = EPBuffer._unpack_bias(bias)                                                   <span class="mk">2</span>
+result, event, deferred_epilogue = self.runtime.combine(
+    x, topk_weights, bias_0, bias_1,
+    handle.recv_src_metadata, handle.topk_idx,                                                 <span class="mk">3</span>
+    handle.psum_num_recv_tokens_per_scaleup_rank,
+    handle.token_metadata_at_forward, handle.channel_linked_list,                              <span class="c">// hybrid only</span>
+    handle.num_experts, handle.num_max_tokens_per_rank,
+    num_sms, num_qps, previous_event, async_with_compute_stream, allocate_on_comm_stream,
+    handle.do_expand, defer_epilogue)
+event_overlap = EventOverlap(event)
+<span class="k">if</span> deferred_epilogue <span class="k">is not None</span>:
+    event_overlap.register_hook_after_wait(deferred_epilogue)                                  <span class="mk">4</span>
+    <span class="k">return</span> event_overlap
+combined_x, combined_topk_weights = result
+<span class="k">return</span> combined_x, combined_topk_weights, event_overlap</pre>
+  <ol class="anno">
+    <li>With the default 0 the kernel uses the same 16 SMs as dispatch. A value you pass is rounded up to an even number because the kernel launches in 2-CTA clusters.</li>
+    <li><code>bias</code> may be nothing, one tensor or a tuple of two. Each becomes an optional pointer; the epilogue adds whichever are present.</li>
+    <li>Everything about the routing comes from the handle. <code>recv_src_metadata</code> is read by the main kernel on each sender, and <code>topk_idx</code> by the epilogue on each receiver.</li>
+    <li>With <code>defer_epilogue=True</code> you get only an event. The allocations and the reduce kernel run inside the first <code>current_stream_wait()</code>, on whatever stream is current then.</li>
+  </ol>
+  <h3>Argument reference</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Argument</th><th>Type</th><th>Example</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>x</code></td><td><code>[N, hidden]</code> bf16</td><td>[35,712, 7,168] on rank 5</td><td>The rows to send home. In expanded layout N is the padded expanded row count from dispatch. Must be BF16.</td></tr>
+      <tr><td><code>handle</code></td><td><code>EPHandle</code></td><td>from dispatch</td><td>Routing produced by the matching dispatch. The same handle serves forward combine and the two backward passes.</td></tr>
+      <tr><td><code>topk_weights</code></td><td><code>[N]</code> f32 (expanded) or <code>[N, 8]</code> f32</td><td>[35,712]</td><td>Optional. Values are forwarded to the owner, one per top-k lane. Not supported in expanded layout when multiple reduction is off.</td></tr>
+      <tr><td><code>bias</code></td><td>0, 1 or 2 × <code>[T, hidden]</code> bf16</td><td>[4,096, 7,168]</td><td>Added once to each output row on the owning rank. Indexed by the owner's token index.</td></tr>
+      <tr><td><code>num_sms</code>, <code>num_qps</code></td><td>int</td><td>0 → 16, auto</td><td>Grid size and RDMA queue pairs. QPs are unused on an all-NVLink box.</td></tr>
+      <tr><td><code>previous_event</code>, <code>async_with_compute_stream</code>, <code>allocate_on_comm_stream</code></td><td></td><td>None, True, False</td><td>Same stream rules as dispatch: the comm stream waits for the current stream (or the event) first; the result is an event if async.</td></tr>
+      <tr><td><code>defer_epilogue</code></td><td>bool</td><td>True</td><td>Return only an <code>EventOverlap</code>; the reduce kernel runs at the first wait. Requires async.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 3 -->
+<section id="host">
+  <div class="sec-num">03</div>
+  <h2><code>EPBuffer::combine</code>: checks, streams and launch</h2>
+  <p class="sub">Validate, order the streams, launch the push kernel, then build the epilogue as a lambda. No handle tensors are created here: combine only reads them.</p>
+  <div class="code-h"><span>csrc/buffers/ep.hpp: validation (excerpt)</span><a class="ref" data-ref="csrc/buffers/ep.hpp:809-860">ep.hpp:809-860</a></div>
+<pre><span class="k">const auto</span> [num_tokens, hidden] = get_shape&lt;2&gt;(x);                                             <span class="c">// 35,712 × 7,168</span>
+EP_HOST_ASSERT(x.scalar_type() == torch::kBFloat16);                                           <span class="mk">1</span>
+<span class="k">const auto</span> [num_combined_tokens, num_topk] = get_shape&lt;2&gt;(combined_topk_idx);                  <span class="c">// 4,096 × 8</span>
+EP_HOST_ASSERT(num_combined_tokens &lt;= num_max_tokens_per_rank);
+<span class="k">const auto</span> [num_reduced_tokens, num_topk_p2] = get_shape&lt;2&gt;(src_metadata);                      <span class="c">// 21,655 × 10</span>
+EP_HOST_ASSERT(num_reduced_tokens == (use_expanded_layout ? num_reduced_tokens : num_tokens));  <span class="mk">2</span>
+EP_HOST_ASSERT(num_topk_p2 == num_topk + 2);
+<span class="k">if</span> (topk_weights.has_value()) {
+    <span class="k">if</span> (use_expanded_layout) { <span class="k">const auto</span> [n] = get_shape&lt;1&gt;(*topk_weights); EP_HOST_ASSERT(num_tokens == n); }
+    <span class="k">else</span> { <span class="k">const auto</span> [n, k] = get_shape&lt;2&gt;(*topk_weights); EP_HOST_ASSERT(num_tokens == n <span class="k">and</span> num_topk == k); }
+}
+<span class="k">for</span> (bias : {bias_0, bias_1}) <span class="k">if</span> (bias) EP_HOST_ASSERT(bias-&gt;size(0) == num_combined_tokens <span class="k">and</span> bias-&gt;size(1) == hidden);  <span class="mk">3</span></pre>
+  <ol class="anno">
+    <li>Combine is BF16 only. Dispatch may use FP8, but the sum of expert outputs is sent back in BF16.</li>
+    <li>Two different token counts. <code>num_tokens</code> is the number of rows of <code>x</code> (35,712 expanded rows). <code>num_reduced_tokens</code> is the number of distinct received tokens (21,655), one per row of <code>recv_src_metadata</code>. The main kernel loops over the second.</li>
+    <li>The bias is indexed by the <i>owner's</i> token number, so it has 4,096 rows on every rank, not 21,655.</li>
+  </ol>
+
+  <div class="code-h"><span>csrc/buffers/ep.hpp: streams and launch (excerpt)</span><a class="ref" data-ref="csrc/buffers/ep.hpp:862-926">ep.hpp:862-926</a></div>
+<pre><span class="k">const auto</span> compute_stream = stream_control_prologue(previous_event, allocate_on_comm_stream);  <span class="mk">1</span>
+<span class="k">const auto</span> comm_stream = comm::get_comm_stream();
+EP_HOST_ASSERT(get_combine_buffer_size(…) &lt;= num_buffer_bytes);                                 <span class="mk">2</span>
+<span class="k">const auto</span> reduce_buffer = launch_combine(x.data_ptr(), topk_weights ? ptr : nullptr,
+    src_metadata.data_ptr&lt;<span class="k">int</span>&gt;(), psum_num_recv_tokens_per_scaleup_rank.data_ptr&lt;<span class="k">int</span>&gt;(),
+    nullptr, nullptr,                                   <span class="c">// hybrid-only metadata</span>
+    context-&gt;dev_comm, context-&gt;window, context-&gt;buffer, context-&gt;workspace,
+    num_reduced_tokens, num_max_tokens_per_rank, hidden, num_experts, num_topk,
+    num_qps, context-&gt;num_gpu_timeout_cycles, 1, 8, 0, rank_idx, <span class="k">true</span>,
+    num_sms, jit-&gt;device.get_num_smem_bytes(), 1,
+    use_expanded_layout, allow_multiple_reduction, comm_stream);                                 <span class="mk">3</span></pre>
+  <ol class="anno">
+    <li>The comm stream waits for the compute stream (or for <code>previous_event</code>). So the kernel cannot read <code>x</code> before the expert kernels that wrote it have finished (<a class="ref" data-ref="csrc/buffers/ep.hpp:122-150">ep.hpp:122-150</a>).</li>
+    <li>The 450 MiB combine layout must fit in the token area sized at construction. It does, because that area was sized as the larger of the two layouts.</li>
+    <li>The launcher returns the address of the buffer the epilogue will read. In direct mode this is simply <code>context-&gt;buffer</code>; in hybrid mode it skips past the scale-up area.</li>
+  </ol>
+</section>
+
+<!-- 4 -->
+<section id="launch">
+  <div class="sec-num">04</div>
+  <h2><code>launch_combine</code>: warp budget and template constants</h2>
+  <div class="code-h"><span>csrc/kernels/ep/combine.hpp</span><a class="ref" data-ref="csrc/kernels/ep/combine.hpp:43-117">combine.hpp:43-117</a></div>
+<pre><span class="k">const auto</span> token_layout = get_combine_token_layout(hidden, <span class="k">sizeof</span>(nv_bfloat16), num_topk);       <span class="c">// 14,400 B / 14,432 B with mbarrier</span>
+<span class="k">auto</span> num_warps = std::min(num_smem_bytes / token_layout.get_num_bytes&lt;<span class="k">true</span>&gt;(), 32);         <span class="mk">1</span>
+<span class="c">// (hybrid mode would override num_warps from the channel count here)</span>
+func_name = std::format(<span class="s">"combine_impl&lt;{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}&gt;"</span>,
+    is_scaleup_nvlink, use_expanded_layout, allow_multiple_reduction,
+    num_sms, num_threads / 32, num_scaleup_ranks * num_scaleout_ranks,
+    hidden, num_max_tokens_per_rank, num_experts, num_topk, num_qps, num_timeout_cycles);    <span class="mk">2</span>
+<span class="k">const auto</span> options = deep_jit::cuda::LaunchOptions {
+    .stream = stream.stream(), .num_smem_bytes = num_smem_bytes,
+    .grid_dim = dim3(num_sms, 1, 1), .block_dim = dim3(num_threads, 1, 1),
+    .cluster_dim = dim3(2 - (num_sms % 2), 1, 1), .cooperative = <span class="k">true</span>,                       <span class="mk">3</span>
+};</pre>
+  <ol class="anno">
+    <li>Every warp needs one staging slot in shared memory, so the warp count is "how many slots fit": 232,448 / 14,432 = 16.1, so <b>16 warps = 512 threads</b> per SM. There are no notify warps, so all 16 push tokens.</li>
+    <li>Every shape becomes a compile-time constant, and DeepJIT caches one binary per distinct combination.</li>
+    <li>Grid = 16 CTAs, cluster = 2 (16 is even), cooperative so that <code>this_grid().sync()</code> is allowed inside the barriers, on the comm stream.</li>
+  </ol>
+  <h3>Template parameters for this run</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Parameter</th><th>Value</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td><code>kIsScaleupNVLink</code></td><td>true</td><td><code>team_t = ncclTeamTagLsa</code>: every peer is reachable by symmetric pointer, so <code>nvlink_bypass</code> is always true and <code>gin.put</code> is never called.</td></tr>
+      <tr><td><code>kUseExpandedLayout</code></td><td>true</td><td>Each token's rows are found through <code>recv_src_metadata[:, 2:]</code> instead of "row <i>i</i>".</td></tr>
+      <tr><td><code>kAllowMultipleReduction</code></td><td>true</td><td>A sender adds its own rows before sending. Also turns on rank layout.</td></tr>
+      <tr><td><code>kNumSMs, kNumWarps</code></td><td>16, 16</td><td>256 warps in total; each takes a contiguous block of received tokens (<a href="#split">§6</a>).</td></tr>
+      <tr><td><code>kNumRanks, kHidden, kNumMaxTokensPerRank</code></td><td>8, 7,168, 4,096</td><td>Buffer geometry.</td></tr>
+      <tr><td><code>kNumExperts, kNumTopk</code></td><td>256, 8</td><td>Top-k must be ≤ 32: one lane per entry.</td></tr>
+      <tr><td><code>kNumQPs, kNumTimeoutCycles</code></td><td>auto, 100 s × clock</td><td>QPs unused here. The timeout traps the kernel if a peer never arrives at a barrier.</td></tr>
+      <tr><td><code>kUseRankLayout</code> (derived)</td><td>true</td><td>8 ranks ≤ 8 top-k (<a href="#memory">M.2</a>).</td></tr>
+      <tr><td><code>kNumTokensInLayout</code> (derived)</td><td>8</td><td>Rows in the receive buffer.</td></tr>
+      <tr><td><code>kDoExpandedSend</code> (derived)</td><td>false</td><td>= not multiple reduction and expanded layout. Would send every expert row separately.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 5 -->
+<section id="kernel">
+  <div class="sec-num">05</div>
+  <h2>Kernel prologue: rotated warp index, layouts and the opening barrier</h2>
+  <div class="code-h"><span>deep_ep/include/deep_ep/impls/ep/combine.cuh</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/combine.cuh:37-81">combine.cuh:37-81</a></div>
+<pre><span class="k">const auto</span> warp_idx = (ptx::get_warp_idx() + rank_idx) % kNumWarps;                           <span class="mk">1</span>
+<span class="k">const auto</span> global_warp_idx = warp_idx * kNumSMs + sm_idx;
+<span class="k">if</span> (num_reduced_tokens == kNumMaxTokensPerRank * kNumRanks)
+    num_reduced_tokens = __ldg(psum_num_recv_tokens_per_scaleup_rank + kNumRanks - 1);          <span class="mk">2</span>
+<span class="k">const auto</span> token_layout = layout::TokenLayout(kNumHiddenBytes, 0, kNumTopk, <span class="k">false</span>);
+<span class="k">const auto</span> tma_buffer  = layout::BufferLayout&lt;<span class="k">true</span>&gt;(token_layout, kNumWarps, 1, smem).get_rank_buffer(warp_idx).get_token_buffer(0);
+<span class="k">const auto</span> recv_buffer = layout::BufferLayout&lt;<span class="k">false</span>&gt;(token_layout, kNumTokensInLayout, kNumMaxTokensPerRank, buffer);   <span class="mk">3</span>
+<span class="k">const auto</span> send_buffer = layout::BufferLayout&lt;<span class="k">false</span>&gt;(token_layout, kNumRanks, kNumMaxTokensPerRank, recv_buffer.get_buffer_end_ptr());
+<span class="k">if</span> (ptx::elect_one_sync()) ptx::mbarrier_init_with_fence(mbarrier_ptr, 1);                     <span class="mk">4</span>
+<span class="k">const auto</span> [qp_idx, sharing_mode] = comm::get_qp_mode&lt;kNumSMs, kNumQPs, kNumWarps&gt;(sm_idx, warp_idx);
+<span class="k">const auto</span> gin = comm::NCCLGin(nccl_dev_comm, nccl_window, qp_idx, sharing_mode);
+comm::gpu_barrier&lt;kIsScaleupNVLink, 1, kNumRanks, …, comm::kCombineTag0, <span class="k">false</span>, <span class="k">false</span>, <span class="k">true</span>&gt;(
+    gin, workspace_layout.get_barrier_signals(), 0, rank_idx, sm_idx, thread_idx);            <span class="mk">5</span></pre>
+  <ol class="anno">
+    <li><b>Rotated warp index.</b> Hardware warp <i>h</i> on rank <i>r</i> acts as logical warp <code>(h + r) mod 16</code>. The logical index decides which block of tokens a warp handles (<a href="#split">§6</a>), and received tokens are ordered by source rank. Without the rotation, hardware warp 0 on every rank would start by pushing to rank 0 at the same moment. With it, each rank starts on a different destination, which spreads the NVLink traffic. On rank 5, hardware warp 12 is logical warp 1.</li>
+    <li>If dispatch ran without CPU sync, the host does not know the real token count and passes the worst case, 4,096 × 8 = 32,768. The kernel then reads the true total from the last entry of the per-rank prefix sum. In our run the host knows 21,655 and this line does nothing.</li>
+    <li>Three views of memory: the per-warp staging slot in shared memory (with an mbarrier), the receive buffer at the start of the token area (8 rows × 4,096), and a send buffer behind it that only the RDMA path uses.</li>
+    <li>One lane initialises the mbarrier with an arrival count of 1. It is used only for TMA <i>loads</i> into shared memory (the copy cases of <a href="#send">§7.3</a>); TMA stores are tracked by bulk groups instead.</li>
+    <li><b>Opening barrier</b>, same mechanism as dispatch's (dispatch page §8.1): no store flush, no grid sync at the start, one grid sync at the end. No rank writes into a peer's window until every rank has entered combine. That matters because the previous kernel on every rank, the dispatch copy epilogue, was <i>reading</i> these same bytes under the dispatch layout.</li>
+  </ol>
+  <p>The signal fields used are only <code>barrier_signals</code>. Combine touches none of the counters that dispatch's notify warps used.</p>
+</section>
+
+<!-- 6 -->
+<section id="split">
+  <div class="sec-num">06</div>
+  <h2>Work split: contiguous blocks of received tokens</h2>
+  <div class="code-h"><span>deep_ep/include/deep_ep/impls/ep/combine.cuh</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/combine.cuh:84-87">combine.cuh:84-87</a></div>
+<pre><span class="k">int</span> num_tokens_per_warp = math::ceil_div(num_reduced_tokens, kNumSMs * kNumWarps);            <span class="c">// ceil(21,655 / 256) = 85</span>
+<span class="k">const int</span> token_start_idx = num_tokens_per_warp * global_warp_idx;
+<span class="k">const int</span> token_end_idx = min(token_start_idx + num_tokens_per_warp, num_reduced_tokens);
+<span class="k">for</span> (<span class="k">int</span> i = token_start_idx; i &lt; token_end_idx; ++ i) { … }</pre>
+  <p>Unlike the dispatch copy epilogue, which strides (warp <i>g</i> takes tokens <i>g</i>, <i>g</i>+2112, …), the combine kernel gives each warp one contiguous block. Because received tokens are grouped by source rank, a block mostly targets one destination rank, which keeps a warp's remote writes going to the same peer for a while.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>On rank 5</th><th>Value</th><th>How</th></tr></thead>
+    <tbody>
+      <tr><td>Tokens per warp</td><td class="num">85</td><td>ceil(21,655 / 256)</td></tr>
+      <tr><td>Warp for token 2,712</td><td class="num">global 31</td><td>2,712 / 85 = 31.9; block 31 covers 2,635 … 2,719</td></tr>
+      <tr><td>Logical warp, SM</td><td class="num">1, 15</td><td>31 = 1 × 16 + 15</td></tr>
+      <tr><td>Hardware warp</td><td class="num">12</td><td>(1 − 5) mod 16</td></tr>
+      <tr><td>Idle warps</td><td class="num">1</td><td>255 × 85 = 21,675 &gt; 21,655, so global warp 255 has an empty range; warp 254 gets 65 tokens</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 7 -->
+<section id="send">
+  <div class="sec-num">07</div>
+  <h2>Per token: decode the destination, reduce, push</h2>
+  <p class="sub">All of this is one warp working on one received token. We follow logical warp 1 of SM 15 on rank 5 at <code>i = 2,712</code>.</p>
+
+  <h3>7.1 Read where the token came from</h3>
+  <div class="code-h"><span>Per token</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/combine.cuh:88-93">combine.cuh:88-93</a></div>
+<pre><span class="k">constexpr int</span> kMetadataStride = 2 + kNumTopk;                                                <span class="c">// 10</span>
+<span class="k">const int</span> src_token_idx = __ldg(src_metadata + i * kMetadataStride) % kNumMaxTokensPerRank;   <span class="c">// 4133 % 4096 = 37</span>   <span class="mk">1</span>
+<span class="k">const int</span> src_rank_topk_idx = __ldg(src_metadata + i * kMetadataStride + 1);                  <span class="c">// 15</span>
+<span class="k">const int</span> src_rank_idx = src_rank_topk_idx / kNumTopk;                                        <span class="c">// 1</span>               <span class="mk">2</span>
+<span class="k">const int</span> src_topk_idx = src_rank_topk_idx % kNumTopk;                                        <span class="c">// 7</span></pre>
+  <ol class="anno">
+    <li>Dispatch stamped <code>rank × 4096 + token</code> into the token; the copy epilogue stored it in column 0. The remainder is the owner's token index, which is also the column of the destination slot.</li>
+    <li>Column 1 packs the owner rank and the <i>master lane</i>: the highest top-k lane whose expert lives on this sender (lane 7, expert 180). In rank layout only the rank part is used; in top-k layout the master lane picks the row.</li>
+  </ol>
+
+  <h3>7.2 Choose the destination slot and translate its address</h3>
+  <div class="code-h"><span>Per token</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/combine.cuh:95-107">combine.cuh:95-107</a></div>
+<pre><span class="k">const bool</span> nvlink_bypass = gin.is_nvlink_accessible&lt;team_t&gt;(src_rank_idx);                    <span class="c">// always true on LSA</span>
+layout::TokenLayout master_token_buffer = [=]() {
+    <span class="k">if</span> (nvlink_bypass) {
+        <span class="k">auto</span> token_buffer = recv_buffer.get_rank_buffer(kUseRankLayout ? rank_idx : src_topk_idx)
+                                       .get_token_buffer(src_token_idx);                           <span class="mk">1</span>
+        token_buffer.set_base_ptr(gin.get_sym_ptr&lt;team_t&gt;(token_buffer.get_base_ptr(), src_rank_idx));  <span class="mk">2</span>
+        <span class="k">return</span> token_buffer;
+    }
+    <span class="k">return</span> send_buffer.get_rank_buffer(src_rank_idx).get_token_buffer(src_token_idx);          <span class="c">// RDMA staging</span>
+}();</pre>
+  <ol class="anno">
+    <li>Rank layout: row = this sender's own rank (5), column = the owner's token (37). The address is computed in <i>local</i> coordinates: byte offset 5 × 4,096 × 14,400 + 37 × 14,400 from the start of the token area.</li>
+    <li><code>get_sym_ptr</code> turns that local address into the same offset inside rank 1's window, an NVLink-mapped pointer. From here on, ordinary stores and TMA stores through this pointer land in rank 1's memory. For the token's own rank (rank 1 sending to itself for expert 40) the function returns the local pointer unchanged.</li>
+  </ol>
+  <p>Every sender for token 37 computes a different row of the same column, so the five writes never overlap: rank 0 → [0][37], rank 1 → [1][37], rank 2 → [2][37], rank 5 → [5][37], rank 6 → [6][37].</p>
+
+  <h3>7.3 Three cases: copy, reduce locally, or send every row</h3>
+  <div class="code-h"><span>Per token</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/combine.cuh:114-131">combine.cuh:114-131</a></div>
+<pre><span class="k">int</span> stored_topk_slot_idx = -1;
+<span class="k">if constexpr</span> (kUseExpandedLayout) {
+    <span class="k">if</span> (lane_idx &lt; kNumTopk)
+        stored_topk_slot_idx = __ldg(src_metadata + i * kMetadataStride + (2 + lane_idx));          <span class="mk">1</span>
+    __syncwarp();
+}
+<span class="k">auto</span> reduce_valid_mask = ptx::gather(stored_topk_slot_idx &gt;= 0);                                <span class="c">// 0b10010100 = lanes 2, 4, 7</span>   <span class="mk">2</span>
+<span class="k">auto</span> no_local_reduce = <span class="k">not</span> kUseExpandedLayout <span class="k">or</span> (kAllowMultipleReduction <span class="k">and</span> __popc(reduce_valid_mask) == 1);   <span class="mk">3</span></pre>
+  <ol class="anno">
+    <li>Lane <i>k</i> loads column 2+<i>k</i>: the row of <code>x</code> that holds expert <i>k</i>'s output for this token, or −1.</li>
+    <li><code>gather</code> is a warp ballot: one 32-bit mask with bit <i>k</i> set if lane <i>k</i> holds a valid row.</li>
+    <li>Branch choice. With three valid rows and multiple reduction on, the warp takes the <b>reduce</b> branch. A token with exactly one local expert takes the <b>copy</b> branch. Non-expanded input always copies row <i>i</i>.</li>
+  </ol>
+  <div class="tbl"><table class="lanes">
+    <thead><tr><th>Lane, rank 5, i = 2,712</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead>
+    <tbody>
+      <tr><td><code>stored_topk_slot_idx</code></td><td class="off">−1</td><td class="off">−1</td><td class="on">5,331</td><td class="off">−1</td><td class="on">10,577</td><td class="off">−1</td><td class="off">−1</td><td class="on">21,904</td></tr>
+      <tr><td><code>reduce_valid_mask</code> bit</td><td>0</td><td>0</td><td class="on">1</td><td>0</td><td class="on">1</td><td>0</td><td>0</td><td class="on">1</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>Case A: copy (one row, no maths)</h4>
+      <p><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/combine.cuh:128-144">combine.cuh:128-144</a></p>
+      <pre style="margin:6px 0 0">token_idx_in_tensor = exchange(stored_topk_slot_idx, master lane);
+<span class="k">if</span> (elect_one_sync()) {
+    tma_store_wait();                        <span class="c">// slot free?</span>
+    tma_load_1d(tma_buffer, x + row, mbarrier, 14336);
+    mbarrier_arrive_and_set_tx(mbarrier, 14336);
+    mbarrier_wait_and_flip_phase(mbarrier, phase);
+    tma_store_1d(remote slot, tma_buffer, 14336);
+    tma_store_commit();
+}</pre>
+      <p style="margin-top:8px">HBM → shared memory → peer HBM, all by TMA. The row is never touched by the lanes. This is what ranks 0, 1 and 6 do for token 37, and what rank 2 would do if it had one expert instead of two.</p>
+    </div>
+    <div class="card">
+      <h4>Case B: reduce locally (our case)</h4>
+      <p><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/combine.cuh:145-177">combine.cuh:145-177</a></p>
+      <pre style="margin:6px 0 0"><span class="k">int</span> topk_slot_idx[8];
+compute_topk_slots(topk_slot_idx, reduce_valid_mask, …);   <span class="c">// [5331, 10577, 21904, -1 ×5]</span>
+combine_reduce&lt;896, 4, ceil(8/8)=1&gt;(lane_idx, topk_slot_idx,
+    tma_buffer, get row ptr, wait slot free);
+tma_store_fence(); __syncwarp();
+<span class="k">if</span> (elect_one_sync()) {
+    tma_store_1d(remote slot, tma_buffer, 14336);
+    tma_store_commit();
+}</pre>
+      <p style="margin-top:8px">The 32 lanes read the three rows, add them in fp32, and write one BF16 row into the staging slot. Then one TMA store pushes it. Details in <a href="#reduce">§7.4</a>.</p>
+    </div>
+  </div>
+  <p><b>Case C: send every row</b> (<a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/combine.cuh:178-214">combine.cuh:178-214</a>) is compiled only when multiple reduction is off. It loops over the valid lanes and does one copy per expert row, each into the row of the buffer that matches the <i>top-k slot</i> (<code>recv_buffer.get_rank_buffer(k)</code>). Rank 5 would then write three slots, [2][37], [4][37] and [7][37], and the receiver would add all of them in one go. See <a href="#precision">§13</a>.</p>
+
+  <h3 id="reduce">7.4 <code>combine_reduce</code> in detail: how 32 lanes add three rows</h3>
+  <p class="sub">This helper is shared by the sender kernel and the receiver epilogue. The same code adds up to 8 rows from any source, with optional bias rows, into one BF16 row in shared memory.</p>
+  <div class="code-h"><span>Step 1: pack the valid rows to the front</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/combine_utils.cuh:41-53">combine_utils.cuh:41-53</a></div>
+<pre><span class="k">for</span> (<span class="k">int</span> k = 0; k &lt; kNumValidTopk; ++ k) {                 <span class="c">// 8 iterations, unrolled</span>
+    <span class="k">const int</span> lowest_idx = __ffs(mask) - 1;                <span class="c">// lowest set bit, or -1 when mask is 0</span>
+    <span class="k">const auto</span> fetched = fetch_func(lowest_idx);           <span class="c">// shfl: read that lane's row number</span>
+    mask &amp;= mask - 1;                                      <span class="c">// clear it</span>
+    topk_slot_idx[k] = lowest_idx &gt;= 0 ? fetched : -1;
+}</pre>
+  <p>Every lane ends with the same array in registers: <code>[5331, 10577, 21904, −1, −1, −1, −1, −1]</code>. The shuffle runs even when the mask is empty so that all lanes stay on one instruction path (the comment in the code says this avoids a divergent branch).</p>
+
+  <div class="code-h"><span>Step 2: vector shape</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/combine.cuh:110-112">combine.cuh:110-112</a></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Constant</th><th>Value</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>combine_vec_t</code></td><td><code>int4</code>, 16 B</td><td>One load moves 8 BF16 values. (On SM100 a 32-byte type exists but is disabled.)</td></tr>
+      <tr><td><code>kHiddenVec</code></td><td class="num">896</td><td>14,336 / 16 vectors per row.</td></tr>
+      <tr><td><code>kUnrollFactor</code></td><td class="num">4</td><td>Largest of 4, 3, 2, 1 that divides 896 / 32 = 28. Each lane handles 4 vectors per pass.</td></tr>
+      <tr><td>Passes</td><td class="num">7</td><td>896 / (4 × 32). Each pass covers 4 × 32 × 16 = 2,048 bytes of the row.</td></tr>
+      <tr><td>Lane <i>l</i>, pass <i>p</i>, unroll <i>j</i></td><td colspan="2">reads vector <code>p·128 + j·32 + l</code>. Adjacent lanes read adjacent 16-byte pieces, so each warp-wide load is one contiguous 512-byte segment.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="code-h"><span>Step 3: fast path or exact path</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/combine_utils.cuh:67-73">combine_utils.cuh:67-73</a></div>
+<pre><span class="k">const bool</span> enable_hadd_bypass =
+    (bias_0 == nullptr <span class="k">and</span> bias_1 == nullptr) <span class="k">and</span> (kNumValidTopk &lt;= 2 <span class="k">or</span> topk_slot_idx[2] &lt; 0);    <span class="c">// false: 3 rows</span></pre>
+  <ul>
+    <li><b>Fast path</b> (at most two rows, no bias): add the two rows directly in BF16 pairs (<code>nv_bfloat162 +=</code>), no conversion. Rank 2, with two expert rows for token 37, takes this path.</li>
+    <li><b>Exact path</b> (our case): accumulate in fp32 and convert once at the end. Rank 5 has three rows, so it takes this path. The epilogue always takes it when a bias is given.</li>
+  </ul>
+
+  <div class="code-h"><span>Step 4: the exact path, one pass</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/combine_utils.cuh:111-168">combine_utils.cuh:111-168</a></div>
+<pre><span class="k">for</span> (<span class="k">int</span> i = 0; i &lt; 7; ++ i) {                                         <span class="c">// passes, not unrolled</span>
+    float2 reduced[16] = {};                                            <span class="c">// 4 vectors × 8 bf16 = 32 floats per lane</span>
+    (add bias rows if any)
+    <span class="k">for</span> (<span class="k">int</span> k = 0; k &lt; kNumValidTopk; ++ k) {                           <span class="c">// up to 8 sources, unrolled</span>
+        <span class="k">if</span> (k &gt;= kNumExpectedTopk <span class="k">and</span> topk_slot_idx[k] &lt; 0) <span class="k">break</span>;         <span class="mk">1</span>
+        src = get_src_buffer_ptr_func(topk_slot_idx[k]);                <span class="c">// x + row × 14336</span>
+        <span class="k">for</span> j: values[j] = ptx::ldg_with_ge_pred(src + i*128 + j*32 + lane_idx, topk_slot_idx[k], 0);   <span class="mk">2</span>
+        <span class="k">for</span> j: ptx::accumulate(reduced[j], values[j]);                   <span class="mk">3</span>
+    }
+    <span class="k">if</span> (i == 0) wait_buffer_func();                                      <span class="mk">4</span>
+    <span class="k">for</span> j: dst_buffer_ptr[i*128 + j*32 + lane_idx] = to_bf16(reduced[j]);   <span class="mk">5</span>
+}</pre>
+  <ol class="anno">
+    <li>Early exit. <code>kNumExpectedTopk</code> is the number of rows a sender normally has: ceil(8 top-k / 8 ranks) = 1 here. So the loop always does row 0, then stops at the first −1. Rank 5 reads rows 0, 1, 2 and breaks at k = 3. (In the epilogue the expected count is 8, so it never breaks; see <a href="#epi">§10</a>.)</li>
+    <li>Predicated load: <code>ld.global.nc</code> runs only if the row index is ≥ 0, otherwise the registers stay zero and no memory request is made. The load also carries an "evict first" L2 hint, because each expert row is read exactly once.</li>
+    <li><code>accumulate</code> converts each BF16 pair to fp32 and adds (<a class="ref" data-ref="deep_ep/include/deep_ep/common/ptx.cuh:593-603">ptx.cuh:593-603</a>). On SM100 it is one fused instruction.</li>
+    <li>Only before the first write into the staging slot: wait until the previous token's TMA store has finished reading that slot (<code>cp.async.bulk.wait_group 0</code>). Loads for the current token have already been issued, so the wait overlaps with them.</li>
+    <li>Round each fp32 pair back to BF16 and write 16 bytes into the staging slot. After the 7 passes, the slot holds the whole 14,336-byte sum.</li>
+  </ol>
+  <p>Then the warp issues a <code>fence.proxy.async</code> so that the TMA engine sees the generic-proxy writes to shared memory, and one lane starts the TMA store to rank 1's slot [5][37] (<a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/combine.cuh:169-177">combine.cuh:169-177</a>). The warp does <i>not</i> wait for the store here: it moves to its next token and only waits when it needs the staging slot again.</p>
+
+  <h3>7.5 Forward the top-k weights</h3>
+  <div class="code-h"><span>Per token</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/combine.cuh:216-227">combine.cuh:216-227</a></div>
+<pre><span class="k">if</span> (<span class="k">not</span> kDoExpandedSend <span class="k">and</span> topk_weights != nullptr <span class="k">and</span> lane_idx &lt; kNumTopk) {
+    <span class="k">float</span> value = 0;
+    <span class="k">if constexpr</span> (kUseExpandedLayout) {
+        <span class="k">if</span> (stored_topk_slot_idx &gt;= 0) value = __ldg(topk_weights + stored_topk_slot_idx);        <span class="mk">1</span>
+    } <span class="k">else</span> {
+        value = __ldg(topk_weights + (i * kNumTopk + lane_idx));
+    }
+    master_token_buffer.get_topk_weights_ptr()[lane_idx] = value;                                   <span class="mk">2</span>
+}</pre>
+  <ol class="anno">
+    <li>Lane <i>k</i> reads the weight stored at its expert row, or 0 if the expert is not local. On rank 5: lanes 2, 4, 7 read .15, .11, .07; the other five lanes write 0.</li>
+    <li>Eight 4-byte stores through the NVLink-mapped pointer, 14,336 bytes into the slot. These are ordinary stores, not TMA. The closing barrier's system-scope release makes them visible to rank 1 along with the TMA data.</li>
+  </ol>
+  <div class="tbl">
+    <div class="bytes" role="img" aria-label="Slot [5][37] on rank 1 after rank 5's push" style="min-width:640px">
+      <div style="flex:6;background:var(--nvl-soft)">w₂·e₁₆₅ + w₄·e₁₇₀ + w₇·e₁₈₀ (H·2 = 14,336 B)</div>
+      <div style="flex:1;background:var(--line)">idx K × i32 (unused)</div>
+      <div style="flex:2.4;background:var(--accent-soft)">w: 0 0 .15 0 .11 0 0 .07</div>
+    </div>
+  </div>
+  <p>The last block of the loop, the <code>gin.put</code> for RDMA peers (<a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/combine.cuh:229-237">combine.cuh:229-237</a>), is skipped because <code>nvlink_bypass</code> is true. It would wait for the TMA store into the send buffer and then ask the NIC to copy the whole 14,400-byte slot to the peer.</p>
+</section>
+
+<!-- 8 -->
+<section id="end">
+  <div class="sec-num">08</div>
+  <h2>Closing barrier</h2>
+  <div class="code-h"><span>deep_ep/include/deep_ep/impls/ep/combine.cuh</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/combine.cuh:240-243">combine.cuh:240-243</a></div>
+<pre>comm::gpu_barrier&lt;kIsScaleupNVLink, 1, kNumRanks, kNumSMs, kNumThreads, kNumQPs, kNumTimeoutCycles,
+                  comm::kCombineTag1, <span class="k">true</span>, <span class="k">true</span>, <span class="k">false</span>&gt;(gin, signals, 0, rank_idx, sm_idx, thread_idx);</pre>
+  <p>The three trailing flags are flush = true, sync at start = true, sync at end = false. In order (<a class="ref" data-ref="deep_ep/include/deep_ep/comm/barrier.cuh:203-255">barrier.cuh:203-255</a>):</p>
+  <ol>
+    <li>Every warp commits and waits for all of its outstanding TMA stores (<code>cp.async.bulk.wait_group 0</code>). After this, each warp's pushes have left the SM.</li>
+    <li>All 16 CTAs meet in a grid sync. Now every push from this GPU is complete.</li>
+    <li>SM 0 adds +1 (or −1, depending on the phase) into the barrier word of each of the 8 ranks with a system-scope release, then spins until its own word shows all 8 arrivals. The release orders the earlier NVLink writes before the signal, so when rank 1 sees 8 arrivals, every slot in column 37 is in its memory.</li>
+    <li>No trailing grid sync: the other 15 SMs simply exit. The epilogue kernel cannot start its reads before the whole grid has exited anyway (<a href="#epi">§10</a>).</li>
+  </ol>
+  <p>This is the fourth barrier of the layer (dispatch 0, dispatch 1, combine 0, combine 1), which completes one phase cycle of the shared barrier state; the dispatch page's §8.1 shows the counter arithmetic.</p>
+</section>
+
+<!-- 9 -->
+<section id="hostepi">
+  <div class="sec-num">09</div>
+  <h2>Host epilogue: allocate the outputs, launch the reduce kernel</h2>
+  <div class="code-h"><span>csrc/buffers/ep.hpp: the epilogue lambda</span><a class="ref" data-ref="csrc/buffers/ep.hpp:927-966">ep.hpp:927-966</a></div>
+<pre><span class="k">auto</span> epilogue = [=, this](<span class="k">const</span> at::cuda::CUDAStream&amp; stream, …) {
+    <span class="k">auto</span> combined_x = torch::empty({num_combined_tokens, hidden}, x.options());               <span class="mk">1</span>
+    <span class="k">if</span> (topk_weights) combined_topk_weights = torch::empty({num_combined_tokens, num_topk}, …);
+    <span class="k">void</span>* bias_ptrs[2] = { bias_0 ? ptr : nullptr, bias_1 ? ptr : nullptr };                    <span class="mk">2</span>
+    launch_combine_reduce_epilogue(combined_x.data_ptr(), combined_topk_weights_ptr,
+        combined_topk_idx.data_ptr&lt;topk_idx_t&gt;(), num_combined_tokens, num_max_tokens_per_rank,
+        hidden, num_experts, num_topk, reduce_buffer, bias_ptrs[0], bias_ptrs[1],
+        1, 8, 0, rank_idx, jit-&gt;device.get_num_sms(), jit-&gt;device.get_num_smem_bytes(),      <span class="mk">3</span>
+        use_expanded_layout, allow_multiple_reduction, stream);
+    <span class="k">return</span> pybind11::make_tuple(combined_x, combined_topk_weights);
+};</pre>
+  <ol class="anno">
+    <li>No CPU wait is needed, unlike dispatch: the output has exactly one row per own token, and that count was known since dispatch. <code>[4096, 7168]</code> BF16 on rank 1.</li>
+    <li>Pointers are taken inside the lambda so that a deferred epilogue still holds the bias tensors alive.</li>
+    <li>The reduce kernel uses <i>all</i> SMs of the GPU (132), not the 16 of the push kernel, because it is pure local bandwidth work and nothing else is scheduled to overlap with it.</li>
+  </ol>
+  <p>With <code>defer_epilogue=True</code> (the demo's forward pass), the lambda is wrapped as a hook on the returned <code>EventOverlap</code> and runs on your current stream inside <code>current_stream_wait()</code>. Otherwise it runs immediately on the comm stream, followed by the usual stream epilogue that either records an event (async) or makes the compute stream wait.</p>
+</section>
+
+<!-- 10 -->
+<section id="epi">
+  <div class="sec-num">10</div>
+  <h2><code>combine_reduce_epilogue_impl</code>: add the arrivals and the bias</h2>
+  <p class="sub">Grid: 132 SMs × 16 warps (232,448 / 14,336 = 16.2) = 2,112 warps, launched with PDL. Warp <i>g</i> handles tokens <i>g</i>, <i>g</i>+2112, … Token 37 is handled by warp 0 of SM 37.</p>
+
+  <h3>10.1 Wait for the data, then find the live rows of the column</h3>
+  <div class="code-h"><span>Per token</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/combine_reduce_epilogue.cuh:229-267">combine_reduce_epilogue.cuh:229-267</a></div>
+<pre>cudaGridDependencySynchronize();                                                               <span class="mk">1</span>
+<span class="k">for</span> (<span class="k">int</span> token_idx = global_warp_idx; token_idx &lt; num_combined_tokens; token_idx += 2112) {
+    <span class="k">int</span> stored_dst_rank_idx = -1, stored_dst_expert_idx = -1;
+    <span class="k">if</span> (lane_idx &lt; kNumTopk) {
+        stored_dst_expert_idx = combined_topk_idx[token_idx * kNumTopk + lane_idx];               <span class="mk">2</span>
+        stored_dst_rank_idx = stored_dst_expert_idx &gt;= 0 ? stored_dst_expert_idx / kNumExpertsPerRank : -1;
+    }
+    <span class="c">// should_deduplicate = true, key = stored_dst_rank_idx   (direct mode)</span>
+    <span class="k">auto</span> reduce_valid_mask = ptx::gather(ptx::deduplicate(stored_dst_rank_idx, lane_idx) <span class="k">and</span> stored_dst_rank_idx &gt;= 0);   <span class="mk">3</span>
+    <span class="k">int</span> topk_slot_idx[kNumTokensInLayout];                                                        <span class="c">// 8</span>
+    compute_topk_slots(topk_slot_idx, reduce_valid_mask,
+        [=](<span class="k">const int</span>&amp; idx) { <span class="k">return</span> kUseRankLayout ? ptx::exchange(stored_dst_rank_idx, idx) : idx; });   <span class="mk">4</span></pre>
+  <ol class="anno">
+    <li>PDL wait. The kernel was launched before the push kernel ended, but nothing may read the buffer until the push kernel (including its closing barrier) has fully completed. The code comment warns against <code>__ldg</code> here for the same reason: a non-coherent cached load might see stale bytes.</li>
+    <li>Lane <i>k</i> loads the token's <i>k</i>-th expert from the original <code>topk_idx</code> and derives the rank that owns it. Combine on the receiver uses no metadata from the senders at all; the original routing is enough.</li>
+    <li><code>deduplicate</code> keeps one lane per distinct rank: <code>match</code> finds all lanes with the same rank, and the highest of them is kept. The result is the set of live rows.</li>
+    <li>In rank layout, the slot list is the list of <i>ranks</i>, in order of lane number.</li>
+  </ol>
+  <div class="tbl"><table class="lanes">
+    <thead><tr><th>Lane, rank 1, token 37</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead>
+    <tbody>
+      <tr><td><code>stored_dst_expert_idx</code></td><td>5</td><td>70</td><td>165</td><td>40</td><td>170</td><td>200</td><td>75</td><td>180</td></tr>
+      <tr><td><code>stored_dst_rank_idx</code></td><td>0</td><td>2</td><td>5</td><td>1</td><td>5</td><td>6</td><td>2</td><td>5</td></tr>
+      <tr><td>master of its rank?</td><td class="on">yes</td><td class="off">no (6)</td><td class="off">no (7)</td><td class="on">yes</td><td class="off">no (7)</td><td class="on">yes</td><td class="on">yes</td><td class="on">yes</td></tr>
+      <tr><td><code>topk_slot_idx[k]</code> (rows to add)</td><td>0</td><td>1</td><td>6</td><td>2</td><td>5</td><td class="off">−1</td><td class="off">−1</td><td class="off">−1</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>10.2 Reduce the live rows plus the bias</h3>
+  <div class="code-h"><span>Per token</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/combine_reduce_epilogue.cuh:269-297">combine_reduce_epilogue.cuh:269-297</a></div>
+<pre>combine_reduce&lt;896, 4, kNumTokensInLayout&gt;(lane_idx, topk_slot_idx, tma_buffer,
+    [=](<span class="k">const int</span>&amp; slot_idx) { <span class="k">return</span> comm_buffer.get_rank_buffer(slot_idx).get_token_buffer(token_idx).get_base_ptr(); },   <span class="mk">1</span>
+    [=]() { ptx::tma_store_wait(); __syncwarp(); },
+    bias_0 ? bias_0_buffer.get_token_buffer(token_idx).get_base_ptr() : nullptr,                   <span class="mk">2</span>
+    bias_1 ? … : nullptr);
+ptx::tma_store_fence(); __syncwarp();
+<span class="k">if</span> (ptx::elect_one_sync()) {
+    ptx::tma_store_1d(output_buffer.get_token_buffer(token_idx).get_base_ptr(), tma_buffer.get_base_ptr(), kNumHiddenBytes);   <span class="mk">3</span>
+    ptx::tma_store_commit();
+}</pre>
+  <ol class="anno">
+    <li>Source <i>k</i> is slot [row <i>k</i>][token 37] in this rank's own window. The expected-row count is 8 here, so the loop in <code>combine_reduce</code> never breaks early: all 8 rows are "read", but the three with index −1 are predicated off and cost no memory traffic.</li>
+    <li>The bias is added first, in the same fp32 accumulators. The bias forces the exact path (<a href="#reduce">§7.4</a> step 3), so with a bias the output is always "fp32 sum, rounded once".</li>
+    <li>One TMA store of the 14,336-byte result from shared memory to <code>combined_x[37]</code>.</li>
+  </ol>
+  <p>Written out, <code>combined_x[37]</code> = bf16( bias[37] + S₀ + S₁ + S₂ + S₅ + S₆ ), where S<i>ᵣ</i> is the BF16 row rank <i>r</i> pushed: S₀ = .21·e₅, S₁ = .12·e₄₀, S₂ = bf16(.17·e₇₀ + .08·e₇₅), S₅ = bf16(.15·e₁₆₅ + .11·e₁₇₀ + .07·e₁₈₀), S₆ = .09·e₂₀₀. Each e is that expert's output row for token 37.</p>
+
+  <h3>10.3 Gather the weights</h3>
+  <div class="code-h"><span>Per token</span><a class="ref" data-ref="deep_ep/include/deep_ep/impls/ep/combine_reduce_epilogue.cuh:299-313">combine_reduce_epilogue.cuh:299-313</a></div>
+<pre><span class="k">if</span> (combined_topk_weights != nullptr) {
+    <span class="k">const auto</span> master_lane_idx = ptx::get_master_lane_idx(ptx::match(stored_dst_rank_idx));
+    <span class="k">if</span> (lane_idx &lt; kNumTopk) {
+        <span class="k">float</span> value = 0;
+        <span class="k">if</span> (stored_dst_rank_idx &gt;= 0)
+            value = *(comm_buffer.get_rank_buffer(kUseRankLayout ? stored_dst_rank_idx : master_lane_idx)
+                      .get_token_buffer(token_idx).get_topk_weights_ptr() + lane_idx);            <span class="mk">1</span>
+        combined_topk_weights[token_idx * kNumTopk + lane_idx] = value;
+    }
+}</pre>
+  <ol class="anno">
+    <li>Lane <i>k</i> reads position <i>k</i> of the weight array in the slot that <i>its own</i> rank wrote. Lane 2 reads slot [5][37] position 2 = .15, lane 1 reads slot [2][37] position 1 = .17, and so on. Because every sender wrote 0 in the positions it did not own, the lane always reads the value for exactly its expert.</li>
+  </ol>
+  <p>Result: <code>combined_topk_weights[37] = [.21, .17, .15, .12, .11, .09, .08, .07]</code>, the original weights in their original order. In the forward pass this is a round trip with no new information. In the backward pass the same path carries the weight gradients (<a href="#backward">§12b</a>).</p>
+</section>
+
+<!-- 11 -->
+<section id="result">
+  <div class="sec-num">11</div>
+  <h2>What you get back</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Return value</th><th>Shape on rank 1</th><th>Content</th></tr></thead>
+    <tbody>
+      <tr><td><code>combined_x</code></td><td><code>[T, H]</code> = <code>[4,096, 7,168]</code> bf16</td><td>Row <i>t</i> = bias[t] + sum of all weighted expert outputs for token <i>t</i>. Row order equals the input order of dispatch; no handle is needed to read it.</td></tr>
+      <tr><td><code>combined_topk_weights</code></td><td><code>[T, K]</code> = <code>[4,096, 8]</code> f32, or None</td><td>Per top-k lane, the value the owning rank forwarded. Only present when <code>topk_weights</code> was given.</td></tr>
+      <tr><td><code>event</code></td><td><code>EventOverlap</code></td><td>Recorded on the comm stream if async; otherwise the compute stream already waits.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Combine creates no new handle. The handle it consumed stays valid: the same routing can be replayed by a cached dispatch (the backward of combine) or by another combine (the backward of dispatch).</p>
+  <div class="note"><b>Determinism.</b> Every row is added in a fixed order: bias, then rows 0 … 7 of the column, with the sender-side sums done in lane order. Nothing depends on which warp arrives first, so a repeated run gives bit-identical output. Dispatch's expanded row numbers vary between runs, but combine's result does not depend on them, because addition in fp32 of the same three values in the same order gives the same answer.</div>
+</section>
+
+<!-- 12 -->
+<section id="variants">
+  <div class="sec-num">12</div>
+  <h2>How the variants change this path</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Variant</th><th>What changes in the code above</th></tr></thead>
+    <tbody>
+      <tr><td><code>do_expand=False</code> at dispatch</td><td><code>kUseExpandedLayout = false</code>. The input has one row per received token (21,655 rows). The sender always takes the copy case for row <i>i</i>, and <code>topk_weights</code> is 2-D <code>[21655, 8]</code>; lane <i>k</i> forwards entry <i>k</i>. The caller must already have added the local experts into that single row.</td></tr>
+      <tr><td><code>allow_multiple_reduction=False</code> (buffer option)</td><td><code>kDoExpandedSend = true</code> and top-k layout. The sender never adds: it copies every expert row into the row of the buffer that matches the top-k slot (case C). The receiver adds once. The buffer is sized for up to 8 rows per token per sender in the worst case, and <code>topk_weights</code> is not allowed with expanded input. See <a href="#precision">§13</a>.</td></tr>
+      <tr><td><code>topk_weights=None</code></td><td>The 8-lane weight store (<a href="#send">§7.5</a>) and the weight gather (§10.3) are skipped; <code>combined_topk_weights</code> is None. The demo's forward pass does this.</td></tr>
+      <tr><td>No bias</td><td>Senders with ≤ 2 rows and the receiver both use the BF16 fast path. With exactly one live row and no bias, the receiver's output is a straight copy of that row.</td></tr>
+      <tr><td><code>do_cpu_sync=False</code> at dispatch</td><td><code>recv_src_metadata</code> has 32,768 rows, so <code>num_reduced_tokens</code> arrives as the sentinel and the kernel reads the true count from the GPU prefix sum (<a href="#kernel">§5</a>). Idle warps simply have empty ranges.</td></tr>
+      <tr><td>Multi-node, hybrid off</td><td><code>kIsScaleupNVLink = false</code>, <code>team_t = World</code>. Peers on the same node still get the NVLink bypass. For others the sum is TMA-stored into <code>send_buffer[peer][token]</code>, then <code>gin.put</code> asks the NIC to copy the slot into the peer's window; the send buffer then has one 56.5 MiB row per rank.</td></tr>
+      <tr><td>Multi-node, hybrid on</td><td>A different kernel, <code>hybrid_combine_impl</code>, with scale-up warps that first reduce within the node and forward warps that send one row per node over RDMA. It also needs the channel metadata the handle carries (<code>token_metadata_at_forward</code>, <code>channel_linked_list</code>). Not covered here.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 12b -->
+<section id="backward">
+  <div class="sec-num">12b</div>
+  <h2>Combine as a backward pass</h2>
+  <p>The demo on the overview page uses the two kernels in both directions. Combine is a sum over copies, and the gradient of a copy is a sum, so the two operations are each other's transpose:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Step</th><th>Call</th><th>Why it is right</th></tr></thead>
+    <tbody>
+      <tr><td>Forward dispatch</td><td><code>dispatch(x, topk_idx, w)</code></td><td>Copies each token to its expert rows.</td></tr>
+      <tr><td>Forward combine</td><td><code>combine(y·w, handle, bias=shared_out)</code></td><td>Adds the copies back. Weights are applied by the caller before the call.</td></tr>
+      <tr><td>Backward of combine</td><td><code>dispatch(grad_out, handle=handle, do_expand=True)</code></td><td>The gradient of a sum is the same value for every input, so it is a copy to each expert row: a cached dispatch along the same routes.</td></tr>
+      <tr><td>Backward of dispatch</td><td><code>combine(grad_recv_x, handle=handle, topk_weights=grad_recv_w)</code></td><td>The gradient of a copy is the sum of the gradients of all copies: exactly this page. The per-row weight gradients ride along as "weights" and come back as <code>[T, 8]</code>, already placed by lane, which is the gradient of the original <code>topk_weights</code>.</td></tr>
+    </tbody>
+  </table></div>
+  <p>This is why the weight path exists at all. In the forward pass it moves numbers that the caller already has. In the backward pass of dispatch it is the only way the per-copy weight gradients get back to the token's row.</p>
+</section>
+
+<!-- 13 -->
+<section id="precision">
+  <div class="sec-num">13</div>
+  <h2>Precision: one reduction or two</h2>
+  <p>The buffer option <code>allow_multiple_reduction</code> trades rounding against bytes on the wire. The code's docstring says: "If disabled, only one reduction will be done in the combine epilogue for best precision, but it may increase data transfer size."</p>
+  <div class="grid2">
+    <div class="card">
+      <h4>Two reductions (default, this page)</h4>
+      <p>Rank 5 adds its three rows in fp32 and rounds to BF16 <i>once</i> before sending. Rank 1 adds the five arriving BF16 rows plus the bias in fp32 and rounds <i>again</i>.</p>
+      <p>Bytes for token 37: 5 slots × 14,400 B over NVLink. Buffer: 8 rows (ranks).</p>
+      <p>Extra error: one intermediate BF16 rounding on each sender that had ≥ 2 local experts (ranks 2 and 5 here). Senders with two rows and no bias add directly in BF16, which is the same single rounding.</p>
+    </div>
+    <div class="card">
+      <h4>One reduction (<code>allow_multiple_reduction=False</code>)</h4>
+      <p>Every expert row travels unchanged, into the buffer row of its top-k slot. Rank 1 adds all eight rows plus the bias in fp32 and rounds once.</p>
+      <p>Bytes for token 37: 8 slots × 14,400 B. Buffer: 8 rows (top-k), and the send buffer must hold up to 8 rows per token.</p>
+      <p>Costs: more NVLink traffic when tokens share a rank across several experts (with 8 top-k over 8 ranks, a token touches about 5 distinct ranks on average, so about 3 of its 8 rows share a rank with another), and no weight forwarding with expanded input.</p>
+    </div>
+  </div>
+  <p>For the test suite, the reference computation mirrors this: with multiple reduction on, it first adds within each rank in order, rounds, then adds across ranks (<a class="ref" data-ref="deep_ep/utils/refs.py:177-199">refs.py:177-199</a>). That is also the order this page's kernels use, so the test is bit-exact.</p>
+</section>
+
+<footer>
+  <p>Traced against deepseek-ai/DeepEP at commit 93eb6eb (V2.5). Code links open the file on GitHub at that commit. Example counts and row numbers are illustrative; all formulas, sizes and constants are taken from the source. Companion pages: "DeepEP Dispatch, Line by Line" and "Expert Parallelism on One 8×H100 Server".</p>
+</footer>
+</main>
+</div>
+
+<script>
+(function () {
+  document.querySelectorAll("code, a.ref, .hop .fn").forEach(function (el) {
+    if (el.closest("pre") || el.children.length) return;
+    var t = el.textContent;
+    if (t.length < 16) return;
+    var esc = t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    el.innerHTML = esc.replace(/(_|\/|\.|::|,\s?|\()/g, "$1<wbr>");
+  });
+  var BASE = "https://github.com/deepseek-ai/DeepEP/blob/93eb6eb238127e96c6d7a4a625a6dad158348509/";
+  document.querySelectorAll("a.ref[data-ref]").forEach(function (a) {
+    var r = a.getAttribute("data-ref");
+    var m = r.match(/^([^:]+)(?::(\d+)(?:-(\d+))?)?$/);
+    if (!m) return;
+    var href = BASE + m[1];
+    if (m[2]) href += "#L" + m[2] + (m[3] ? "-L" + m[3] : "");
+    a.href = href; a.target = "_blank"; a.rel = "noopener";
+  });
+  var links = document.querySelectorAll("nav.toc a");
+  var map = {};
+  links.forEach(function (l) { map[l.getAttribute("href").slice(1)] = l; });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting && map[en.target.id]) {
+          links.forEach(function (l) { l.classList.remove("active"); });
+          map[en.target.id].classList.add("active");
+        }
+      });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    document.querySelectorAll("main section[id]").forEach(function (s) { io.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>
